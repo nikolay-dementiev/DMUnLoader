@@ -45,7 +45,7 @@ struct DMErrorView: View {
                 .frame(width: imageSettings.frameSize.width,
                        height: imageSettings.frameSize.height,
                        alignment: imageSettings.frameSize.alignment)
-                .foregroundStyle(imageSettings.foregroundColor)
+                .foregroundStyleIfPresent(imageSettings.foregroundColor)
                 .hiddenFromAccessibility(if: imageSettings.showsTheDefaultImage)
             
             if let errorText = settingsProvider.errorText {
@@ -110,7 +110,7 @@ extension DMErrorView {
         
         var body: some View {
             Text(errorText)
-                .foregroundStyle(settings.foregroundColor)
+                .foregroundStyleIfPresent(settings.foregroundColor)
                 .multilineTextAlignment(settings.multilineTextAlignment)
                 .padding(settings.padding)
         }

@@ -207,13 +207,13 @@ func appErrorAfter() -> DMAppError {
 
 ## `foregroundStyle` with an optional style
 
-Retired: `View.foregroundStyle(_:)` for an optional style. Apply a style only when you have one,
+Removed: `View.foregroundStyle(_:)` for an optional style. Apply a style only when you have one,
 with `if let style` in a view builder, as the modifier below does. `style ?? .primary` is not the
-same: it sets a style where the retired overload leaves the one the view inherits.
+same: it sets a style where the removed overload left the one that the view inherits.
 
 Before:
 
-```swift
+```text
 import DMUnLoader
 import SwiftUI
 

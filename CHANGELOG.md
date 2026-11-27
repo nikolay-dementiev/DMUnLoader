@@ -19,6 +19,8 @@ Changelog 1.1.0, and versions follow Semantic Versioning 2.0.0.
 - Removed: the conformances of `NSError` to `DMError` and `LocalizedError`. Pass an `NSError` as
   it is where an API takes `any Error`; for `DMAppError.generalError`, wrap it in an error type of
   your own that conforms to `DMError`.
+- Removed: `View.foregroundStyle(_:)` for an optional style. Apply a style only when you have one,
+  with `if let style` in a view builder.
 - The Swift package requires DMVariableBlurView `from: "2.0.0"`; it was `from: "1.1.0"`. An app
   or a package that lists DMVariableBlurView in its own manifest with a requirement that ends
   below 2.0, such as `from: "1.1.0"`, cannot resolve together with this release. Move that
