@@ -9,62 +9,6 @@ import XCTest
 
 final class DMLoadableTypeTests: XCTestCase {
     
-    // MARK: Raw Representable Tests
-    
-    @MainActor
-    func testRawValueForLoading() {
-        let loadableType = DMLoadableType.loading(
-            provider: StubDMLoadingViewProvider().eraseToAnyViewProvider()
-        )
-        XCTAssertEqual(loadableType.rawValue,
-                       "Loading",
-                       "Raw value for .loading should be 'Loading'")
-    }
-    
-    @MainActor
-    func testRawValueForFailure() {
-        let error = NSError(domain: "TestError",
-                            code: 1,
-                            userInfo: nil)
-        let loadableType = DMLoadableType.failure(
-            error: error,
-            provider: StubDMLoadingViewProvider().eraseToAnyViewProvider(),
-            onRetry: DMButtonAction({})
-        )
-        XCTAssertEqual(loadableType.rawValue,
-                       "Error: `\(error)`",
-                       "Raw value for .failure should include the error description")
-    }
-    
-    @MainActor func testRawValueForSuccess() {
-        let successObject = StubDMLoadableTypeSuccess(description: "Mock Success")
-        let loadableType = DMLoadableType.success(
-            successObject,
-            provider: StubDMLoadingViewProvider().eraseToAnyViewProvider()
-        )
-        XCTAssertEqual(loadableType.rawValue,
-                       "Success: `Mock Success`",
-                       "Raw value for .success should include the success object's description")
-    }
-    
-    func testRawValueForNone() {
-        let loadableType = DMLoadableType.none
-        XCTAssertEqual(loadableType.rawValue,
-                       "None",
-                       "Raw value for .none should be 'None'")
-    }
-    
-    func testInitWithRawValue() {
-        XCTAssertNil(DMLoadableType(rawValue: "Loading"),
-                     "Initializer should return nil for any raw value")
-        XCTAssertNil(DMLoadableType(rawValue: "Error: SomeError"),
-                     "Initializer should return nil for any raw value")
-        XCTAssertNil(DMLoadableType(rawValue: "Success: SomeSuccess"),
-                     "Initializer should return nil for any raw value")
-        XCTAssertNil(DMLoadableType(rawValue: "None"),
-                     "Initializer should return nil for any raw value")
-    }
-    
     // MARK: Hashable and Equatable Tests
     
     @MainActor

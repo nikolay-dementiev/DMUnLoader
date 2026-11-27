@@ -420,14 +420,14 @@ final class DMLoadingViewTests: XCTestCase {
         assertImageSnapshot(
             of: sut,
             style: .light,
-            named: "BeforeAnimation-\(state.rawValue)-iPhone13Pro-light",
+            named: "BeforeAnimation-\(state.diagnosticDescription)-iPhone13Pro-light",
             file: file,
             line: line
         )
         assertImageSnapshot(
             of: fadedIn(sut),
             style: .light,
-            named: "AfterAnimation-\(state.rawValue)-iPhone13Pro-light",
+            named: "AfterAnimation-\(state.diagnosticDescription)-iPhone13Pro-light",
             file: file,
             line: line
         )

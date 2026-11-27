@@ -43,23 +43,6 @@ final class DMLoadableTypeDiagnosticDescriptionTests: XCTestCase {
         XCTAssertEqual(DMLoadableType.none.diagnosticDescription, "None")
     }
 
-    func test_diagnosticDescription_inEveryState_isWhatRawValueReturns() {
-        let states: [(name: String, state: DMLoadableType)] = [
-            ("loading", .loading(provider: Self.provider)),
-            ("failure", .failure(error: PlainFailure.offline, provider: Self.provider)),
-            ("success", .success("Saved", provider: Self.provider)),
-            ("none", .none)
-        ]
-
-        for (name, state) in states {
-            XCTAssertEqual(
-                state.diagnosticDescription,
-                state.rawValue,
-                "the \(name) state has one text through diagnosticDescription and another through rawValue"
-            )
-        }
-    }
-
     // MARK: - Helpers
 
     private static var provider: AnyDMLoadingViewProvider {

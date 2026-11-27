@@ -23,14 +23,14 @@ final class DMObservableLoadingManagerHostedTests: XCTestCase {
         waitUntil(!probe.states.isEmpty)
         XCTAssertEqual(
             probe.states.first,
-            DMLoadableType.none.rawValue,
+            DMLoadableType.none.diagnosticDescription,
             "the view first reads the state that the manager has"
         )
 
         manager.showLoading(provider: provider)
-        waitUntil(probe.states.last == loading.rawValue)
+        waitUntil(probe.states.last == loading.diagnosticDescription)
 
-        XCTAssertEqual(probe.states.last, loading.rawValue, "the view is evaluated again and reads the new state")
+        XCTAssertEqual(probe.states.last, loading.diagnosticDescription, "the view is evaluated again and reads the new state")
     }
 
     // MARK: - Helpers
@@ -70,7 +70,7 @@ private final class RenderProbe {
     private(set) var states: [String] = []
 
     func record(_ state: DMLoadableType) {
-        states.append(state.rawValue)
+        states.append(state.diagnosticDescription)
     }
 }
 
@@ -80,6 +80,6 @@ private struct StateReadingView: View {
 
     var body: some View {
         probe.record(facade.loadableState)
-        return Text(verbatim: facade.loadableState.rawValue)
+        return Text(verbatim: facade.loadableState.diagnosticDescription)
     }
 }

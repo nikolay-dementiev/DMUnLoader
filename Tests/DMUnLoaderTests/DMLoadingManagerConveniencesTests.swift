@@ -19,7 +19,7 @@ final class DMLoadingManagerConveniencesTests: XCTestCase {
         showFailureWithoutRetry(on: sut, error: DMAppError.custom("failed"))
 
         guard case let .failure(error, _, onRetry) = sut.loadableState else {
-            return XCTFail("a failure is shown, not \(sut.loadableState.rawValue)")
+            return XCTFail("a failure is shown, not \(sut.loadableState.diagnosticDescription)")
         }
         XCTAssertEqual(
             String(describing: error),
