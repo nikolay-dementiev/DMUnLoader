@@ -535,6 +535,82 @@ func providerAfter() -> AnyDMLoadingViewProvider {
 }
 ```
 
+## The look of the HUD
+
+Not a retirement: 2.0.0 makes `DMHUDAppearance.accessible` the default look of the HUD. In 1.x the
+default was `.standard`, white text on a gray card, which does not reach a contrast of 4.5:1.
+
+A provider that names no look now gets an opaque card in the secondary background colour of the
+system, with the library's views in the colours of the system. A card taller than the screen
+scrolls, and Close and Retry stand one above the other at accessibility text sizes. With the
+settings of the new look, the loading text wraps and shows in full at every text size.
+
+Check what your app chose itself, because it was chosen for the gray card:
+
+- Views of your own, and colours that your settings name, stay as they are. White or yellow text
+  is hard to read on the new card in light mode. Remove the colour to take the default, choose one
+  that reads on the card, or ask for `.standard`.
+- Loading settings of your own keep their `lineLimit`, 3 unless you say otherwise. Pass
+  `lineLimit: nil` to `ProgressTextProperties` so that a long text shows in full.
+- A provider that wraps another one returns the `hudAppearance` of the one it wraps, or the HUD
+  takes the default look around views that were set up for another one.
+- A library view that you draw yourself, outside the HUD, takes the layout of the default look.
+
+The settings types default to the colours of the new look:
+
+| Colour | 1.x | 2.0.0 |
+|---|---|---|
+| `ProgressTextProperties.foregroundColor` | `.white` | the label colour of the system |
+| `ProgressIndicatorProperties.tintColor` | `.white` | the label colour of the system |
+| `ErrorTextSettings.foregroundColor` | `.white` | the label colour of the system |
+| `ErrorImageSettings.foregroundColor` | `.red` | a red that follows light and dark mode |
+| `SuccessTextProperties.foregroundColor` | `.white` | the label colour of the system |
+| `SuccessImageProperties.foregroundColor` | `.green` | a green that follows light and dark mode |
+| The buttons of `ActionButtonSettings(text:)` | white | the label colour of the system |
+
+To keep the look of 1.x, ask for `.standard`. This code works in 1.3.0 too:
+
+```swift
+import DMUnLoader
+
+@MainActor
+func providerWithTheLookOfOnePointX() -> DefaultDMLoadingViewProvider {
+    DefaultDMLoadingViewProvider(appearance: .standard)
+}
+
+final class ProviderOfYourOwnWithThatLook: DMLoadingViewProvider {
+    var hudAppearance: DMHUDAppearance { .standard }
+}
+```
+
+Settings of your own take their default colours from the settings types, in either look. In
+`.standard`, give them `.white` where 1.x showed white. A button with a text of your own gets the
+white style of 1.x from the settings of that look, as below. The settings initializer of
+`DefaultDMLoadingViewProvider` takes the look as its `appearance`, so that the views you give no
+settings keep it:
+
+```swift
+import DMUnLoader
+import SwiftUI
+
+@MainActor
+func providerWithYourSuccessColoursInThatLook() -> DefaultDMLoadingViewProvider {
+    DefaultDMLoadingViewProvider(
+        successViewSettings: DMSuccessDefaultViewSettings(
+            successImageProperties: SuccessImageProperties(foregroundColor: .mint),
+            successTextProperties: SuccessTextProperties(foregroundColor: .white)
+        ),
+        appearance: .standard
+    )
+}
+
+@MainActor
+func closeButtonWithTheStyleOfOnePointX(text: String) -> ActionButtonSettings {
+    let standard = DefaultDMLoadingViewProvider(appearance: .standard).errorViewSettings
+    return ActionButtonSettings(text: text, styleFactory: standard.actionButtonCloseSettings.styleFactory)
+}
+```
+
 ## The DMVariableBlurView requirement
 
 Not a retirement: 2.0.0 asks for a newer major version of

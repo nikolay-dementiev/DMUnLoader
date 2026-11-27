@@ -645,21 +645,9 @@ with `DMHUDDismissal(autoHide: .never)`, or gives it a longer delay; see
 
 #### The accessible appearance
 
-The default look of the HUD, white text on a gray card, does not reach a contrast of 4.5:1, and its
-loading view cuts a long text at large accessibility text sizes. It stays the default so that no
-screen of your app changes with an update. `DMHUDAppearance.accessible` is an opt-in look of the
-library's own views: pass it to the provider that you show a state with.
-
-```swift
-import DMUnLoader
-
-@MainActor
-func showAccessibleLoading(on manager: some DMLoadingManager) {
-    manager.showLoading(provider: DefaultDMLoadingViewProvider(appearance: .accessible))
-}
-```
-
-It guarantees, and the tests of the package measure:
+`DMHUDAppearance.accessible` is the look of the HUD unless a provider asks for another one: an
+opaque card with the library's own views in the colours of the system. For those views with the
+settings of the look it guarantees, and the tests of the package measure:
 
 - every text at a contrast of 4.5:1 or more against its card, in light and in dark mode;
 - the colour of every icon, progress indicator and button outline at 3:1 or more against the card,
@@ -670,12 +658,30 @@ It guarantees, and the tests of the package measure:
   card taller than the screen that scrolls;
 - Close and Retry one above the other at accessibility text sizes.
 
-`DMHUDAppearance.standard`, the look of every release so far, is what every provider gives unless it
-says otherwise. A provider of your own opts in by returning `.accessible` from `hudAppearance`. If it
-leaves the views to the library, they take the accessible colours too; views of your own get the
-accessible card and keep the colours they have, so keeping them legible on it is yours to do. A card
-that grows past the screen, or shrinks back, switches between a plain card and a scrolling one,
-which builds the views inside it again.
+A provider of your own that leaves the views and their settings to the library gets all of this.
+Views of your own get the card and keep the colours they have, and so do colours that your settings
+name, so keeping them legible on it is yours to do. Loading settings of your own keep their
+`lineLimit`, 3 unless you pass `nil`. A card that grows past the screen, or shrinks back, switches
+between a plain card and a scrolling one, which builds the views inside it again.
+
+`DMHUDAppearance.standard` is the look of the 1.x releases: white text on a gray card. It does not
+reach a contrast of 4.5:1, and its loading view cuts a long text at large accessibility text sizes.
+An app that has to keep that look passes it to the provider that it shows a state with:
+
+```swift
+import DMUnLoader
+
+@MainActor
+func showStandardLoading(on manager: some DMLoadingManager) {
+    manager.showLoading(provider: DefaultDMLoadingViewProvider(appearance: .standard))
+}
+```
+
+A provider of your own returns `.standard` from `hudAppearance`. The settings types default to the
+colours of the accessible look, so settings of your own that are shown in the standard look need the
+colours you want them to have, such as `.white` for the texts and a button style of your own. Views
+that you give no settings take those of the look, also with
+`DefaultDMLoadingViewProvider(errorViewSettings:appearance:)` and its other settings.
 
 ## Signposts
 
@@ -718,9 +724,9 @@ How the package is tested:
 - UI tests: Retry, Close and taps on and outside the card, the touches that reach the app with
   and without a HUD in the four integrations, the texts in other languages and right to left,
   the failure HUD over content compared with reference pictures, and accessibility audits of the
-  HUD: the audit of the standard look leaves out contrast and, for the loading HUD, clipped text
-  and the readability of its "Loading..." label; the audit of the accessible look runs every audit
-  type, at the default text size and at the largest one, and leaves out only that label.
+  HUD: the audit of the default look runs every audit type, at the default text size and at the
+  largest one, and leaves out only the readability of the "Loading..." label; the audit of the
+  standard look also leaves out contrast and, for the loading HUD, clipped text.
 - CI also lints, compares the public interface with a committed baseline, builds a consumer
   package and every Swift block of this README, of the documentation catalog and of the
   migration guide, builds the documentation, lints the podspec, runs the tests under the Thread
@@ -732,7 +738,8 @@ DMUnLoader follows semantic versioning. [CHANGELOG.md](CHANGELOG.md) records eve
 the release after 1.1.0 on, every breaking change, as [ENGINEERING.md](ENGINEERING.md) defines it,
 needs a major version.
 
-Coming from 1.x: 2.0.0 removes declarations, changes some behaviour and changes what the package
+Coming from 1.x: 2.0.0 removes declarations, changes some behaviour, including the look of the HUD
+(see [The accessible appearance](#the-accessible-appearance)), and changes what the package
 requires. [Documentation/Migration-2.0.md](Documentation/Migration-2.0.md) shows how to move, with
 a before and an after for each removed declaration, and the 2.0.0 section of the changelog lists
 every breaking change. An app can replace what 1.3.0 retired while it is still on 1.3.0.
@@ -750,14 +757,10 @@ before 2.0.0, these are the ones most likely to matter:
 
 ## Known issues
 
-The default card of the HUD, white text on gray at opacity 0.8, does not reach the contrast of
-4.5:1; an app that needs it passes `DMHUDAppearance.accessible` to its provider, see
-[The accessible appearance](#the-accessible-appearance), or sets its own colours through the
-settings types, or supplies its own views through `DMLoadingViewProvider`.
-
-At large accessibility text sizes the default loading view, at most 150 points wide, cuts its
-text; an app that needs those sizes passes `DMHUDAppearance.accessible` as well, or supplies its
-own loading view. Changing the default look is a decision for the next major version.
+In the standard look, white text on gray at opacity 0.8 does not reach the contrast of 4.5:1, and
+the loading view, at most 150 points wide, cuts its text at large accessibility text sizes. An app
+that needs either keeps the default look, see
+[The accessible appearance](#the-accessible-appearance).
 
 A success or a failure hides after 2 seconds by default. With VoiceOver or Switch Control that can be
 too short to reach Retry; the Accessibility section names the settings that give more time.

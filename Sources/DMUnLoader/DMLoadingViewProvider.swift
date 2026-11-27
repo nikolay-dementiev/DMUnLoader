@@ -126,8 +126,8 @@ public extension DMLoadingViewProvider {
     }
 }
 
-/// The provider of the library's views, each with the settings it was given or the default of
-/// its type. It conforms on the main actor, where the library asks it for views.
+/// The provider of the library's views, each with the settings it was given or those of the
+/// provider's look. It conforms on the main actor, where the library asks it for views.
 public class DefaultDMLoadingViewProvider: @MainActor DMLoadingViewProvider {
     /// The settings passed to the initializer, or those of the look.
     public let loadingViewSettings: any DMProgressViewSettings

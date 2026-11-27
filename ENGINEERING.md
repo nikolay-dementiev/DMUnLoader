@@ -254,7 +254,7 @@ Under the rules above it would have needed a major version. The rules apply from
 - The manifest declares `swift-tools-version: 6.2` and the Swift 6 language mode, so the package
   needs Xcode 26.0 or later. The reason for 6.2 is an isolated conformance, a Swift 6.2 feature
   (SE-0470): `DefaultDMLoadingViewProvider` conforms to `DMLoadingViewProvider` with `@MainActor`
-  (`Sources/DMUnLoader/DMLoadingViewProvider.swift`, line 121). `ExistentialAny` is on in every
+  (`Sources/DMUnLoader/DMLoadingViewProvider.swift`, line 131). `ExistentialAny` is on in every
   target.
 - The declared platform is iOS 17.0. Raising the platform floor, or the `swift-tools-version`, is a
   breaking change.

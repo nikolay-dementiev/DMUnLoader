@@ -9,6 +9,22 @@ Changelog 1.1.0, and versions follow Semantic Versioning 2.0.0.
 
 `Documentation/Migration-2.0.md` shows the replacement for each removed declaration.
 
+- The default look of the HUD is `DMHUDAppearance.accessible`; it was `.standard`. A provider that
+  names no look gets an opaque card with the library's views in the colours of the system, which
+  follow light and dark mode, a card that scrolls when it is taller than the screen, and Close and
+  Retry one above the other at accessibility text sizes. With the settings of that look, the
+  loading text wraps and shows in full; loading settings of your own keep their `lineLimit`, 3
+  unless you pass `nil`. Views of your own, and colours that your settings name, stay as they are
+  and now sit on that card, so check that they read on it. To keep the look of 1.x, pass
+  `.standard` to `DefaultDMLoadingViewProvider(appearance:)` or return it from `hudAppearance`.
+- The settings types default to the colours of that look. `ProgressTextProperties.foregroundColor`,
+  `ProgressIndicatorProperties.tintColor`, `ErrorTextSettings.foregroundColor`,
+  `SuccessTextProperties.foregroundColor` and the buttons of `ActionButtonSettings(text:)` use the
+  label colour of the system instead of white; `ErrorImageSettings.foregroundColor` is a red and
+  `SuccessImageProperties.foregroundColor` a green that follow light and dark mode, instead of
+  `.red` and `.green`. This holds for `DMProgressViewDefaultSettings`, `DMErrorDefaultViewSettings`
+  and `DMSuccessDefaultViewSettings` too. Settings of your own that are shown in `.standard` need
+  the colours you want them to have.
 - Removed: `DMLoadableType.rawValue`, `DMLoadableType.init?(rawValue:)`, the `RawRepresentable`
   conformance of `DMLoadableType` and its `RawValue` type alias. Read `diagnosticDescription`.
 - Removed: `Optional.isSomeValue()` and `Optional.unwrapValue()`. Compare with `nil`, or use
@@ -76,6 +92,9 @@ Changelog 1.1.0, and versions follow Semantic Versioning 2.0.0.
   `hud`: the states the HUD shows, the interval of its window, the scenes it joins and leaves, the
   auto-hide and the backdrop failures handed to the app. A message holds names of the library and
   numbers only. `README.md`, "Signposts", lists them.
+- The settings initializer of `DefaultDMLoadingViewProvider` takes an `appearance`, `.accessible`
+  by default: the look of the HUD, and the settings of every view that is given none. A call stays
+  as it was; code that names this initializer as a value adds the `appearance:` label.
 
 ## [1.3.0] - 2026-11-14
 
