@@ -269,7 +269,7 @@ public class DefaultDMLoadingViewProvider : @_Concurrency.MainActor DMUnLoader.D
   final public let errorViewSettings: any DMUnLoader.DMErrorViewSettings
   final public let successViewSettings: any DMUnLoader.DMSuccessViewSettings
   final public let hudAppearance: DMUnLoader.DMHUDAppearance
-  public init(loadingViewSettings: (any DMUnLoader.DMProgressViewSettings)? = nil, errorViewSettings: (any DMUnLoader.DMErrorViewSettings)? = nil, successViewSettings: (any DMUnLoader.DMSuccessViewSettings)? = nil)
+  public init(loadingViewSettings: (any DMUnLoader.DMProgressViewSettings)? = nil, errorViewSettings: (any DMUnLoader.DMErrorViewSettings)? = nil, successViewSettings: (any DMUnLoader.DMSuccessViewSettings)? = nil, appearance: DMUnLoader.DMHUDAppearance = .accessible)
   public init(appearance: DMUnLoader.DMHUDAppearance)
   public typealias ErrorViewType = @_opaqueReturnTypeOf("$s10DMUnLoader21DMLoadingViewProviderPAAE08getErrorD05error7onRetry0I5CloseQrs0G0_p_8DMActionAI_pSgA2I_ptF", 0) __<DMUnLoader.DefaultDMLoadingViewProvider>
   public typealias LoadingViewType = @_opaqueReturnTypeOf("$s10DMUnLoader21DMLoadingViewProviderPAAE010getLoadingD0QryF", 0) __<DMUnLoader.DefaultDMLoadingViewProvider>
@@ -448,15 +448,15 @@ public struct DMSuccessDefaultViewSettings : DMUnLoader.DMSuccessViewSettings {
   public init(successImageProperties: DMUnLoader.SuccessImageProperties = SuccessImageProperties(), successTextProperties: DMUnLoader.SuccessTextProperties = SuccessTextProperties(), spacingBetweenElements: CoreFoundation.CGFloat? = nil)
 }
 public struct ErrorImageSettings {
-  public init(image: SwiftUICore.Image, foregroundColor: SwiftUICore.Color? = .red, frameSize: DMUnLoader.CustomViewSize = CustomViewSize(width: 50, height: 50))
+  public init(image: SwiftUICore.Image, foregroundColor: SwiftUICore.Color? = HUDPalette.errorIcon, frameSize: DMUnLoader.CustomViewSize = CustomViewSize(width: 50, height: 50))
 }
 public struct ErrorTextSettings {
-  public init(foregroundColor: SwiftUICore.Color? = .white, multilineTextAlignment: SwiftUICore.TextAlignment = .center, padding: SwiftUICore.EdgeInsets = EdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10))
+  public init(foregroundColor: SwiftUICore.Color? = HUDPalette.ink, multilineTextAlignment: SwiftUICore.TextAlignment = .center, padding: SwiftUICore.EdgeInsets = EdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10))
 }
 public struct ProgressIndicatorProperties {
   public let size: SwiftUICore.ControlSize
   public let tintColor: SwiftUICore.Color?
-  public init(size: SwiftUICore.ControlSize = .large, tintColor: SwiftUICore.Color? = .white)
+  public init(size: SwiftUICore.ControlSize = .large, tintColor: SwiftUICore.Color? = HUDPalette.ink)
 }
 public struct ProgressTextProperties {
   public var text: Swift.String
@@ -465,21 +465,21 @@ public struct ProgressTextProperties {
   public var font: SwiftUICore.Font
   @_hasInitialValue public var lineLimit: Swift.Int?
   public var linePadding: SwiftUICore.EdgeInsets
-  public init(text: Swift.String = "Loading...", alignment: SwiftUICore.TextAlignment = .center, foregroundColor: SwiftUICore.Color = .white, font: SwiftUICore.Font = .body, lineLimit: Swift.Int? = 3, linePadding: SwiftUICore.EdgeInsets = EdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10))
+  public init(text: Swift.String = "Loading...", alignment: SwiftUICore.TextAlignment = .center, foregroundColor: SwiftUICore.Color = HUDPalette.ink, font: SwiftUICore.Font = .body, lineLimit: Swift.Int? = 3, linePadding: SwiftUICore.EdgeInsets = EdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10))
 }
 public struct SuccessImageProperties : Swift.Identifiable {
   public var id: Foundation.UUID
   public let image: SwiftUICore.Image
   public let frame: DMUnLoader.CustomViewSize
   public let foregroundColor: SwiftUICore.Color?
-  public init(id: Foundation.UUID = UUID(), image: SwiftUICore.Image = Image(systemName: "checkmark.circle.fill"), frame: DMUnLoader.CustomViewSize = .init(width: 50, height: 50), foregroundColor: SwiftUICore.Color? = .green)
+  public init(id: Foundation.UUID = UUID(), image: SwiftUICore.Image = Image(systemName: "checkmark.circle.fill"), frame: DMUnLoader.CustomViewSize = .init(width: 50, height: 50), foregroundColor: SwiftUICore.Color? = HUDPalette.successIcon)
   public typealias ID = Foundation.UUID
 }
 public struct SuccessTextProperties {
   public let text: Swift.String?
   public let foregroundColor: SwiftUICore.Color?
   public let alignment: SwiftUICore.Alignment
-  public init(text: Swift.String? = "Success!", foregroundColor: SwiftUICore.Color? = .white, alignment: SwiftUICore.Alignment = .center)
+  public init(text: Swift.String? = "Success!", foregroundColor: SwiftUICore.Color? = HUDPalette.ink, alignment: SwiftUICore.Alignment = .center)
 }
 public typealias AnyDMLoadingViewProvider = DMUnLoader.AnyDMLoadingViewProviderTypeErasurer<SwiftUICore.AnyView, SwiftUICore.AnyView, SwiftUICore.AnyView>
 public typealias DMSceneDelegateTypeUIKit<Helper> = DMUnLoader.DMSceneDelegateUIKit<Helper> where Helper : DMUnLoader.DMSceneDelegateHelper, Helper.Manager == DMUnLoader.DMLoadingManagerMain
