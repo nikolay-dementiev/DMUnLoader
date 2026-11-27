@@ -111,6 +111,23 @@ final class HUDTracingTests: XCTestCase {
         )
     }
 
+    func test_sceneConnect_againWithoutADisconnect_recordsTheEarlierSceneAsLeft() {
+        let sut = HUDOverlayLifecycle<HUDComposition>(sceneRecorder: SignpostHUDSceneRecorder(tracing: tracing))
+
+        sut.sceneDidConnect(presenter: HUDOverlayPresenterSpy())
+        sut.sceneDidConnect(presenter: HUDOverlayPresenterSpy())
+        sut.sceneDidDisconnect()
+
+        XCTAssertEqual(
+            tracing.calls,
+            [
+                .event("sceneConnect", .none), .event("sceneDisconnect", .none),
+                .event("sceneConnect", .none), .event("sceneDisconnect", .none)
+            ],
+            "every connect has its disconnect, a second connect on the same lifecycle included"
+        )
+    }
+
     func test_sceneDisconnect_withoutAConnectedScene_emitsNothing() {
         let sut = HUDOverlayLifecycle<HUDComposition>(sceneRecorder: SignpostHUDSceneRecorder(tracing: tracing))
 
