@@ -35,6 +35,11 @@ final class StubDMLoadingViewProvider: @MainActor DMLoadingViewProvider {
         }
     }
     
+    /// The look the pictures with this stub were taken in.
+    var hudAppearance: DMHUDAppearance {
+        .standard
+    }
+
     var loadingViewSettings: any DMProgressViewSettings {
         StubDMProgressViewSettings()
     }

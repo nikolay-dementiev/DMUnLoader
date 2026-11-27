@@ -32,8 +32,8 @@ final class DMSuccessViewSettingsTests: XCTestCase {
         )
         XCTAssertEqual(
             imageProperties.foregroundColor,
-            Color.green,
-            "Default foreground color should be green"
+            HUDPalette.successIcon,
+            "Default foreground color should be the green of the accessible look"
         )
     }
     
@@ -96,8 +96,8 @@ final class DMSuccessViewSettingsTests: XCTestCase {
         )
         XCTAssertEqual(
             textProperties.foregroundColor,
-            Color.white,
-            "Default foreground color should be white"
+            Color(UIColor.label),
+            "Default foreground color should be the label colour of the system"
         )
     }
     
@@ -160,8 +160,8 @@ final class DMSuccessViewSettingsTests: XCTestCase {
         )
         XCTAssertEqual(
             settings.successImageProperties.foregroundColor,
-            Color.green,
-            "Default foreground color should be green"
+            HUDPalette.successIcon,
+            "Default foreground color should be the green of the accessible look"
         )
         
         XCTAssertEqual(
@@ -171,8 +171,8 @@ final class DMSuccessViewSettingsTests: XCTestCase {
         )
         XCTAssertEqual(
             settings.successTextProperties.foregroundColor,
-            Color.white,
-            "Default foreground color should be white"
+            Color(UIColor.label),
+            "Default foreground color should be the label colour of the system"
         )
     }
     
