@@ -53,10 +53,9 @@ struct LaunchOptions: Sendable {
     /// `--backdrop dim|dim-clear|material|clear`, with `--auto-hide`, chooses the backdrop of the
     /// HUD, `dim-clear` being a dim of a clear colour; without it the HUD keeps the variable blur.
     let backdrop: String?
-    /// `--appearance accessible` gives the HUD of the demo `DMHUDAppearance.accessible`; without
-    /// it the HUD keeps `.standard`. It does not combine with `--host-texts` or `--host-image`,
-    /// which build the provider from settings.
-    let usesAccessibleAppearance: Bool
+    /// `--appearance standard` gives the HUD of the demo `DMHUDAppearance.standard`, the look of
+    /// the 1.x releases; without it the HUD keeps the default, `.accessible`.
+    let usesStandardAppearance: Bool
     /// `--long-messages` gives the failure HUD an error message far taller than the screen at large
     /// text sizes, so that its card has to scroll.
     let usesLongMessages: Bool
@@ -79,8 +78,8 @@ struct LaunchOptions: Sendable {
         backdrop = arguments.firstIndex(of: "--backdrop").flatMap { index in
             arguments.indices.contains(index + 1) ? arguments[index + 1] : nil
         }
-        usesAccessibleAppearance = arguments.firstIndex(of: "--appearance").map { index in
-            arguments.indices.contains(index + 1) && arguments[index + 1] == "accessible"
+        usesStandardAppearance = arguments.firstIndex(of: "--appearance").map { index in
+            arguments.indices.contains(index + 1) && arguments[index + 1] == "standard"
         } ?? false
         usesLongMessages = arguments.contains("--long-messages")
     }

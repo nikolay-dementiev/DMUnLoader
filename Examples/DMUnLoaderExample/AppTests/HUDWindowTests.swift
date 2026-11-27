@@ -306,8 +306,10 @@ final class HUDWindowTests: XCTestCase {
     func test_hudUnderReduceTransparency_drawsNoBlurAndAnOpaqueCard() throws {
         let (scene, sceneDelegate) = try connectedSceneDelegate()
         defer { sceneDelegate.loadingManager = DMLoadingManagerMain() }
+        // The card of the standard look lets the content through; that of the default look never does.
+        let provider = DefaultDMLoadingViewProvider(appearance: .standard)
         sceneDelegate.loadingManager = DMLoadingManagerMain(
-            state: .loading(provider: DefaultDMLoadingViewProvider().eraseToAnyViewProvider()),
+            state: .loading(provider: provider.eraseToAnyViewProvider()),
             settings: DMLoadingManagerDefaultSettings(autoHideDelay: .seconds(600))
         )
         let window = try XCTUnwrap(waitForHUDWindows(in: scene).first, "a HUD window")

@@ -51,9 +51,9 @@ final class HUDAppearanceUITests: XCTestCase {
         try ScreenshotReference.assertMatches(picture.image, named: "\(name)-\(picture.screen)")
     }
 
-    /// Launches the example as its references were recorded: light appearance, the default
-    /// text size, English, and a failure that outlasts the test, so it cannot hide while the
-    /// picture is taken. The appearance of the simulator is restored afterwards.
+    /// Launches the example as its references were recorded: light appearance, the standard look of
+    /// the HUD, the default text size, English, and a failure that outlasts the test, so it cannot
+    /// hide while the picture is taken. The appearance of the simulator is restored afterwards.
     private func launchForPicture(_ extraArguments: [String] = []) -> XCUIApplication {
         let device = XCUIDevice.shared
         let appearance = device.appearance
@@ -64,6 +64,7 @@ final class HUDAppearanceUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = [
             "--auto-hide", "600",
+            "--appearance", "standard",
             "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryL",
             "-AppleLanguages", "(en)",
             "-AppleLocale", "en_US"
