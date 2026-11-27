@@ -73,8 +73,8 @@ public final class DMSceneDelegateUIKit<
 }
 
 /// The scene delegate that shows the HUD of a loading manager in a window of its own,
-/// above the other windows of its scene. The SwiftUI integration installs it through
-/// `DMAppDelegate`, and `DMRootLoadingView` hands it the loading manager.
+/// above the other windows of its scene. A SwiftUI app names it as the delegate class of its
+/// scene configuration, reads it from the environment and gives it the loading manager.
 public final class DMSceneDelegateBase<
     LM: DMLoadingManager
 >: UIResponder, UIWindowSceneDelegate, ObservableObject {

@@ -27,6 +27,10 @@ Changelog 1.1.0, and versions follow Semantic Versioning 2.0.0.
   `DMLoadingManagerMain(state:settings:)`.
 - Removed: `ProgressIndicatorProperties.style`. The indicator is always circular; where you need
   the style, write `.circular`.
+- Removed: both `DMRootLoadingView` initializers named `init(content:)`, and `DMAppDelegate` and
+  `DMAppDelegateType`, which served them. Give `DMRootLoadingView(manager:content:)` a manager
+  that your app owns. An app that keeps its HUD on the scene delegate names
+  `DMSceneDelegateBase` in its own app delegate.
 - The Swift package requires DMVariableBlurView `from: "2.0.0"`; it was `from: "1.1.0"`. An app
   or a package that lists DMVariableBlurView in its own manifest with a requirement that ends
   below 2.0, such as `from: "1.1.0"`, cannot resolve together with this release. Move that

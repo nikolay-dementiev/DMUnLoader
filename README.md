@@ -165,7 +165,7 @@ A tap shows the spinner, then the success, which hides by itself after 2 seconds
 ### SwiftUI with a manager your app owns
 
 `DMRootLoadingView(manager:content:)`, as in the quick start, shows the HUD of the manager you
-give it over the scene of the window the view is in. It needs no app delegate of DMUnLoader.
+give it over the scene of the window the view is in. It needs no app delegate.
 Keep the manager alive outside the view, as the `@StateObject` does, and use one such view per
 scene: the HUD of each view joins the scene of that view. Another manager given in a later update
 takes over the HUD. When the view moves to another window, its HUD moves with it; a window that the
@@ -258,15 +258,13 @@ func followLoadableState(of loading: DMObservableLoadingManager, render: @escapi
 }
 ```
 
-### SwiftUI with the app delegate of DMUnLoader
+### SwiftUI with the scene delegate of DMUnLoader
 
-`DMRootLoadingView(content:)` is retired: 2.0.0 removes it, and a new app uses
-`DMRootLoadingView(manager:content:)` with a manager it owns, as
-[SwiftUI with a manager your app owns](#swiftui-with-a-manager-your-app-owns) shows. Until then it
-works as before: it creates the loading manager itself and passes it to your content. It needs the
-app delegate: `DMAppDelegateType`, or `DMAppDelegate<YourManager>` for a manager type of your own,
-puts the scene delegate of DMUnLoader into the environment. Without it SwiftUI stops the app when
-the view appears.
+An app that needs its HUD to belong to the scene, and not to one of its views, names
+`DMSceneDelegateBase` as the delegate class of its scene configuration. SwiftUI then puts that
+scene delegate into the environment of the views of the scene, and a view gives it the manager.
+Keep the generic argument the same in the two places: with another manager type, SwiftUI finds no
+such object in the environment and stops the app.
 
 ```swift
 import DMUnLoader
@@ -274,24 +272,38 @@ import SwiftUI
 
 @main
 struct ExampleApp: App {
-    @UIApplicationDelegateAdaptor private var delegate: DMAppDelegateType
+    @UIApplicationDelegateAdaptor private var delegate: AppDelegate
 
     var body: some Scene {
         WindowGroup {
-            DMRootLoadingView { loadingManager in
-                ContentView(loadingManager: loadingManager)
-            }
+            RootView()
         }
     }
 }
 
-struct ContentView: View {
-    let loadingManager: DMLoadingManagerMain
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(
+        _ application: UIApplication,
+        configurationForConnecting connectingSceneSession: UISceneSession,
+        options: UIScene.ConnectionOptions
+    ) -> UISceneConfiguration {
+        let configuration = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
+        configuration.delegateClass = DMSceneDelegateBase<DMLoadingManagerMain>.self
+        return configuration
+    }
+}
+
+struct RootView: View {
+    @EnvironmentObject private var sceneDelegate: DMSceneDelegateBase<DMLoadingManagerMain>
+    @StateObject private var loadingManager = DMLoadingManagerMain()
     private let provider = DefaultDMLoadingViewProvider()
 
     var body: some View {
         Button("Show success") {
             loadingManager.showSuccess("Data loaded", provider: provider)
+        }
+        .onAppear {
+            sceneDelegate.loadingManager = loadingManager
         }
     }
 }
@@ -587,11 +599,9 @@ creates. The HUD keeps no replaced manager alive. Use one integration per scene:
 scene delegate of DMUnLoader holds a manager and that also shows
 `DMRootLoadingView(manager:content:)` gets two HUD windows.
 
-### Failures
+### Before the view is in a window
 
-`DMRootLoadingView(content:)` without the app delegate of DMUnLoader stops the app when the view
-appears. 2.0.0 removes that initializer. `DMRootLoadingView(manager:content:)` needs no app
-delegate: until the view is in a window of a scene, the manager waits, and the HUD appears once
+Until a `DMRootLoadingView` is in a window of a scene, its manager waits, and the HUD appears once
 the view is in one.
 
 ### Accessibility

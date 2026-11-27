@@ -288,21 +288,25 @@ func managerAfter() -> (DMLoadingManagerMain, DefaultDMLoadingViewProvider) {
 }
 ```
 
-## `DMRootLoadingView(content:)`
+## `DMRootLoadingView(content:)` and `DMAppDelegate`
 
-Retired: both `DMRootLoadingView` initializers named `init(content:)`, the one for a manager type
-of your own and the one for `DMLoadingManagerMain`. They create the loading manager and need the
-app delegate of DMUnLoader, `DMAppDelegateType` or `DMAppDelegate<YourManager>`; without it
-SwiftUI stops the app when the view appears. Use `init(manager:content:)` with a manager that
-your app owns. It needs no app delegate. Keep the manager alive outside the view, as the
-`@StateObject` below does, and create it in a view that every window makes for itself, not in the
-`App`: the retired initializers gave each window a manager of its own, and a manager that the `App`
-holds is shared by all windows, so one `showLoading` would draw a HUD in each of them. A manager
-type of your own is created the same way, with its own initializer in the `@StateObject`.
+Removed: both `DMRootLoadingView` initializers named `init(content:)`, the one for a manager type
+of your own and the one for `DMLoadingManagerMain`, and with them `DMAppDelegate` and
+`DMAppDelegateType`. The initializers created the loading manager and needed that app delegate;
+without it SwiftUI stopped the app when the view appeared. Use `init(manager:content:)` with a
+manager that your app owns. It needs no app delegate. Keep the manager alive outside the view, as
+the `@StateObject` below does, and create it in a view that every window makes for itself, not in
+the `App`: the removed initializers gave each window a manager of its own, and a manager that the
+`App` holds is shared by all windows, so one `showLoading` would draw a HUD in each of them. A
+manager type of your own is created the same way, with its own initializer in the `@StateObject`.
+
+An app that keeps its HUD on the scene delegate names `DMSceneDelegateBase<YourManager>` as the
+delegate class of the scene configuration in its own app delegate, as the README shows under
+"SwiftUI with the scene delegate of DMUnLoader".
 
 Before:
 
-```swift
+```text
 import DMUnLoader
 import SwiftUI
 

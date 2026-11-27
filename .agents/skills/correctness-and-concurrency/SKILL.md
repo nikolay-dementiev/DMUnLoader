@@ -22,13 +22,11 @@ in the format of [Documentation/Review/README.md](../../../Documentation/Review/
 - A replaced manager that the HUD keeps alive. The host keeps its manager alive, and the HUD keeps
   no replaced one.
   (README.md, "The HUD keeps no replaced manager alive")
-- A call that stops the app in a path that the lint rules do not list, or a second case beside the
-  documented one, `DMRootLoadingView(content:)` without the app delegate of DMUnLoader. The lint
-  rules report the named functions, a force unwrap, `try!` and `as!` in `Sources/DMUnLoader`; a
-  framework object that stops the app when it is missing is outside them.
+- A call that stops the app in a path that the lint rules do not list. The lint rules report the
+  named functions, a force unwrap, `try!` and `as!` in `Sources/DMUnLoader`; a framework object
+  that stops the app when it is missing is outside them.
   (ENGINEERING.md, "The library's own code does not terminate the process")
   (AGENTS.md, "The library's own code never terminates the process")
-  (README.md, "### Failures")
 - A change to what the library enforces or cannot promise, as the README and the DocC catalog
   state it. Hand the finding to the lane public-api-and-documentation as a change of behaviour.
   (ENGINEERING.md, "Documented limits")

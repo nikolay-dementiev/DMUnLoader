@@ -161,7 +161,7 @@ Under the rules above it would have needed a major version. The rules apply from
     so a file that names one is reported; no lint rule reports another type of an outer place.
   - The types of `Presentation/` and `Adapters/` are `package` or internal. The facade that a host
     uses is public: `DMRootLoadingView`, `DMLoadingManager` and `DMLoadingManagerMain`,
-    `DMLoadingViewProvider` and `DefaultDMLoadingViewProvider`, `DMAppDelegate`,
+    `DMLoadingViewProvider` and `DefaultDMLoadingViewProvider`,
     `DMSceneDelegateBase` and `DMSceneDelegateUIKit`, with the settings types. The public types of
     `Domain/` are listed above; the settings return the value types of the dismissal rules.
 - **Isolation.** The loading manager protocol and `DMLoadingManagerMain` are `@MainActor`. The
@@ -174,11 +174,7 @@ Under the rules above it would have needed a major version. The rules apply from
   parenthesis follows, in `Sources/DMUnLoader`, so a method of that name is reported too, and
   SwiftLint's `force_unwrapping`, `force_try` and `force_cast` are on, so a force unwrap, a `try!`
   and an `as!` are reported too. The force unwrap rule has no exemption for a call with a literal
-  argument, so `URL(string: "...")!` is reported as well. All of them run in `Scripts/lint.sh`. One
-  documented case is outside them: `DMRootLoadingView(content:)` without the app delegate of
-  DMUnLoader stops the app when the view appears, because SwiftUI does when the object the view
-  needs is missing (README, "Failures"). `DMRootLoadingView(manager:content:)` needs no app
-  delegate.
+  argument, so `URL(string: "...")!` is reported as well. All of them run in `Scripts/lint.sh`.
 - **The rules are proved.** A rule that never matches reports nothing, so
   `Scripts/check-lint-contract.sh` lints the fixtures of `Fixtures/Lint` and proves that
   `domain_imports`, `presentation_imports`, `presentation_names_no_manager`, `force_unwrapping` and

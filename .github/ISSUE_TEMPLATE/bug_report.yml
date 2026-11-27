@@ -26,7 +26,7 @@ body:
     attributes:
       label: How the app shows the HUD
       options:
-        - DMRootLoadingView with DMAppDelegate
+        - The SwiftUI app with DMSceneDelegateBase
         - DMRootLoadingView(manager:content:)
         - The UIKit scene delegate
         - Another way, described below
