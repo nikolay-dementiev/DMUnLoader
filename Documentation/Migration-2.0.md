@@ -370,12 +370,13 @@ struct AfterContent: View {
 
 ## `ProgressIndicatorProperties.style`
 
-Retired: the `style` property. It is always `CircularProgressViewStyle()` and cannot be changed.
-Where you need the style, write `.circular`.
+Removed: the `style` property. It was always `CircularProgressViewStyle()` and could not be
+changed; for another indicator, return your own view from
+`DMLoadingViewProvider.getLoadingView()`. Where you need the style, write `.circular`.
 
 Before:
 
-```swift
+```text
 import DMUnLoader
 import SwiftUI
 

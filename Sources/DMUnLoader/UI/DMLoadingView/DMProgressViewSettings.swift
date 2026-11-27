@@ -179,14 +179,6 @@ public struct ProgressIndicatorProperties {
     /// The tint color of the progress indicator.
     public let tintColor: Color?
 
-    /// The style of the progress indicator. It is always `CircularProgressViewStyle()` and
-    /// cannot be changed; for another indicator, return your own view from
-    /// `DMLoadingViewProvider.getLoadingView()`.
-    ///
-    /// Retired: removed in 2.0.0. The indicator is always circular; where you need the style,
-    /// write `.circular`.
-    public let style = CircularProgressViewStyle()
-    
     /// Initializes a new instance of `ProgressIndicatorProperties` with optional customizations.
     /// - Parameters:
     ///   - size: The size of the progress indicator. Defaults to `.large`.
@@ -208,8 +200,7 @@ public struct ProgressIndicatorProperties {
 }
 
 extension ProgressIndicatorProperties: Hashable {
-    /// Equal when the size and the tint color are equal. `style` is the same constant in
-    /// every value, so it is not compared.
+    /// Equal when the size and the tint color are equal.
     public static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.size == rhs.size && lhs.tintColor == rhs.tintColor
     }

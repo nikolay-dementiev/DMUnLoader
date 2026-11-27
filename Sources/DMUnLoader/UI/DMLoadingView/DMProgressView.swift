@@ -54,7 +54,7 @@ struct DMProgressView: View {
 
             ProgressView()
                 .controlSize(progressIndicatorProperties.size)
-                .progressViewStyle(progressIndicatorProperties.style)
+                .progressViewStyle(.circular)
                 .tint(progressIndicatorProperties.tintColor)
                 .layoutPriority(1)
         }
@@ -88,7 +88,7 @@ struct DMProgressView: View {
                 
                 ProgressView()
                     .controlSize(progressIndicatorProperties.size)
-                    .progressViewStyle(progressIndicatorProperties.style)
+                    .progressViewStyle(.circular)
                     .tint(progressIndicatorProperties.tintColor)
                     .layoutPriority(1)
             }
