@@ -8,13 +8,8 @@
 ///
 /// `diagnosticDescription` describes a state for logs. A state cannot be read back from that text:
 /// it holds a provider and actions that no text can restore.
-public enum DMLoadableType: Hashable, RawRepresentable {
-    
-    /// A description of the state, for logs.
-    ///
-    /// Retired together with the `RawRepresentable` conformance that needs it: removed in 2.0.0.
-    public typealias RawValue = String
-    
+public enum DMLoadableType: Hashable {
+
     /// Work runs; `provider` supplies the loading view.
     case loading(provider: AnyDMLoadingViewProvider)
     /// A failure: `provider` supplies the view of `error`, and `onRetry`, when not `nil`, runs
@@ -41,18 +36,6 @@ public enum DMLoadableType: Hashable, RawRepresentable {
         }
     }
 
-    /// Retired: read ``diagnosticDescription``, which returns the same text. `rawValue`,
-    /// `init?(rawValue:)` and the `RawRepresentable` conformance are removed in 2.0.0.
-    public var rawValue: RawValue {
-        diagnosticDescription
-    }
-
-    /// Always `nil`: a state holds a provider and actions that no text can restore. Retired
-    /// together with ``rawValue``: it is removed in 2.0.0.
-    public init?(rawValue: RawValue) {
-        nil
-    }
-    
     /// Two states are equal when they are the same case and show the same thing:
     /// - the same view provider: the provider given to the manager. Erasing one provider
     ///   twice gives equal states; two provider instances give different states.

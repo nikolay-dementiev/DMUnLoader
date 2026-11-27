@@ -1,26 +1,24 @@
 # Moving to DMUnLoader 2.0
 
-DMUnLoader 2.0.0 is planned to remove the declarations that this page marks as retired. Version
-1.3.0 removes nothing and warns about nothing: each declaration still works and says in its
-documentation comment that it is retired. Every "after" below works in 1.3.0 too, so you can move
-on your own schedule, before you update to 2.0.0. `CHANGELOG.md` lists the same declarations under
-"Deprecated".
+DMUnLoader 2.0.0 removes the declarations that version 1.3.0 marked as retired, and changes what
+the sections below say. Every "after" for a declaration that 1.3.0 retired works in 1.3.0 too, so
+you can move before you update. `CHANGELOG.md` lists every change under "Breaking changes".
 
-Every Swift block on this page is compiled by `Scripts/check-manifest.sh` against the sources of
-the release, in Swift 6 and in Swift 5 language mode. A "before" block compiles because the
-declaration it uses still exists in 1.3.0.
+The Swift blocks on this page that show 2.0.0 code are compiled by `Scripts/check-manifest.sh`
+against the sources of the release, in Swift 6 and in Swift 5 language mode. A "before" block
+shows 1.x code, whose declarations no longer exist, so it is plain text.
 
 ## The state description: `rawValue`
 
-Retired: `DMLoadableType.rawValue`, `DMLoadableType.init?(rawValue:)`, the `RawRepresentable`
-conformance of `DMLoadableType` and its `RawValue` type alias. The initializer always returns
+Removed: `DMLoadableType.rawValue`, `DMLoadableType.init?(rawValue:)`, the `RawRepresentable`
+conformance of `DMLoadableType` and its `RawValue` type alias. The initializer always returned
 `nil`, because a state holds a provider and actions that no text can restore, so the conformance
-cannot do what `RawRepresentable` means. Read `diagnosticDescription`, which returns the same text:
-"Loading", "Error: `<error>`", "Success: `<message>`" or "None".
+could not do what `RawRepresentable` means. Read `diagnosticDescription`, which returns the same
+text: "Loading", "Error: `<error>`", "Success: `<message>`" or "None".
 
 Before:
 
-```swift
+```text
 import DMUnLoader
 import SwiftUI
 
