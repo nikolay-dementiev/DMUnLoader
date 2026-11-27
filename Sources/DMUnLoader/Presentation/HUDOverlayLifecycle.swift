@@ -22,10 +22,9 @@ package final class HUDOverlayLifecycle<Content> {
     /// The scene connected, and `presenter` shows HUDs over it. A presentation set before is
     /// shown now. A presenter of an earlier connect loses its HUD first.
     package func sceneDidConnect(presenter: any HUDOverlayPresenting<Content>) {
+        sceneDidDisconnect()
         sceneRecorder.sceneDidConnect()
-        self.presenter?.dismiss()
         self.presenter = presenter
-        presentedID = nil
         presentCurrentPresentation()
     }
 
