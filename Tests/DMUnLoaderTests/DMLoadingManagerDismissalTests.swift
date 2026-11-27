@@ -5,6 +5,7 @@
 //
 
 import XCTest
+import DMCore
 import DMUnLoader
 
 /// The auto-hide of `DMLoadingManagerMain` under the dismissal rules of its settings. The
@@ -14,7 +15,12 @@ final class DMLoadingManagerDismissalTests: XCTestCase {
 
     func test_showFailure_withRetry_settingsWithOnlyTheDelay_schedulesThatDelay() {
         let scheduler = AutoHideSchedulerSpy()
-        let sut = DMLoadingManagerMain(state: .none, settings: DelayOnlySettings(), autoHideScheduler: scheduler)
+        let sut = DMLoadingManagerMain(
+            state: .none,
+            settings: DelayOnlySettings(),
+            autoHideScheduler: scheduler,
+            tracing: NoTracing()
+        )
         trackForMemoryLeaks(sut)
 
         sut.showFailure(DMAppError.custom("Lost"), provider: provider, onRetry: DMButtonAction {})
@@ -93,7 +99,8 @@ final class DMLoadingManagerDismissalTests: XCTestCase {
         let sut = DMLoadingManagerMain(
             state: state,
             settings: DMLoadingManagerDefaultSettings(autoHideDelay: .seconds(7), hudDismissal: rules),
-            autoHideScheduler: scheduler
+            autoHideScheduler: scheduler,
+            tracing: NoTracing()
         )
         trackForMemoryLeaks(sut, file: file, line: line)
         return (sut, scheduler)

@@ -92,7 +92,7 @@ public final class DMSceneDelegateBase<
         }
     }
 
-    private let overlay = HUDOverlayLifecycle<HUDComposition>()
+    private let overlay = HUDOverlayLifecycle<HUDComposition>(sceneRecorder: HUDTracing.sceneRecorder)
     private var disconnectObservation: AnyObject?
     weak var windowScene: UIWindowScene?
 

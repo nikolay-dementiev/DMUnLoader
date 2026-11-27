@@ -5,6 +5,7 @@
 //
 
 import XCTest
+import DMCore
 import DMUnLoader
 
 /// The reporter of the state of a HUD: what a state that follows another one makes the coordinator
@@ -126,6 +127,6 @@ final class HUDStateReporterTests: XCTestCase {
     private func makeSUT() -> (sut: HUDStateReporter, announcer: AccessibilitySpy) {
         let announcer = AccessibilitySpy()
         let coordinator = HUDAccessibilityCoordinator(announcer: announcer, contentHider: announcer)
-        return (HUDStateReporter(coordinator: coordinator), announcer)
+        return (HUDStateReporter(coordinator: coordinator, tracing: NoTracing()), announcer)
     }
 }

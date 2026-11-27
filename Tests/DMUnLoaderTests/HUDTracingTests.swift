@@ -99,8 +99,7 @@ final class HUDTracingTests: XCTestCase {
     // MARK: - Scene connect and disconnect
 
     func test_sceneConnect_thenDisconnect_emitsBothEvents() {
-        let tracing = TracingSpy()
-        let sut = HUDOverlayLifecycle<HUDComposition>(tracing: tracing)
+        let sut = HUDOverlayLifecycle<HUDComposition>(sceneRecorder: SignpostHUDSceneRecorder(tracing: tracing))
 
         sut.sceneDidConnect(presenter: HUDOverlayPresenterSpy())
         sut.sceneDidDisconnect()
@@ -113,8 +112,7 @@ final class HUDTracingTests: XCTestCase {
     }
 
     func test_sceneDisconnect_withoutAConnectedScene_emitsNothing() {
-        let tracing = TracingSpy()
-        let sut = HUDOverlayLifecycle<HUDComposition>(tracing: tracing)
+        let sut = HUDOverlayLifecycle<HUDComposition>(sceneRecorder: SignpostHUDSceneRecorder(tracing: tracing))
 
         sut.sceneDidDisconnect()
 
@@ -122,8 +120,7 @@ final class HUDTracingTests: XCTestCase {
     }
 
     func test_rootViewMovingBetweenScenes_emitsTheEventsOfEachScene() {
-        let tracing = TracingSpy()
-        let sut = RootViewHUDAttachment<HUDComposition>(tracing: tracing)
+        let sut = RootViewHUDAttachment<HUDComposition>(sceneRecorder: SignpostHUDSceneRecorder(tracing: tracing))
         let first = HUDSceneSpy()
         let second = HUDSceneSpy()
 
@@ -144,7 +141,7 @@ final class HUDTracingTests: XCTestCase {
     // MARK: - The auto-hide
 
     func test_showSuccess_emitsTheScheduledAutoHideWithItsDelayInMilliseconds() {
-        let (sut, _, tracing) = makeManager(autoHideDelay: .milliseconds(1500))
+        let (sut, _) = makeManager(autoHideDelay: .milliseconds(1500))
 
         sut.showSuccess("Saved", provider: DefaultDMLoadingViewProvider())
 
@@ -152,7 +149,7 @@ final class HUDTracingTests: XCTestCase {
     }
 
     func test_autoHideThatFires_emitsFiredAndNoCancel() throws {
-        let (sut, scheduler, tracing) = makeManager()
+        let (sut, scheduler) = makeManager()
         sut.showSuccess("Saved", provider: DefaultDMLoadingViewProvider())
         let pending = try XCTUnwrap(scheduler.scheduled.first, "a success schedules a hide")
 
@@ -166,7 +163,7 @@ final class HUDTracingTests: XCTestCase {
     }
 
     func test_newStateWhileAnAutoHideIsPending_emitsCancelled() {
-        let (sut, _, tracing) = makeManager()
+        let (sut, _) = makeManager()
         sut.showSuccess("Saved", provider: DefaultDMLoadingViewProvider())
 
         sut.showLoading(provider: DefaultDMLoadingViewProvider())
@@ -179,7 +176,7 @@ final class HUDTracingTests: XCTestCase {
     }
 
     func test_hideWithoutAPendingAutoHide_emitsNothing() {
-        let (sut, _, tracing) = makeManager()
+        let (sut, _) = makeManager()
         sut.showLoading(provider: DefaultDMLoadingViewProvider())
 
         sut.hide()
@@ -188,7 +185,7 @@ final class HUDTracingTests: XCTestCase {
     }
 
     func test_lateCallbackOfACancelledAutoHide_emitsNoFired() throws {
-        let (sut, scheduler, tracing) = makeManager()
+        let (sut, scheduler) = makeManager()
         sut.showSuccess("Saved", provider: DefaultDMLoadingViewProvider())
         let cancelled = try XCTUnwrap(scheduler.scheduled.first, "a success schedules a hide")
         sut.showLoading(provider: DefaultDMLoadingViewProvider())
@@ -203,7 +200,7 @@ final class HUDTracingTests: XCTestCase {
     }
 
     func test_autoHideDelayBeyondTheRangeOfMilliseconds_isRecordedAsTheLargestNumber() {
-        let (sut, _, tracing) = makeManager(autoHideDelay: .seconds(Int64.max))
+        let (sut, _) = makeManager(autoHideDelay: .seconds(Int64.max))
 
         sut.showSuccess("Saved", provider: DefaultDMLoadingViewProvider())
 
@@ -243,6 +240,8 @@ final class HUDTracingTests: XCTestCase {
     // MARK: - Helpers
 
     private let provider = DefaultDMLoadingViewProvider().eraseToAnyViewProvider()
+    /// The spy of the tests of the scenes and of the auto-hide; XCTest makes a test case per test.
+    private let tracing = TracingSpy()
 
     private func windowCalls(of tracing: TracingSpy) -> [TracingSpy.Call] {
         tracing.calls.filter { call in
@@ -285,9 +284,8 @@ final class HUDTracingTests: XCTestCase {
         autoHideDelay: Duration = .seconds(2),
         file: StaticString = #filePath,
         line: UInt = #line
-    ) -> (sut: DMLoadingManagerMain, scheduler: AutoHideSchedulerSpy, tracing: TracingSpy) {
+    ) -> (sut: DMLoadingManagerMain, scheduler: AutoHideSchedulerSpy) {
         let scheduler = AutoHideSchedulerSpy()
-        let tracing = TracingSpy()
         let sut = DMLoadingManagerMain(
             state: .none,
             settings: DMLoadingManagerDefaultSettings(autoHideDelay: autoHideDelay),
@@ -295,6 +293,6 @@ final class HUDTracingTests: XCTestCase {
             tracing: tracing
         )
         trackForMemoryLeaks(sut, file: file, line: line)
-        return (sut, scheduler, tracing)
+        return (sut, scheduler)
     }
 }

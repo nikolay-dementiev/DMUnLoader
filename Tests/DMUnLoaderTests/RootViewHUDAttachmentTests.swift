@@ -5,6 +5,7 @@
 //
 
 import XCTest
+import DMCore
 import DMUnLoader
 
 /// Where the HUD of a root view with an injected loading manager is shown, as the view's
@@ -267,14 +268,17 @@ final class RootViewHUDAttachmentTests: XCTestCase {
         let manager = DMLoadingManagerMain(
             state: .success("Saved", provider: DefaultDMLoadingViewProvider().eraseToAnyViewProvider()),
             settings: StubDMLoadingManagerSettings(autoHideDelay: Self.delay),
-            autoHideScheduler: scheduler
+            autoHideScheduler: scheduler,
+            tracing: NoTracing()
         )
         trackForMemoryLeaks(manager, file: file, line: line)
         return (manager, scheduler)
     }
 
     private func makeSUT(file: StaticString = #filePath, line: UInt = #line) -> RootViewHUDAttachment<HUDComposition> {
-        let sut = RootViewHUDAttachment<HUDComposition>()
+        let sut = RootViewHUDAttachment<HUDComposition>(
+            sceneRecorder: SignpostHUDSceneRecorder(tracing: NoTracing())
+        )
         trackForMemoryLeaks(sut, file: file, line: line)
         return sut
     }

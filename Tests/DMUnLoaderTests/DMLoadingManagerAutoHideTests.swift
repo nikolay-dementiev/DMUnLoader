@@ -6,6 +6,7 @@
 
 import Combine
 import XCTest
+import DMCore
 import DMUnLoader
 
 /// The auto-hide and the published state of `DMLoadingManagerMain`. The scheduler is a
@@ -214,7 +215,8 @@ final class DMLoadingManagerAutoHideTests: XCTestCase {
         let sut = DMLoadingManagerMain(
             state: state,
             settings: AutoHideSettings(autoHideDelay: autoHideDelay),
-            autoHideScheduler: scheduler
+            autoHideScheduler: scheduler,
+            tracing: NoTracing()
         )
         trackForMemoryLeaks(sut, file: file, line: line)
         return (sut, scheduler)

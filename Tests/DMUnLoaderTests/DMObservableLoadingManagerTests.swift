@@ -8,6 +8,7 @@ import Combine
 import Observation
 import XCTest
 import os
+import DMCore
 import DMUnLoader
 
 /// The Observation view of a loading manager. The manager stays the one owner of the state, so every
@@ -198,7 +199,8 @@ final class DMObservableLoadingManagerTests: XCTestCase {
         let manager = DMLoadingManagerMain(
             state: state,
             settings: DMLoadingManagerDefaultSettings(),
-            autoHideScheduler: scheduler
+            autoHideScheduler: scheduler,
+            tracing: NoTracing()
         )
         let sut = DMObservableLoadingManager(manager: manager)
         trackForMemoryLeaks(manager, file: file, line: line)

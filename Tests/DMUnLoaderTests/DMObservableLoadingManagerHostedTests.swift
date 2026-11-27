@@ -7,6 +7,7 @@
 import SwiftUI
 import ViewInspector
 import XCTest
+import DMCore
 import DMUnLoader
 
 /// The Observation view of a loading manager in a real SwiftUI view, hosted in a window: the view that
@@ -48,7 +49,8 @@ final class DMObservableLoadingManagerHostedTests: XCTestCase {
         let manager = DMLoadingManagerMain(
             state: .none,
             settings: DMLoadingManagerDefaultSettings(),
-            autoHideScheduler: AutoHideSchedulerSpy()
+            autoHideScheduler: AutoHideSchedulerSpy(),
+            tracing: NoTracing()
         )
         let sut = DMObservableLoadingManager(manager: manager)
         trackForMemoryLeaks(manager, file: file, line: line)

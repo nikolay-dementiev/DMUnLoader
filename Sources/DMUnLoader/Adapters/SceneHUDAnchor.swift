@@ -13,7 +13,7 @@ struct SceneHUDAnchor<LM: DMLoadingManager>: UIViewRepresentable {
     let manager: LM
 
     func makeCoordinator() -> RootViewHUDAttachment<HUDComposition> {
-        RootViewHUDAttachment()
+        RootViewHUDAttachment(sceneRecorder: HUDTracing.sceneRecorder)
     }
 
     func makeUIView(context: Context) -> SceneReaderView {
