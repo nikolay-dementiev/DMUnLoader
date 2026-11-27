@@ -1,24 +1,24 @@
 import UIKit
 
-/// The scene delegate of the UIKit integration, for `DMLoadingManagerMain` and the root view
-/// controller of `Helper`.
-public typealias DMSceneDelegateTypeUIKit<Helper: DMSceneDelegateHelper> = DMSceneDelegateUIKit<DMLoadingManagerMain, Helper>
+/// The scene delegate of the UIKit integration for a helper whose loading manager is
+/// `DMLoadingManagerMain`.
+public typealias DMSceneDelegateTypeUIKit<Helper: DMSceneDelegateHelper> = DMSceneDelegateUIKit<Helper>
+    where Helper.Manager == DMLoadingManagerMain
 
-/// The scene delegate of the UIKit integration. When its scene connects it creates a
-/// loading manager, asks `Helper` for the root view controller of the scene's main window
-/// and shows the HUD of that manager in a window of its own, above the main window.
+/// The scene delegate of the UIKit integration. When its scene connects it asks `Helper` for
+/// the loading manager of the scene and for the root view controller of the scene's main
+/// window, and shows the HUD of that manager in a window of its own, above the main window.
 public final class DMSceneDelegateUIKit<
-    LM: DMLoadingManager,
     Helper: DMSceneDelegateHelper
 >: UIResponder, UIWindowSceneDelegate, ObservableObject {
-    
-    private let decoratee: DMSceneDelegateBase<LM>
 
-    /// The loading manager of the scene, created when the scene connects. It is set before
-    /// `Helper` builds the root view controller, which receives the same manager as its
+    private let decoratee: DMSceneDelegateBase<Helper.Manager>
+
+    /// The loading manager of the scene, which `Helper` makes when the scene connects. It is set
+    /// before `Helper` builds the root view controller, which receives the same manager as its
     /// argument, so the root view controller finds it here. Setting it works as
     /// `DMSceneDelegateBase.loadingManager` describes.
-    public var loadingManager: LM? {
+    public var loadingManager: Helper.Manager? {
         get { decoratee.loadingManager }
         set { decoratee.loadingManager = newValue }
     }
@@ -29,9 +29,9 @@ public final class DMSceneDelegateUIKit<
     
     var keyWindow: UIWindow?
     
-    /// Creates the loading manager of the scene, shows the main window with the root view
-    /// controller of `Helper`, and then shows the HUD of the manager above it. A scene that is
-    /// not a window scene gets nothing.
+    /// Shows the main window with the loading manager and the root view controller of `Helper`,
+    /// and then shows the HUD of the manager above it. A scene that is not a window scene gets
+    /// nothing.
     public func scene(
         _ scene: UIScene,
         willConnectTo session: UISceneSession,
@@ -40,34 +40,37 @@ public final class DMSceneDelegateUIKit<
         guard let windowScene = scene as? UIWindowScene else {
             return
         }
-        
-        let loadingManager = LM()
-        // Set before the main window is built, so the root view controller can read it through
-        // this delegate. The HUD connects after the main window is shown, so its window is above it.
-        self.loadingManager = loadingManager
-        setupMainWindow(in: windowScene, loadingManager: loadingManager)
+
+        // The HUD connects after the main window is shown, so its window is above it.
+        setupMainWindow(in: windowScene)
         decoratee.scene(windowScene,
                         willConnectTo: session,
                         options: connectionOptions)
     }
 
-    private func setupMainWindow(in scene: UIWindowScene, loadingManager: LM) {
+    private func setupMainWindow(in scene: UIWindowScene) {
         let window = UIWindow(windowScene: scene)
-        
-        let rootVC = Helper.makeUIKitRootViewHierarhy(loadingManager: loadingManager)
-
-        window.rootViewController = rootVC
+        window.rootViewController = makeRootViewController()
         self.keyWindow = window
         window.makeKeyAndVisible()
+    }
+
+    /// Makes the loading manager of the scene with `Helper`, keeps it, and returns the root view
+    /// controller that `Helper` builds for it. The manager is set first, so the root view
+    /// controller can read it through this delegate while it is built.
+    package func makeRootViewController() -> UIViewController {
+        let loadingManager = Helper.makeLoadingManager()
+        self.loadingManager = loadingManager
+        return Helper.makeUIKitRootViewHierarchy(loadingManager: loadingManager)
     }
 
     /// Creates the delegate; UIKit does it for the scene, and the loading manager follows when the
     /// scene connects.
     public override init() {
         // Made here and not as the default value of the property: Swift 6.4 warns about a default
-        // value that passes the generic `LM` to a main-actor initializer. The initializer stays last
-        // in the class, where the interface lists the inherited one.
-        decoratee = DMSceneDelegateBase<LM>()
+        // value that passes the generic manager type to a main-actor initializer. The initializer
+        // stays last in the class, where the interface lists the inherited one.
+        decoratee = DMSceneDelegateBase<Helper.Manager>()
         super.init()
     }
 }

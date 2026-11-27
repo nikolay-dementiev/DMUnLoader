@@ -74,10 +74,6 @@ public protocol DMLoadingManager: ObservableObject {
     ///   loadingManager.hide()
     ///   ```
     func hide()
-    
-    /// Creates a manager with no state shown and its default settings. The scene delegate of the
-    /// UIKit integration creates its manager with it.
-    init()
 }
 
 extension DMLoadingManager {

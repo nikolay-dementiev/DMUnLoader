@@ -336,22 +336,17 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 }
 
-@MainActor
-struct AppDelegateHelper {}
-
-extension AppDelegateHelper: @MainActor DMSceneDelegateHelper {
-    static func makeUIKitRootViewHierarhy<LM: DMLoadingManager>(
-        loadingManager: LM
-    ) -> UIViewController {
+struct AppDelegateHelper: DMSceneDelegateHelper {
+    static func makeUIKitRootViewHierarchy(loadingManager: DMLoadingManagerMain) -> UIViewController {
         LoadingViewController(loadingManager: loadingManager)
     }
 }
 
-final class LoadingViewController<LM: DMLoadingManager>: UIViewController {
-    private let loadingManager: LM
+final class LoadingViewController: UIViewController {
+    private let loadingManager: DMLoadingManagerMain
     private let provider = DefaultDMLoadingViewProvider()
 
-    init(loadingManager: LM) {
+    init(loadingManager: DMLoadingManagerMain) {
         self.loadingManager = loadingManager
         super.init(nibName: nil, bundle: nil)
     }
@@ -375,11 +370,31 @@ final class LoadingViewController<LM: DMLoadingManager>: UIViewController {
 }
 ```
 
-The requirement keeps its released name, `makeUIKitRootViewHierarhy`, until 2.0.0. DMUnLoader
-calls it on the main actor, so make the helper a `@MainActor` type that conforms with
-`@MainActor DMSceneDelegateHelper`, as above: in Swift 6 mode a plain conformance stops with
-"sending 'loadingManager' risks causing data races". The scene delegate creates its loading
-manager with `init()`, so with `DMLoadingManagerMain` it has the default settings.
+DMUnLoader calls the helper on the main actor. When a scene connects, the scene delegate asks it
+for the loading manager with `makeLoadingManager()` and then for the root view controller. A
+helper that does not declare `makeLoadingManager()` gets a `DMLoadingManagerMain` with its default
+settings. Declare it to give that manager settings of your own, or to return a manager of your own;
+its return type is the `Manager` of the helper. `DMSceneDelegateTypeUIKit` is the scene delegate
+for a helper whose manager is `DMLoadingManagerMain`, and `DMSceneDelegateUIKit<YourHelper>` is
+the one for any helper.
+
+```swift
+import DMUnLoader
+import UIKit
+
+struct PatientHelper: DMSceneDelegateHelper {
+    static func makeLoadingManager() -> DMLoadingManagerMain {
+        DMLoadingManagerMain(
+            state: .none,
+            settings: DMLoadingManagerDefaultSettings(autoHideDelay: .seconds(5))
+        )
+    }
+
+    static func makeUIKitRootViewHierarchy(loadingManager: DMLoadingManagerMain) -> UIViewController {
+        UIViewController()
+    }
+}
+```
 
 ### Showing the states
 
@@ -594,8 +609,8 @@ shown, every touch reaches your app.
 ### Threads and lifetime
 
 The loading managers, the view providers and the root view work on the main actor: call them
-there. Keep the manager alive: in a `@StateObject` of your app, or the one that the scene delegate
-creates. The HUD keeps no replaced manager alive. Use one integration per scene: a scene whose
+there. Keep the manager alive: in a `@StateObject` of your app; the one that a helper makes is
+kept by its scene delegate. The HUD keeps no replaced manager alive. Use one integration per scene: a scene whose
 scene delegate of DMUnLoader holds a manager and that also shows
 `DMRootLoadingView(manager:content:)` gets two HUD windows.
 

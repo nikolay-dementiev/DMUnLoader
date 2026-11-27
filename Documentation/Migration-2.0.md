@@ -372,6 +372,87 @@ struct AfterContent: View {
 }
 ```
 
+## The helper of the UIKit integration
+
+Changed: `DMSceneDelegateHelper` now supplies the loading manager as well as the root view
+controller. It has an associated type `Manager`, which is `DMLoadingManagerMain` unless the helper
+names another one, and the scene delegate creates no manager itself.
+
+- Spell the requirement `makeUIKitRootViewHierarchy(loadingManager:)` and give it the manager type
+  of the helper instead of a generic `LM`.
+- Remove `@MainActor` from the conformance: both requirements are `@MainActor`.
+- `DMSceneDelegateUIKit<Helper>` has one generic argument. Where you wrote
+  `DMSceneDelegateUIKit<YourManager, Helper>`, add `makeLoadingManager()` to the helper, returning
+  `YourManager`, and write `DMSceneDelegateUIKit<Helper>`.
+- `DMSceneDelegateTypeUIKit<Helper>` stays, for a helper whose manager is `DMLoadingManagerMain`.
+
+Before:
+
+```text
+import DMUnLoader
+import UIKit
+
+@MainActor
+struct BeforeHelper {}
+
+extension BeforeHelper: @MainActor DMSceneDelegateHelper {
+    static func makeUIKitRootViewHierarhy<LM: DMLoadingManager>(
+        loadingManager: LM
+    ) -> UIViewController {
+        UIViewController()
+    }
+}
+
+let delegateClass: AnyClass = DMSceneDelegateTypeUIKit<BeforeHelper>.self
+```
+
+After:
+
+```swift
+import DMUnLoader
+import UIKit
+
+struct AfterHelper: DMSceneDelegateHelper {
+    static func makeUIKitRootViewHierarchy(loadingManager: DMLoadingManagerMain) -> UIViewController {
+        UIViewController()
+    }
+}
+
+@MainActor
+func afterDelegateClass() -> AnyClass {
+    DMSceneDelegateTypeUIKit<AfterHelper>.self
+}
+```
+
+## The `init()` requirement of `DMLoadingManager`
+
+Removed: the `init()` requirement. The library creates no manager of a type that it does not
+know, so a manager of your own needs no initializer without arguments. A helper of the UIKit
+integration returns it from `makeLoadingManager()`; code of yours that creates a manager through
+the protocol, `LM()` in a generic function, takes the manager as a parameter instead.
+
+Before:
+
+```text
+import DMUnLoader
+
+@MainActor
+func makeManager<LM: DMLoadingManager>(_ type: LM.Type) -> LM {
+    LM()
+}
+```
+
+After:
+
+```swift
+import DMUnLoader
+
+@MainActor
+func makeManager<LM: DMLoadingManager>(_ make: () -> LM) -> LM {
+    make()
+}
+```
+
 ## `ProgressIndicatorProperties.style`
 
 Removed: the `style` property. It was always `CircularProgressViewStyle()` and could not be

@@ -152,7 +152,7 @@ Under the rules above it would have needed a major version. The rules apply from
   - The top level holds what a host names: the facade and the public state and manager types
     (`DMRootLoadingView`, `DMLoadableType`, `DMLoadingManager` with `DMLoadingManagerMain` and
     `DMObservableLoadingManager`, with their settings, `DMLoadingViewProvider` with its
-    type-erased form), the app and scene delegates, and the re-export of DMAction.
+    type-erased form), the scene delegates, and the re-export of DMAction.
   - What each place may name. A file of `Domain/` names in code no type declared in
     `Presentation/`, `Adapters/`, `UI/` or the top level. A file of `Presentation/` names none
     declared in `Adapters/`, `UI/` or the top level. The folders are one module, so no import

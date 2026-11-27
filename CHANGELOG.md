@@ -31,6 +31,13 @@ Changelog 1.1.0, and versions follow Semantic Versioning 2.0.0.
   `DMAppDelegateType`, which served them. Give `DMRootLoadingView(manager:content:)` a manager
   that your app owns. An app that keeps its HUD on the scene delegate names
   `DMSceneDelegateBase` in its own app delegate.
+- Changed: `DMSceneDelegateHelper` has an associated type `Manager`, `DMLoadingManagerMain` unless
+  the helper names another one, and supplies the manager of a scene with `makeLoadingManager()`,
+  which has a default for `DMLoadingManagerMain`. Its requirement is spelled
+  `makeUIKitRootViewHierarchy(loadingManager:)` and receives a `Manager`; both requirements are
+  `@MainActor`. `DMSceneDelegateUIKit` takes the helper as its only generic argument.
+- Removed: the `init()` requirement of `DMLoadingManager`. A manager of your own needs no
+  initializer without arguments.
 - The Swift package requires DMVariableBlurView `from: "2.0.0"`; it was `from: "1.1.0"`. An app
   or a package that lists DMVariableBlurView in its own manifest with a requirement that ends
   below 2.0, such as `from: "1.1.0"`, cannot resolve together with this release. Move that

@@ -12,8 +12,6 @@ final class StickyLoadingManager: DMLoadingManager {
     /// The protocol asks for settings. This manager has no timer and never reads the delay.
     let settings: any DMLoadingManagerSettings = ExampleLoadingSettings(autoHideDelay: .zero)
 
-    init() {}
-
     func showLoading<PR: DMLoadingViewProvider>(provider: PR) {
         loadableState = .loading(provider: provider.eraseToAnyViewProvider())
     }

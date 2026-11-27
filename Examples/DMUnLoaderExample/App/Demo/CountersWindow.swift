@@ -122,10 +122,10 @@ enum ConstructionWitness {
     }
 
     private static func heldManager(of delegate: AnyObject) -> AnyObject? {
-        if let delegate = delegate as? DMSceneDelegateUIKit<DMLoadingManagerMain, UIKitSceneHelper> {
+        if let delegate = delegate as? DMSceneDelegateUIKit<UIKitSceneHelper> {
             return delegate.loadingManager
         }
-        if let delegate = delegate as? DMSceneDelegateUIKit<StickyLoadingManager, UIKitSceneHelper> {
+        if let delegate = delegate as? DMSceneDelegateUIKit<UIKitStickySceneHelper> {
             return delegate.loadingManager
         }
         return nil
