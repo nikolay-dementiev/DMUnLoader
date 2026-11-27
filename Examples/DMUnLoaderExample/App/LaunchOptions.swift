@@ -3,7 +3,7 @@ import Foundation
 /// How this run of the example was asked to start.
 struct LaunchOptions: Sendable {
     enum Integration: Sendable {
-        /// `DMAppDelegate` and `DMRootLoadingView` in a SwiftUI app.
+        /// The SwiftUI app.
         case swiftUI
         /// `DMSceneDelegateUIKit` in a UIKit app.
         case uiKit
@@ -15,8 +15,8 @@ struct LaunchOptions: Sendable {
     let integration: Integration
     /// `--custom-manager` replaces `DMLoadingManagerMain` with `StickyLoadingManager`.
     let usesCustomManager: Bool
-    /// `--injected` starts the SwiftUI app without the library's app delegate: the app owns
-    /// its `DMLoadingManagerMain` and gives it to `DMRootLoadingView(manager:content:)`.
+    /// `--injected` starts the SwiftUI app without a scene delegate of the library: the app
+    /// owns its `DMLoadingManagerMain` and gives it to `DMRootLoadingView(manager:content:)`.
     let injectsManager: Bool
     /// `--host-texts` gives the HUD the host's title, button and loading texts
     /// (`DemoText.Host`) in place of the library's defaults.

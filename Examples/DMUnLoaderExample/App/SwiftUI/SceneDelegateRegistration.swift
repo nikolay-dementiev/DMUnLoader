@@ -1,7 +1,7 @@
 import SwiftUI
 import DMUnLoader
 
-/// The scene delegates the library installed for the SwiftUI path. SwiftUI keeps them out of
+/// The scene delegates of the library that the SwiftUI path installed. SwiftUI keeps them out of
 /// `UIScene.delegate` and hands each to the views of its scene as an environment object, so
 /// the app-hosted tests read them here.
 @MainActor

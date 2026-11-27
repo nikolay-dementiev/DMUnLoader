@@ -3,55 +3,66 @@ import DMUnLoader
 
 /// The SwiftUI integration.
 ///
-/// `DMAppDelegate` installs the scene delegate that owns the HUD window, and
-/// `DMRootLoadingView` creates the loading manager and hands it to that scene delegate.
+/// The app delegate installs `DMSceneDelegateBase`, which owns the HUD window; the app creates
+/// its loading manager and hands it to that scene delegate.
 struct SwiftUIExampleApp: App {
-    @UIApplicationDelegateAdaptor private var appDelegate: DMAppDelegateType
+    @UIApplicationDelegateAdaptor private var appDelegate: SceneDelegateInstallingAppDelegate
 
     var body: some Scene {
         WindowGroup {
-            if let autoHideDelay = LaunchOptions.current.autoHideDelay {
-                HostOwnedManagerRoot(
-                    autoHideDelay: autoHideDelay,
-                    startsWithFailure: LaunchOptions.current.startsWithFailure
-                )
-            } else {
-                // Stays on the retired init(content:) on purpose: the app-delegate route still
-                // ships in 1.x and this app is its test bed. 2.0.0 removes the initializer, see
-                // Documentation/Migration-2.0.md.
-                DMRootLoadingView { loadingManager in
-                    DemoScreen(loadingManager: loadingManager)
-                        .modifier(SceneDelegateRegistration())
-                }
-            }
+            HostOwnedManagerRoot(
+                autoHideDelay: LaunchOptions.current.autoHideDelay,
+                startsWithFailure: LaunchOptions.current.startsWithFailure
+            )
+            .modifier(SceneDelegateRegistration())
         }
     }
 }
 
-/// A host that wants its own settings creates the manager itself and gives it to the scene
-/// delegate, which is what `DMRootLoadingView` does with a default manager.
+/// Gives every scene the library's scene delegate. SwiftUI hands that delegate to the views of
+/// its scene as an environment object.
+final class SceneDelegateInstallingAppDelegate: NSObject, UIApplicationDelegate {
+    func application(
+        _ application: UIApplication,
+        configurationForConnecting connectingSceneSession: UISceneSession,
+        options: UIScene.ConnectionOptions
+    ) -> UISceneConfiguration {
+        let configuration = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
+        configuration.delegateClass = DMSceneDelegateBase<DMLoadingManagerMain>.self
+        return configuration
+    }
+}
+
+/// Creates the manager of the app and gives it to the scene delegate. Without an auto-hide
+/// delay the manager has its default settings, and the other launch options do not apply.
 struct HostOwnedManagerRoot: View {
     @EnvironmentObject private var sceneDelegate: DMSceneDelegateBase<DMLoadingManagerMain>
     @StateObject private var loadingManager: DMLoadingManagerMain
 
-    init(autoHideDelay: Duration, startsWithFailure: Bool = false) {
+    init(autoHideDelay: Duration?, startsWithFailure: Bool = false) {
+        _loadingManager = StateObject(
+            wrappedValue: autoHideDelay.map {
+                Self.manager(autoHideDelay: $0, startsWithFailure: startsWithFailure)
+            } ?? DMLoadingManagerMain()
+        )
+    }
+
+    private static func manager(autoHideDelay: Duration, startsWithFailure: Bool) -> DMLoadingManagerMain {
         let initialState: DMLoadableType = startsWithFailure
             ? .failure(
                 error: DemoError.serverDidNotAnswer,
                 provider: DefaultDMLoadingViewProvider().eraseToAnyViewProvider()
             )
             : .none
-        _loadingManager = StateObject(
-            wrappedValue: DMLoadingManagerMain(
-                state: initialState,
-                settings: ExampleLoadingSettings(
-                    autoHideDelay: autoHideDelay,
-                    hudDismissal: LaunchOptions.current.failureWithRetryWaits
-                        ? DMHUDDismissalRules(failureWithRetry: DMHUDDismissal(autoHide: .never, cardTapHides: false))
-                        : DMHUDDismissalRules(),
-                    hudWindowLevel: LaunchOptions.current.hudAboveNormal ? .normal + 1 : .normal,
-                    backdrop: Self.backdrop(named: LaunchOptions.current.backdrop)
-                )
+        return DMLoadingManagerMain(
+            state: initialState,
+            settings: ExampleLoadingSettings(
+                autoHideDelay: autoHideDelay,
+                hudDismissal: LaunchOptions.current.failureWithRetryWaits
+                    ? DMHUDDismissalRules(failureWithRetry: DMHUDDismissal(autoHide: .never, cardTapHides: false))
+                    : DMHUDDismissalRules(),
+                hudWindowLevel: LaunchOptions.current.hudAboveNormal ? .normal + 1 : .normal,
+                backdrop: Self.backdrop(named: LaunchOptions.current.backdrop)
             )
         )
     }

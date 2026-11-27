@@ -3,16 +3,14 @@ import DMUnLoader
 
 /// The SwiftUI integration with a loading manager written by the host.
 ///
-/// The manager type is the generic argument of the app delegate and of the root view.
+/// The app owns the manager and gives it to the root view, whose generic argument is the manager
+/// type.
 struct CustomManagerExampleApp: App {
-    @UIApplicationDelegateAdaptor private var appDelegate: DMAppDelegate<StickyLoadingManager>
+    @StateObject private var loadingManager = StickyLoadingManager()
 
     var body: some Scene {
         WindowGroup {
-            // Stays on the retired init(content:) on purpose: the app-delegate route still
-            // ships in 1.x and this app is its test bed. 2.0.0 removes the initializer, see
-            // Documentation/Migration-2.0.md.
-            DMRootLoadingView { (loadingManager: StickyLoadingManager) in
+            DMRootLoadingView(manager: loadingManager) { loadingManager in
                 DemoScreen(loadingManager: loadingManager)
             }
         }

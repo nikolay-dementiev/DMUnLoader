@@ -24,7 +24,7 @@ extension XCTestCase {
         _ = waitUntil(ExampleSceneDelegate.current != nil)
         let sceneDelegate = try XCTUnwrap(
             ExampleSceneDelegate.current,
-            "the SwiftUI path installs DMSceneDelegateBase and the root view registers it"
+            "the SwiftUI path installs DMSceneDelegateBase and its root view registers it"
         )
         return (scene, sceneDelegate)
     }

@@ -4,8 +4,8 @@ import SwiftUI
 import UIKit
 import XCTest
 
-/// The HUD window of the running example app. The app starts on its SwiftUI path, where
-/// `DMRootLoadingView` hands a loading manager to the scene delegate. The tests reach the
+/// The HUD window of the running example app. The app starts on its SwiftUI path, where it
+/// hands a loading manager to the library's scene delegate. The tests reach the
 /// scene delegate through the public API and give it managers of their own; each test
 /// leaves a manager set, so the app keeps a HUD window for the next one. A root view with an
 /// injected manager is shown in a window of its own, which its test removes.
