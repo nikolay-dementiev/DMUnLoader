@@ -45,7 +45,7 @@ the rules of the repository and states none of its own. Report each finding in t
 - The HUD windows of a scene: one integration per scene gives one, and the README names the case
   that gives two. The manager waits until the root view is in a window of a scene.
   (README.md, "### Threads and lifetime")
-  (README.md, "### Failures")
+  (README.md, "### Before the view is in a window")
 
 ## What it ignores
 

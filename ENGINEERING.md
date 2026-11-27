@@ -45,8 +45,8 @@ Raising the minimum version of a dependency within the same major version is add
 moves no platform floor, changes no behaviour and asks nothing of a consumer. It then needs a minor
 release and its own line in the changelog. A raise that does any of these is breaking.
 
-DMAction is required from 1.1.0 up to, but not including, 3.0.0: its 2.0 changes only the watchOS
-and macOS availability, and the sources of this package build against both majors. DMCore is
+DMAction is required from 1.1.0 up to, but not including, 3.0.0: its 2.0 changes no public
+declaration on iOS, and the sources of this package build against both majors. DMCore is
 required `from: "1.0.0"` and DMVariableBlurView `from: "2.0.0"`; both enter with this package's
 2.0.0 or move to a new major there. A new major version of a dependency enters this package only in
 a major version of this package. DMCore is imported with `package import`, so no public declaration

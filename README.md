@@ -23,6 +23,7 @@ A HUD for the loading, success and failure states of an iOS app, for SwiftUI and
 - [Usage](#usage)
 - [Configuration](#configuration)
 - [Behaviour your app must know](#behaviour-your-app-must-know)
+- [Signposts](#signposts)
 - [Example app and tests](#example-app-and-tests)
 - [Versions and migration](#versions-and-migration)
 - [Known issues](#known-issues)

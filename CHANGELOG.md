@@ -18,7 +18,8 @@ Changelog 1.1.0, and versions follow Semantic Versioning 2.0.0.
   the values.
 - Removed: the conformances of `NSError` to `DMError` and `LocalizedError`. Pass an `NSError` as
   it is where an API takes `any Error`; for `DMAppError.generalError`, wrap it in an error type of
-  your own that conforms to `DMError`.
+  your own that conforms to `DMError`. A dynamic cast of a plain `NSError` to `LocalizedError` or
+  `DMError` no longer succeeds, with no compiler error to point at it.
 - Removed: `View.foregroundStyle(_:)` for an optional style. Apply a style only when you have one,
   with `if let style` in a view builder.
 - Removed: the `loadingManagerSettings` requirement of `DMLoadingViewProvider`, its default

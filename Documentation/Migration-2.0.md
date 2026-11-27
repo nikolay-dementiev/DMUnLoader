@@ -163,6 +163,11 @@ error you catch. When the failure is a resource or a network failure, `DMAppErro
 with `.error(_:)` and `DMAppError.network` with `.generalError(_:)` take any `Error` and need no
 wrapper.
 
+One change gives no compiler error. A dynamic cast such as `error as? any LocalizedError` or
+`error as? any DMError` no longer succeeds for a plain `NSError`, for example one that a system
+framework throws, so code that branches on such a cast now takes its other branch. Look for these
+casts, and read `localizedDescription`, which every `Error` has, or the `NSError` itself.
+
 Before:
 
 ```text
