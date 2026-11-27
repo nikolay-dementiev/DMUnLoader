@@ -36,8 +36,7 @@ public final class DMLoadingManagerMain: DMLoadingManager {
     private var autoHideGeneration = 0
     
     /// Creates a manager in `state` that hides a success or a failure as its `settings` say, by
-    /// default once `settings.autoHideDelay` has passed. A view provider's
-    /// `loadingManagerSettings` is not read.
+    /// default once `settings.autoHideDelay` has passed.
     /// - Parameters:
     ///   - loadableState: The state the manager starts in.
     ///   - settings: The settings of the manager.

@@ -35,10 +35,6 @@ final class StubDMLoadingViewProvider: @MainActor DMLoadingViewProvider {
         }
     }
     
-    var loadingManagerSettings: any DMLoadingManagerSettings {
-        StubDMLoadingManagerSettings(autoHideDelay: .seconds(2))
-    }
-    
     var loadingViewSettings: any DMProgressViewSettings {
         StubDMProgressViewSettings()
     }

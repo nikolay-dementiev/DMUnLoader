@@ -449,9 +449,9 @@ func makeLoadingManager() -> DMLoadingManagerMain {
 ```
 
 Here a failure with Retry waits for the user: it leaves through Close, a tap outside its card,
-or another state. Give such a manager to `DMRootLoadingView(manager:content:)`. The settings of
-a view provider do not change the manager: its `loadingManagerSettings` is not read, and 2.0.0
-removes it. The README of 1.0.x set the delay there, which never had an effect.
+or another state. Give such a manager to `DMRootLoadingView(manager:content:)`. These settings
+belong to the manager, not to a view provider: 2.0.0 removed the `loadingManagerSettings` of a
+provider, which the library never read.
 
 ### Backdrop
 

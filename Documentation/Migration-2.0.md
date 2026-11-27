@@ -253,10 +253,10 @@ struct TintedLabelAfter: View {
 
 ## `loadingManagerSettings` of a view provider
 
-Retired: the `loadingManagerSettings` requirement of `DMLoadingViewProvider`, its default
+Removed: the `loadingManagerSettings` requirement of `DMLoadingViewProvider`, its default
 implementation, the `loadingManagerSettings` argument and property of
 `DefaultDMLoadingViewProvider`, and the property of the type that `eraseToAnyViewProvider()`
-returns. Nothing in the library has ever acted on them: a success or a failure hides after the
+returns. Nothing in the library ever acted on them: a success or a failure hides after the
 delay in the settings of the loading manager that shows it, whatever provider it was shown with.
 To have the settings take effect, give them to the manager with
 `DMLoadingManagerMain(state:settings:)`. To keep what your app does today, drop the argument
@@ -264,7 +264,7 @@ instead.
 
 Before:
 
-```swift
+```text
 import DMUnLoader
 
 @MainActor

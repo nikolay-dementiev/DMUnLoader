@@ -296,11 +296,11 @@ private struct AppearanceProbe: View {
     }
 }
 
-/// A provider written the way one was against 1.1.0, which has the four settings and the three views and
-/// nothing else. It does not implement `hudAppearance`, and it compiles with the requirement all the same.
+/// A provider written the way one was against 1.1.0, which has the three view settings and the three
+/// views and nothing else. It does not implement `hudAppearance`, and it compiles with the requirement
+/// all the same.
 @MainActor
 private final class ConformerOfVersion110: @MainActor DMLoadingViewProvider {
-    let loadingManagerSettings: any DMLoadingManagerSettings = DMLoadingManagerDefaultSettings()
     let loadingViewSettings: any DMProgressViewSettings = DMProgressViewDefaultSettings()
     let errorViewSettings: any DMErrorViewSettings = DMErrorDefaultViewSettings()
     let successViewSettings: any DMSuccessViewSettings = DMSuccessDefaultViewSettings()

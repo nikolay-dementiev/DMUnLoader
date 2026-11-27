@@ -15,10 +15,6 @@ final class DMLoadingViewProviderTests: XCTestCase {
         let sut = DefaultDMLoadingViewProvider()
         
         XCTAssertTrue(
-            sut.loadingManagerSettings is DMLoadingManagerDefaultSettings,
-            "Default loadingManagerSettings should be of type DMLoadingManagerDefaultSettings."
-        )
-        XCTAssertTrue(
             sut.loadingViewSettings is DMProgressViewDefaultSettings,
             "Default loadingViewSettings should be of type DMProgressViewDefaultSettings."
         )
