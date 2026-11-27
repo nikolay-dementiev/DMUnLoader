@@ -82,3 +82,39 @@ struct RenderedAlphas {
         values[(height / 2) * width + width / 2]
     }
 }
+
+/// The colours of a rendering.
+struct RenderedColours {
+    private let pixels: [UInt8]
+
+    init(of image: UIImage) throws {
+        let cgImage = try XCTUnwrap(image.cgImage, "the rendering has a bitmap")
+        let width = cgImage.width
+        let height = cgImage.height
+        var pixels = [UInt8](repeating: 0, count: width * height * 4)
+        try pixels.withUnsafeMutableBytes { buffer in
+            let context = try XCTUnwrap(
+                CGContext(
+                    data: buffer.baseAddress,
+                    width: width,
+                    height: height,
+                    bitsPerComponent: 8,
+                    bytesPerRow: width * 4,
+                    space: CGColorSpaceCreateDeviceRGB(),
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                ),
+                "a bitmap context for the rendering"
+            )
+            context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+        }
+        self.pixels = pixels
+    }
+
+    /// Whether a pixel is mostly opaque and far more green than red or blue.
+    var containsPureGreen: Bool {
+        stride(from: 0, to: pixels.count, by: 4).contains { start in
+            let (red, green, blue) = (pixels[start], pixels[start + 1], pixels[start + 2])
+            return pixels[start + 3] > 200 && green > 180 && red < 90 && blue < 90
+        }
+    }
+}

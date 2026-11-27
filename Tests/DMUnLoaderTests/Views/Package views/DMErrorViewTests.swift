@@ -403,9 +403,42 @@ final class DMErrorViewTests: XCTestCase {
             try errorTextView.foregroundStyleShapeStyle(Color.self),
             customSettings.errorTextSettings.foregroundColor,
                 """
-                The error text view should display the custom foreground color 
+                The error text view should display the custom foreground color
                 from settings: `\(String(describing: customSettings.errorTextSettings.foregroundColor))`
                 """
+        )
+    }
+
+    func test_errorImage_withoutAColour_getsNoStyleOfItsOwn() throws {
+        // Given: a colour of nil leaves the style that the view inherits
+        let settings = DMErrorDefaultViewSettings(
+            errorImageSettings: ErrorImageSettings(image: Image(systemName: "star"), foregroundColor: nil)
+        )
+        let sut = makeSUT(settings: settings)
+
+        // When
+        let image = try sut.inspect().find(ViewType.Image.self)
+
+        // Then
+        XCTAssertThrowsError(
+            try image.foregroundStyleShapeStyle(Color.self),
+            "an image without a colour gets no style of its own"
+        )
+    }
+
+    func test_errorText_withoutAColour_isDrawnInTheStyleThatItInherits() throws {
+        // Given: the text is read back from its pixels, because SwiftUI stores a style that is set
+        // on a `Text` itself where an inspection of the view modifiers does not find it
+        let sut = DMErrorView.ErrorText("Inherited", settings: ErrorTextSettings(foregroundColor: nil))
+
+        // When
+        let renderer = ImageRenderer(content: sut.foregroundStyle(Color(red: 0, green: 1, blue: 0)))
+        let image = try XCTUnwrap(renderer.uiImage, "the text renders")
+
+        // Then
+        XCTAssertTrue(
+            try RenderedColours(of: image).containsPureGreen,
+            "a text without a colour is drawn in the colour of the view around it"
         )
     }
     
