@@ -7,7 +7,7 @@
 import SwiftUI
 
 private struct HUDAppearanceKey: EnvironmentKey {
-    static let defaultValue = DMHUDAppearance.standard
+    static let defaultValue = DMHUDAppearance.accessible
 }
 
 extension EnvironmentValues {

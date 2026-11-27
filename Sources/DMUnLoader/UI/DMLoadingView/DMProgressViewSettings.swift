@@ -122,7 +122,8 @@ public struct ProgressTextProperties {
     /// - Parameters:
     ///   - text: The text to display. Defaults to `"Loading..."`.
     ///   - alignment: How the lines of a text of more than one line line up. Defaults to `.center`.
-    ///   - foregroundColor: The foreground color of the text. Defaults to `.white`.
+    ///   - foregroundColor: The foreground color of the text. Defaults to the label colour of the
+    ///   system, which reads on the card of `DMHUDAppearance.accessible`.
     ///   - font: The font used for the text. Defaults to `.body`.
     ///   - lineLimit: The maximum number of lines the text can occupy. Defaults to `3`.
     ///   - linePadding: The padding applied around the text as a whole, not around each line.
@@ -141,7 +142,7 @@ public struct ProgressTextProperties {
     public init(
         text: String = "Loading...",
         alignment: TextAlignment = .center,
-        foregroundColor: Color = .white,
+        foregroundColor: Color = HUDPalette.ink,
         font: Font = .body,
         lineLimit: Int? = 3,
         linePadding: EdgeInsets = EdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10)
@@ -182,7 +183,8 @@ public struct ProgressIndicatorProperties {
     /// Initializes a new instance of `ProgressIndicatorProperties` with optional customizations.
     /// - Parameters:
     ///   - size: The size of the progress indicator. Defaults to `.large`.
-    ///   - tintColor: The tint color of the progress indicator. Defaults to `.white`.
+    ///   - tintColor: The tint color of the progress indicator. Defaults to the label colour of the
+    ///   system.
     /// - Example:
     ///   ```swift
     ///   let customProgressProperties = ProgressIndicatorProperties(
@@ -192,7 +194,7 @@ public struct ProgressIndicatorProperties {
     ///   ```
     public init(
         size: ControlSize = .large,
-        tintColor: Color? = .white
+        tintColor: Color? = HUDPalette.ink
     ) {
         self.size = size
         self.tintColor = tintColor

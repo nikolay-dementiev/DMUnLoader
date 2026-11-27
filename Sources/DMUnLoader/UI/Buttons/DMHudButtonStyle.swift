@@ -6,12 +6,13 @@
 
 import SwiftUI
 
-struct DMHudButtonStyle: ButtonStyle {
-    /// The colour of the label and of the outline: white, as in every release so far.
-    let color: Color
+package struct DMHudButtonStyle: ButtonStyle {
+    /// The colour of the label and of the outline: the label colour of the system, unless another
+    /// one is given.
+    package let color: Color
 
-    init(color: Color = .white) {
-        self.color = color
+    package init(color: Color? = nil) {
+        self.color = color ?? HUDPalette.ink
     }
 
     private func getMainColor(_ isPressed: Bool) -> Color {

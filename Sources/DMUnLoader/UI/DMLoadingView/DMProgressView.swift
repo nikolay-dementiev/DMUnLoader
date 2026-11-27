@@ -67,7 +67,8 @@ struct DMProgressView: View {
         .background(settingsProvider.loadingContainerBackgroundColor)
     }
 
-    /// The look of every release so far: at most half of the frame geometry in each direction.
+    /// The standard look, that of the 1.x releases: at most half of the frame geometry in each
+    /// direction.
     @ViewBuilder
     private var standardBody: some View {
         let geometry = settingsProvider.frameGeometrySize
@@ -118,8 +119,8 @@ struct DMProgressView: View {
     }
 }
 
-#Preview("CustomSettings") {
-    PreviewRenderOwner {
+#Preview("CustomSettings, standard look") {
+    PreviewRenderOwner(appearance: .standard) {
         DMProgressView(settings: DMProgressViewDefaultSettings(
             loadingTextProperties: .init(
                 text: "Loading super long text...",

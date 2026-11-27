@@ -130,9 +130,9 @@ public struct ActionButtonSettings: Identifiable {
         self.styleFactory = styleFactory
     }
     
-    /// Creates the settings of a button with the style of the HUD: white text in the white outline
-    /// of a capsule, which takes a tap anywhere inside it and in the HUD shrinks a little while
-    /// pressed, unless Reduce Motion is on.
+    /// Creates the settings of a button with the style of the HUD: text in the outline of a
+    /// capsule, both in the label colour of the system, which takes a tap anywhere inside it and in
+    /// the HUD shrinks a little while pressed, unless Reduce Motion is on.
     /// - Parameters:
     ///   - id: Identifies the settings. Defaults to a new `UUID`.
     ///   - text: The text of the button.
@@ -195,7 +195,8 @@ public struct ErrorTextSettings {
     
     /// Initializes a new instance of `ErrorTextSettings` with optional customizations.
     /// - Parameters:
-    ///   - foregroundColor: The foreground color of the error text. Defaults to `.white`.
+    ///   - foregroundColor: The foreground color of the error text. Defaults to the label colour of
+    ///   the system.
     ///   - multilineTextAlignment: The alignment of the error text. Defaults to `.center`.
     ///   - padding: The padding applied around the error text. Defaults
     ///   to `EdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10)`.
@@ -207,7 +208,7 @@ public struct ErrorTextSettings {
     ///       padding: EdgeInsets(top: 5, leading: 15, bottom: 5, trailing: 15)
     ///   )
     ///   ```
-    public init(foregroundColor: Color? = .white,
+    public init(foregroundColor: Color? = HUDPalette.ink,
                 multilineTextAlignment: TextAlignment = .center,
                 padding: EdgeInsets = EdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10)) {
         self.foregroundColor = foregroundColor
@@ -248,7 +249,8 @@ public struct ErrorImageSettings {
     /// - Parameters:
     ///   - image: The image to display. `DMErrorDefaultViewSettings` passes the
     ///     `exclamationmark.triangle` symbol.
-    ///   - foregroundColor: The foreground color of the image. Defaults to `.red`.
+    ///   - foregroundColor: The foreground color of the image. Defaults to a red that follows light
+    ///   and dark mode and reads on the card of `DMHUDAppearance.accessible`.
     ///   - frameSize: The size of the image frame. Defaults to `CustomViewSize(width: 50, height: 50)`.
     /// - Example:
     ///   ```swift
@@ -259,7 +261,7 @@ public struct ErrorImageSettings {
     ///   )
     ///   ```
     public init(image: Image,
-                foregroundColor: Color? = .red,
+                foregroundColor: Color? = HUDPalette.errorIcon,
                 frameSize: CustomViewSize = CustomViewSize(width: 50, height: 50)) {
         self.image = image
         self.foregroundColor = foregroundColor

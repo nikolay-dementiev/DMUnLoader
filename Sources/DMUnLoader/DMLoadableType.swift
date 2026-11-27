@@ -95,14 +95,14 @@ struct DescribedValue: Hashable {
 }
 
 extension DMLoadableType {
-    /// The look of the HUD for the state: that of the provider the state holds, and the standard
+    /// The look of the HUD for the state: that of the provider the state holds, and the default
     /// look where it holds none.
     package var hudAppearance: DMHUDAppearance {
         switch self {
         case let .loading(provider), let .failure(_, provider, _), let .success(_, provider):
             return provider.hudAppearance
         case .none:
-            return .standard
+            return .accessible
         }
     }
 
