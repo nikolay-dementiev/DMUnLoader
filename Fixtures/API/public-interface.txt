@@ -53,9 +53,6 @@
   @objc deinit
 }
 @_hasMissingDesignatedInitializers final public class AnyDMLoadingViewProviderTypeErasurer<LoadingViewType, ErrorViewType, SuccessViewType> : DMUnLoader.DMLoadingViewProvider where LoadingViewType : SwiftUICore.View, ErrorViewType : SwiftUICore.View, SuccessViewType : SwiftUICore.View {
-  final public var loadingManagerSettings: any DMUnLoader.DMLoadingManagerSettings {
-    get
-  }
   final public var loadingViewSettings: any DMUnLoader.DMProgressViewSettings {
     get
   }
@@ -101,10 +98,6 @@
   @_Concurrency.MainActor @preconcurrency @objc override dynamic public init()
   public typealias ObjectWillChangePublisher = Combine.ObservableObjectPublisher
   @objc deinit
-}
-@available(iOS, obsoleted: 18.0, message: "CGSize conforms to Hashable in iOS 18 and later")
-extension CoreFoundation.CGSize : @retroactive Swift.Hashable {
-  public func hash(into hasher: inout Swift.Hasher)
 }
 extension DMUnLoader.ActionButtonSettings : Swift.Hashable {
   public static func == (lhs: DMUnLoader.ActionButtonSettings, rhs: DMUnLoader.ActionButtonSettings) -> Swift.Bool
@@ -198,9 +191,6 @@ extension DMUnLoader.DMLoadingViewProvider {
   
   @_Concurrency.MainActor public func getSuccessView(object: any DMUnLoader.DMLoadableTypeSuccess) -> some SwiftUICore.View
   
-  public var loadingManagerSettings: any DMUnLoader.DMLoadingManagerSettings {
-    get
-  }
   public var loadingViewSettings: any DMUnLoader.DMProgressViewSettings {
     get
   }
@@ -278,36 +268,14 @@ extension DMUnLoader.SuccessTextProperties : Swift.Hashable {
     get
   }
 }
-extension Foundation.NSError : @retroactive Foundation.LocalizedError {
-  public var errorDescription: Swift.String? {
-    get
-  }
-}
-extension Foundation.NSError : DMUnLoader.DMError {
-}
-extension Swift.Optional {
-  public func isSomeValue() -> Swift.Bool
-  public func unwrapValue() throws -> Any
-}
 extension Swift.String : DMUnLoader.DMLoadableTypeSuccess {
 }
-extension SwiftUICore.EdgeInsets : @retroactive Swift.Hashable {
-  public func hash(into hasher: inout Swift.Hasher)
-  public var hashValue: Swift.Int {
-    get
-  }
-}
-extension SwiftUICore.View {
-  @_Concurrency.MainActor @preconcurrency public func foregroundStyle<S>(_ style: S?) -> some SwiftUICore.View where S : SwiftUICore.ShapeStyle
-  
-}
 public class DefaultDMLoadingViewProvider : @_Concurrency.MainActor DMUnLoader.DMLoadingViewProvider {
-  final public let loadingManagerSettings: any DMUnLoader.DMLoadingManagerSettings
   final public let loadingViewSettings: any DMUnLoader.DMProgressViewSettings
   final public let errorViewSettings: any DMUnLoader.DMErrorViewSettings
   final public let successViewSettings: any DMUnLoader.DMSuccessViewSettings
   final public let hudAppearance: DMUnLoader.DMHUDAppearance
-  public init(loadingManagerSettings: (any DMUnLoader.DMLoadingManagerSettings)? = nil, loadingViewSettings: (any DMUnLoader.DMProgressViewSettings)? = nil, errorViewSettings: (any DMUnLoader.DMErrorViewSettings)? = nil, successViewSettings: (any DMUnLoader.DMSuccessViewSettings)? = nil)
+  public init(loadingViewSettings: (any DMUnLoader.DMProgressViewSettings)? = nil, errorViewSettings: (any DMUnLoader.DMErrorViewSettings)? = nil, successViewSettings: (any DMUnLoader.DMSuccessViewSettings)? = nil)
   public init(appearance: DMUnLoader.DMHUDAppearance)
   public typealias ErrorViewType = @_opaqueReturnTypeOf("$s10DMUnLoader21DMLoadingViewProviderPAAE08getErrorD05error7onRetry0I5CloseQrs0G0_p_8DMActionAI_pSgA2I_ptF", 0) __<DMUnLoader.DefaultDMLoadingViewProvider>
   public typealias LoadingViewType = @_opaqueReturnTypeOf("$s10DMUnLoader21DMLoadingViewProviderPAAE010getLoadingD0QryF", 0) __<DMUnLoader.DefaultDMLoadingViewProvider>
@@ -334,8 +302,7 @@ public enum DMHUDBackdropFailure : Swift.Error, Swift.Sendable, Swift.Equatable 
     get
   }
 }
-public enum DMLoadableType : Swift.Hashable, Swift.RawRepresentable {
-  public typealias RawValue = Swift.String
+public enum DMLoadableType : Swift.Hashable {
   case loading(provider: DMUnLoader.AnyDMLoadingViewProvider)
   case failure(error: any Swift.Error, provider: DMUnLoader.AnyDMLoadingViewProvider, onRetry: (any DMAction.DMAction)? = nil)
   case success(any DMUnLoader.DMLoadableTypeSuccess, provider: DMUnLoader.AnyDMLoadingViewProvider)
@@ -343,12 +310,11 @@ public enum DMLoadableType : Swift.Hashable, Swift.RawRepresentable {
   public var diagnosticDescription: Swift.String {
     get
   }
-  public var rawValue: DMUnLoader.DMLoadableType.RawValue {
-    get
-  }
-  public init?(rawValue: DMUnLoader.DMLoadableType.RawValue)
   public static func == (lhs: DMUnLoader.DMLoadableType, rhs: DMUnLoader.DMLoadableType) -> Swift.Bool
   public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
 }
 public protocol DMError : Foundation.LocalizedError {
 }
@@ -375,7 +341,6 @@ public protocol DMLoadingViewProvider : Combine.ObservableObject, Swift.Hashable
   @_Concurrency.MainActor func getLoadingView() -> Self.LoadingViewType
   @_Concurrency.MainActor func getErrorView(error: any Swift.Error, onRetry: (any DMAction.DMAction)?, onClose: any DMAction.DMAction) -> Self.ErrorViewType
   @_Concurrency.MainActor func getSuccessView(object: any DMUnLoader.DMLoadableTypeSuccess) -> Self.SuccessViewType
-  var loadingManagerSettings: any DMUnLoader.DMLoadingManagerSettings { get }
   var loadingViewSettings: any DMUnLoader.DMProgressViewSettings { get }
   var errorViewSettings: any DMUnLoader.DMErrorViewSettings { get }
   var successViewSettings: any DMUnLoader.DMSuccessViewSettings { get }
@@ -495,7 +460,6 @@ public struct ErrorTextSettings {
 public struct ProgressIndicatorProperties {
   public let size: SwiftUICore.ControlSize
   public let tintColor: SwiftUICore.Color?
-  @_hasInitialValue public let style: SwiftUI.CircularProgressViewStyle
   public init(size: SwiftUICore.ControlSize = .large, tintColor: SwiftUICore.Color? = .white)
 }
 public struct ProgressTextProperties {
