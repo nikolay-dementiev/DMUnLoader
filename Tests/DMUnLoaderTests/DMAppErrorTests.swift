@@ -65,9 +65,10 @@ final class DMAppErrorLocalizedTests: XCTestCase {
                                           expectedContentLength: 0,
                                           textEncodingName: nil)
         let invalidResponseTypeError = DMAppError.NetworkError.invalidResponseType(invalidResponse)
-        XCTAssertTrue(
-            invalidResponseTypeError.errorDescription?.contains("Invalid response type") == true,
-            ".invalidResponseType should name the invalid response type"
+        XCTAssertEqual(
+            invalidResponseTypeError.errorDescription,
+            "Invalid response type received.",
+            ".invalidResponseType should show no internal description of the response"
         )
 
         let httpResponse = try XCTUnwrap(
