@@ -13,7 +13,7 @@ import SwiftUI
 /// wrapped provider for each view when one is needed. It is equal only to itself.
 ///
 /// Name this type through ``AnyDMLoadingViewProvider``. The generic type is an implementation
-/// detail, and 2.0.0 may replace it behind that alias.
+/// detail, and a later major version may replace it behind that alias.
 public final class AnyDMLoadingViewProviderTypeErasurer<
     LoadingViewType: View,
     ErrorViewType: View,

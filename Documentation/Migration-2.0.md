@@ -504,8 +504,8 @@ struct IndicatorAfter: View {
 ## `AnyDMLoadingViewProviderTypeErasurer`: name it through the alias
 
 Not retired, and nothing to migrate if you already name the type `AnyDMLoadingViewProvider`. The
-generic type behind the alias is an implementation detail, and 2.0.0 may replace it. Name the
-alias, not the generic type, so that a replacement does not reach your code.
+generic type behind the alias is an implementation detail, and a later major version may replace
+it. Name the alias, not the generic type, so that a replacement does not reach your code.
 
 Before:
 
@@ -574,6 +574,17 @@ library, section 2.0.0, has the full text.
   filters without the tint. Nothing to change.
 
 The UIKit view also has a new initializer that takes a failure handler.
+
+## DMCore and DMAction
+
+Not a retirement. 2.0.0 requires one new package,
+[DMCore](https://github.com/nikolay-dementiev/DMCore) `from: "1.0.0"`, through which the library
+records signposts. Swift Package Manager adds it by itself, and no public declaration of
+DMUnLoader names its types, so there is nothing to change.
+
+2.0.0 also accepts [DMAction](https://github.com/nikolay-dementiev/DMAction) from 1.1.0 up to,
+but not including, 3.0.0, where 1.3.0 required it `from: "1.1.0"`. An app that lists DMAction in
+its own manifest keeps its line, and one that lists only DMUnLoader changes nothing.
 
 ## What stays
 

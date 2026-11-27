@@ -86,7 +86,7 @@ let package = Package(
     name: "MyApp",
     platforms: [.iOS(.v17)],
     dependencies: [
-        .package(url: "https://github.com/nikolay-dementiev/DMUnLoader.git", from: "1.3.0")
+        .package(url: "https://github.com/nikolay-dementiev/DMUnLoader.git", from: "2.0.0")
     ],
     targets: [
         .target(
@@ -731,9 +731,13 @@ DMUnLoader follows semantic versioning. [CHANGELOG.md](CHANGELOG.md) records eve
 the release after 1.1.0 on, every breaking change, as [ENGINEERING.md](ENGINEERING.md) defines it,
 needs a major version.
 
-Coming from 1.0.x: no declaration was removed, and the new settings default to the released
-behaviour. Building needs Xcode 26, the Swift 6.2 compiler that the sources already needed. Some
-behaviour changed, and the changelog lists each change. The ones most likely to matter:
+Coming from 1.x: 2.0.0 removes declarations, changes some behaviour and changes what the package
+requires. [Documentation/Migration-2.0.md](Documentation/Migration-2.0.md) shows how to move, with
+a before and an after for each removed declaration, and the 2.0.0 section of the changelog lists
+every breaking change. An app can replace what 1.3.0 retired while it is still on 1.3.0.
+
+Coming from 1.0.x, read the changelog sections from 1.1.0 on as well. Of the changes of behaviour
+before 2.0.0, these are the ones most likely to matter:
 
 - Retry, Close and a tap outside the card work on iOS 18 and 26, where the buttons of the failure
   HUD did nothing;
@@ -742,13 +746,6 @@ behaviour changed, and the changelog lists each change. The ones most likely to 
 - a loading text or a success message of more than one line is centred by default;
 - the default failure title reads "An error has occurred!";
 - the HUD hides the content under it from assistive technology, as described above.
-
-### Retirements planned for 2.0.0
-
-Some declarations are retired in 1.x: the documentation says so, nothing warns at build time, and
-2.0.0 removes them. [CHANGELOG.md](CHANGELOG.md) lists them under Deprecated, and
-[Documentation/Migration-2.0.md](Documentation/Migration-2.0.md) shows a before and an after for
-each, so an app can move now.
 
 ## Known issues
 
