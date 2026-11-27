@@ -38,6 +38,12 @@ Changelog 1.1.0, and versions follow Semantic Versioning 2.0.0.
   `@MainActor`. `DMSceneDelegateUIKit` takes the helper as its only generic argument.
 - Removed: the `init()` requirement of `DMLoadingManager`. A manager of your own needs no
   initializer without arguments.
+- The Swift package requires [DMCore](https://github.com/nikolay-dementiev/DMCore)
+  `from: "1.0.0"`, a new dependency: the small package through which the libraries of the family
+  record signposts. The public API names none of its types. Swift Package Manager adds it by
+  itself.
+- The Swift package accepts DMAction from 1.1.0 up to, but not including, 3.0.0; it was
+  `from: "1.1.0"`. DMUnLoader builds against both major versions.
 - The Swift package requires DMVariableBlurView `from: "2.0.0"`; it was `from: "1.1.0"`. An app
   or a package that lists DMVariableBlurView in its own manifest with a requirement that ends
   below 2.0, such as `from: "1.1.0"`, cannot resolve together with this release. Move that

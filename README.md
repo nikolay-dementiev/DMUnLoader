@@ -99,7 +99,8 @@ let package = Package(
 )
 ```
 
-DMUnLoader brings [DMAction](https://github.com/nikolay-dementiev/DMAction) and
+DMUnLoader brings [DMAction](https://github.com/nikolay-dementiev/DMAction),
+[DMCore](https://github.com/nikolay-dementiev/DMCore) and
 [DMVariableBlurView](https://github.com/nikolay-dementiev/DMVariableBlurView) with it. The
 libraries that only its tests use are not fetched for your app.
 
@@ -745,10 +746,12 @@ too short to reach Retry; the Accessibility section names the settings that give
 
 ## The family
 
-DMUnLoader is one of three packages that share their conventions:
+DMUnLoader is one of four packages that share their conventions:
 
 - [DMAction](https://github.com/nikolay-dementiev/DMAction): composes completion-based actions
   with retries and fallbacks. The Retry button of DMUnLoader runs one.
+- [DMCore](https://github.com/nikolay-dementiev/DMCore): the port through which the libraries
+  record signposts for a performance tool such as Instruments.
 - [DMVariableBlurView](https://github.com/nikolay-dementiev/DMVariableBlurView): a blur whose
   radius changes from row to row. DMUnLoader draws it behind its HUD.
 

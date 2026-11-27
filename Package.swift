@@ -31,7 +31,9 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/nalexn/ViewInspector", .upToNextMinor(from: "0.10.5")),
-        .package(url: "https://github.com/nikolay-dementiev/DMAction.git", from: "1.1.0"),
+        // DMAction 2 differs from 1.x only on watchOS and macOS, so the sources build against both.
+        .package(url: "https://github.com/nikolay-dementiev/DMAction.git", "1.1.0"..<"3.0.0"),
+        .package(url: "https://github.com/nikolay-dementiev/DMCore.git", from: "1.0.0"),
         .package(url: "https://github.com/nikolay-dementiev/DMVariableBlurView.git", from: "2.0.0"),
         .package(
             url: "https://github.com/pointfreeco/swift-snapshot-testing",
@@ -45,6 +47,7 @@ let package = Package(
             name: "DMUnLoader",
             dependencies: [
                 "DMAction",
+                .product(name: "DMCore", package: "DMCore"),
                 "DMVariableBlurView"
             ],
             resources: [.process("Resources")],
@@ -56,6 +59,8 @@ let package = Package(
                 "DMUnLoader",
                 "ViewInspector",
                 "DMAction",
+                .product(name: "DMCore", package: "DMCore"),
+                .product(name: "DMCoreTesting", package: "DMCore"),
                 "DMVariableBlurView",
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ],

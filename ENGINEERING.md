@@ -45,9 +45,12 @@ Raising the minimum version of a dependency within the same major version is add
 moves no platform floor, changes no behaviour and asks nothing of a consumer. It then needs a minor
 release and its own line in the changelog. A raise that does any of these is breaking.
 
-DMAction is required `from: "1.1.0"` and DMVariableBlurView `from: "2.0.0"`, a major version that
-enters this package with its 2.0.0. A new major version of either enters this package only in a
-major version of this package. The module re-exports DMAction
+DMAction is required from 1.1.0 up to, but not including, 3.0.0: its 2.0 changes only the watchOS
+and macOS availability, and the sources of this package build against both majors. DMCore is
+required `from: "1.0.0"` and DMVariableBlurView `from: "2.0.0"`; both enter with this package's
+2.0.0 or move to a new major there. A new major version of a dependency enters this package only in
+a major version of this package. DMCore is imported with `package import`, so no public declaration
+names its types. The module re-exports DMAction
 (`@_exported import DMAction`), so the public declarations of DMAction are part of what a
 consumer of DMUnLoader sees. ViewInspector and swift-snapshot-testing are required by the test
 target only. The library product is dynamic.
@@ -262,8 +265,9 @@ Under the rules above it would have needed a major version. The rules apply from
 - "Oldest tested runtime" and "oldest supported version" are different statements. The supported
   version is a promise: the platform the manifest declares. The tested runtime is evidence: the
   oldest runtime a test has run on. That is iOS 17.5 against a promise of iOS 17.0.
-- A consumer of the package resolves the package, DMAction and DMVariableBlurView, and nothing
-  else: the libraries that only the tests use are not fetched for it. `Scripts/check-manifest.sh`
+- A consumer of the package resolves the package, DMAction, DMCore and DMVariableBlurView, and
+  nothing else: the libraries that only the tests use are not fetched for it.
+  `Scripts/check-manifest.sh`
   builds the manifest of README.md by version for the iOS simulator on a cache of its own and fails
   on any other package in the `Package.resolved` of that build. The list is `RUNTIME_DEPENDENCIES`
   in the script, and a new dependency changes it in the same pull request. The check proves this

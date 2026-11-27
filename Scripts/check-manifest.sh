@@ -200,7 +200,7 @@ ALLOWED_BY_BRANCH=()
 # among them. Step 2 fails when a consumer's resolution holds any other package, or lacks one of
 # these. A new dependency needs the maintainer's approval and a change of this list in the same
 # pull request.
-RUNTIME_DEPENDENCIES=(dmaction dmvariableblurview)
+RUNTIME_DEPENDENCIES=(dmaction dmcore dmvariableblurview)
 
 mkdir -p "$WORK"
 
