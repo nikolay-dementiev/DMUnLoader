@@ -69,6 +69,13 @@ Changelog 1.1.0, and versions follow Semantic Versioning 2.0.0.
   received." and no longer ends with the debug description of the `URLResponse`, which put an
   object address and a URL on the screen. The response is still the value of the case.
 
+### Added
+
+- Signposts for a performance tool such as Instruments, in the subsystem `DMUnLoader`, category
+  `hud`: the states the HUD shows, the interval of its window, the scenes it joins and leaves, the
+  auto-hide and the backdrop failures handed to the app. A message holds names of the library and
+  numbers only. `README.md`, "Signposts", lists them.
+
 ## [1.3.0] - 2026-11-14
 
 ### Added

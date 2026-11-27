@@ -676,6 +676,26 @@ accessible card and keep the colours they have, so keeping them legible on it is
 that grows past the screen, or shrinks back, switches between a plain card and a scrolling one,
 which builds the views inside it again.
 
+## Signposts
+
+The library records signposts that a performance tool such as Instruments shows: subsystem
+`DMUnLoader`, category `hud`. Record with an instrument that shows signposts, such as
+`os_signpost`, and filter by the subsystem. They are recorded through
+[DMCore](https://github.com/nikolay-dementiev/DMCore), which gives every interval the signpost name
+`interval` and every event the name `event`; the message holds the name below, followed by the
+detail where there is one.
+
+| Message | What it marks |
+|---|---|
+| `state: <phase>` | The HUD window shows a state: `loading`, `success`, `failure`, `failureWithRetry` or `none`. |
+| `window` | An interval: from the moment the HUD window of a scene is shown until it is removed. |
+| `sceneConnect`, `sceneDisconnect` | The HUD joins a scene, or leaves it. |
+| `autoHideScheduled: <milliseconds>`, `autoHideFired`, `autoHideCancelled` | The auto-hide of `DMLoadingManagerMain`. |
+| `backdropFailure: <reason>` | A failure handed to `onBackdropFailure`. Without a handler there is none. |
+
+A message holds only names of the library and numbers: no text, no error and no other value of your
+app. The names and the form of the messages are diagnostics, not part of the public interface.
+
 ## Example app and tests
 
 `Examples/DMUnLoaderExample` is an app that shows each state. Open

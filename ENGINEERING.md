@@ -130,7 +130,7 @@ Under the rules above it would have needed a major version. The rules apply from
     rule `presentation_imports`: the pattern of `domain_imports` for this folder, so an import that
     follows a block comment on the same line is not seen here either. It reaches the system through
     protocols (`HUDOverlayPresenting`, `AutoHideScheduler`, `HUDScene`, `ContentUnderneathHiding`,
-    `AccessibilityAnnouncer`, `HUDTexts`). `AutoHideScheduler` hands back the package token
+    `AccessibilityAnnouncer`, `HUDTexts`, `HUDSceneRecorder`). `AutoHideScheduler` hands back the package token
     `AutoHideCancellation`, so the port names no Combine type; the run-loop scheduler in
     `Adapters/` keeps its Combine subscription behind the token. The lifecycle of the HUD window and
     the attachment of a root view take a `HUDPresentation<Content>`, the identity of the owner and
@@ -150,6 +150,10 @@ Under the rules above it would have needed a major version. The rules apply from
     manager, and give the lifecycle and the attachment of `HUDComposition` the typed call that the
     scene delegate, the scene anchor and the tests use. `UIWindowScene` and the overlay window
     presenter fix `Content` to `HUDComposition`.
+  - Signposts. `Adapters/HUDTracing.swift` makes the one tracing value of the library, of DMCore,
+    and the recorder of the scenes. The adapters and `DMLoadingManagerMain` take an `any Tracing`
+    through their `package` initializers, imported with `package import`; `Domain/` and
+    `Presentation/` import no DMCore.
   - `UI/` holds the SwiftUI views and their settings types, the HUD appearance and backdrop, the
     scene view, the button style, and the view extensions and environment values they use.
   - The top level holds what a host names: the facade and the public state and manager types
