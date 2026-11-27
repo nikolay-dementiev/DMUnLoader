@@ -59,6 +59,9 @@ Changelog 1.1.0, and versions follow Semantic Versioning 2.0.0.
   that the new level puts above the HUD is now reachable. Before, both stayed as the first level
   had left them. This shows only where an app replaces the manager of a shown HUD with one that
   has another level.
+- The error text of `DMAppError.NetworkError.invalidResponseType` is "Invalid response type
+  received." and no longer ends with the debug description of the `URLResponse`, which put an
+  object address and a URL on the screen. The response is still the value of the case.
 
 ## [1.3.0] - 2026-11-14
 

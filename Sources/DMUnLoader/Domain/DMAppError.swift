@@ -127,8 +127,8 @@ extension DMAppError.NetworkError: LocalizedError {
             return error.localizedDescription
         case .noResponse:
             return "No response was received from the server."
-        case .invalidResponseType(let response):
-            return "Invalid response type received: \(response.debugDescription)"
+        case .invalidResponseType:
+            return "Invalid response type received."
         case .noResponseData(let httpResponse):
             return "The server returned an empty response for status code \(httpResponse.statusCode)."
         case .endpointError(let httpResponse, _):

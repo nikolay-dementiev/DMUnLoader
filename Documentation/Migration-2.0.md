@@ -453,6 +453,14 @@ func makeManager<LM: DMLoadingManager>(_ make: () -> LM) -> LM {
 }
 ```
 
+## The text of `invalidResponseType`
+
+Not a retirement: `DMAppError.NetworkError.invalidResponseType(_:)` now has the error text
+"Invalid response type received.". In 1.x the text went on with the debug description of the
+`URLResponse`, an object address and the URL, and the error view showed it to the person using the
+app. The case and its value are unchanged: where you need the response, for a log for example, read
+it from the case.
+
 ## `ProgressIndicatorProperties.style`
 
 Removed: the `style` property. It was always `CircularProgressViewStyle()` and could not be
