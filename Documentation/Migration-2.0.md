@@ -48,13 +48,13 @@ struct StateLabelAfter: View {
 
 ## The `Optional` helpers: `isSomeValue()` and `unwrapValue()`
 
-Retired: both methods. Compare with `nil`, or use `if let`, `guard let` or `??`. `unwrapValue()`
-returns `Any`, so it erases the type, and the error it throws is not public: unwrap with
+Removed: both methods. Compare with `nil`, or use `if let`, `guard let` or `??`. `unwrapValue()`
+returned `Any`, so it erased the type, and the error it threw was not public: unwrap with
 `guard let` and throw an error of your own.
 
 Before:
 
-```swift
+```text
 import DMUnLoader
 
 enum TitleError: Error {

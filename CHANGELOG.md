@@ -11,6 +11,8 @@ Changelog 1.1.0, and versions follow Semantic Versioning 2.0.0.
 
 - Removed: `DMLoadableType.rawValue`, `DMLoadableType.init?(rawValue:)`, the `RawRepresentable`
   conformance of `DMLoadableType` and its `RawValue` type alias. Read `diagnosticDescription`.
+- Removed: `Optional.isSomeValue()` and `Optional.unwrapValue()`. Compare with `nil`, or use
+  `if let`, `guard let` or `??`.
 - The Swift package requires DMVariableBlurView `from: "2.0.0"`; it was `from: "1.1.0"`. An app
   or a package that lists DMVariableBlurView in its own manifest with a requirement that ends
   below 2.0, such as `from: "1.1.0"`, cannot resolve together with this release. Move that
