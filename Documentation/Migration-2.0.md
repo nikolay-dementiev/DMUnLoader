@@ -94,14 +94,14 @@ func titleAfter(_ title: String?) throws -> String {
 
 ## `Hashable` on `EdgeInsets` and `CGSize`
 
-Retired: the conformance of `EdgeInsets` to `Hashable`, and that of `CGSize` on iOS 17, which
-iOS 18 and later provide. Each conforms a type of the system to a protocol of the system for every
+Removed: the conformance of `EdgeInsets` to `Hashable`, and that of `CGSize` on iOS 17, which
+iOS 18 and later provide. Each conformed a type of the system to a protocol of the system for every
 app that imports DMUnLoader, and another module can declare the same conformance. For a key of a
 set or a dictionary, use a type of your own that holds the values.
 
 Before:
 
-```swift
+```text
 import DMUnLoader
 import SwiftUI
 

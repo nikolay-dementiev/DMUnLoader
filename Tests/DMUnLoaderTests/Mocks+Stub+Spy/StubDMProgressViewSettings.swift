@@ -32,6 +32,7 @@ extension StubDMProgressViewSettings: Hashable {
         hasher.combine(loadingTextProperties)
         hasher.combine(progressIndicatorProperties)
         hasher.combine(loadingContainerBackgroundColor)
-        hasher.combine(frameGeometrySize)
+        hasher.combine(frameGeometrySize.width)
+        hasher.combine(frameGeometrySize.height)
     }
 }
