@@ -6,7 +6,7 @@ import XCTest
 enum Launch {
     /// A host-owned DMLoadingManagerMain whose success and failure outlast the test.
     static let swiftUI = ["--auto-hide", "600"]
-    /// The same, with no app delegate of the library: the app gives its manager to
+    /// The same, without an app delegate: the app gives its manager to
     /// `DMRootLoadingView(manager:content:)`.
     static let injected = ["--injected", "--auto-hide", "600"]
     /// A manager written by the host, without a timer.

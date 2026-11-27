@@ -2,7 +2,7 @@ import Combine
 import DMUnLoader
 import SwiftUI
 
-/// An app that owns its loading manager and has no app delegate of the library.
+/// An app that owns its loading manager and needs no app delegate.
 struct InjectedManagerApp: App {
     @StateObject private var manager = DMLoadingManagerMain(
         state: .none,

@@ -31,7 +31,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/nalexn/ViewInspector", .upToNextMinor(from: "0.10.5")),
-        // DMAction 2 differs from 1.x only on watchOS and macOS, so the sources build against both.
+        // DMAction 2 changes no public declaration on iOS, so the sources build against both majors.
         .package(url: "https://github.com/nikolay-dementiev/DMAction.git", "1.1.0"..<"3.0.0"),
         .package(url: "https://github.com/nikolay-dementiev/DMCore.git", from: "1.0.0"),
         .package(url: "https://github.com/nikolay-dementiev/DMVariableBlurView.git", from: "2.0.0"),
