@@ -5,8 +5,6 @@ import DMUnLoader
 // part of the public contract that lives on a type the package does not own.
 @MainActor
 func publicSurfaceInUse() {
-    let error: any DMError = NSError(domain: "consumer", code: 1)
-    _ = error
     let color: Color? = nil
     _ = Text("text").foregroundStyle(color)
     _ = DMButtonAction { }

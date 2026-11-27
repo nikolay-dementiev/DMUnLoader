@@ -16,6 +16,9 @@ Changelog 1.1.0, and versions follow Semantic Versioning 2.0.0.
 - Removed: the conformance of `EdgeInsets` to `Hashable`, and that of `CGSize` on iOS 17, which
   iOS 18 and later provide. For a key of a set or a dictionary, use a type of your own that holds
   the values.
+- Removed: the conformances of `NSError` to `DMError` and `LocalizedError`. Pass an `NSError` as
+  it is where an API takes `any Error`; for `DMAppError.generalError`, wrap it in an error type of
+  your own that conforms to `DMError`.
 - The Swift package requires DMVariableBlurView `from: "2.0.0"`; it was `from: "1.1.0"`. An app
   or a package that lists DMVariableBlurView in its own manifest with a requirement that ends
   below 2.0, such as `from: "1.1.0"`, cannot resolve together with this release. Move that

@@ -119,78 +119,34 @@ final class DMAppErrorLocalizedTests: XCTestCase {
         let resourceError = DMAppError.resourceError(type: .notAvailable)
         XCTAssertEqual(
             resourceError.errorDescription,
-            "The requested resource is not available."
+            "The requested resource is not available.",
+            "a resource error gives the text of its type"
         )
-        
+
         let networkError = DMAppError.network(type: .inaccessible)
         XCTAssertEqual(
             networkError.errorDescription,
-            "The network is inaccessible. Please check your internet connection."
+            "The network is inaccessible. Please check your internet connection.",
+            "a network error gives the text of its type"
         )
-        
+
         let customError = DMAppError.custom("Custom error description")
         XCTAssertEqual(
             customError.errorDescription,
-            "Custom error description"
-        )
-        
-        let underlyingError = NSError(domain: "TestDomain",
-                                      code: 1,
-                                      userInfo: [NSLocalizedDescriptionKey: "Underlying error"])
-        let generalError = DMAppError.generalError(underlyingError)
-        XCTAssertEqual(generalError.errorDescription, "Underlying error")
-    }
-    
-    // MARK: - Test LocalizedError Implementation
-    
-    func testNSErrorLocalizedDescription() {
-        // Create an NSError instance with a custom localized description
-        let nsError = NSError(
-            domain: "TestDomain",
-            code: 456,
-            userInfo: [NSLocalizedDescriptionKey: "Custom error message"]
-        )
-        
-        // Verify that the errorDescription matches the localized description
-        XCTAssertEqual(
-            nsError.errorDescription,
-            "Custom error message",
-            "errorDescription should match the provided localized description"
-        )
-    }
-    
-    func testNSErrorDefaultLocalizedDescription() throws {
-        // Create an NSError instance without a custom localized description
-        let nsError = NSError(domain: "TestDomain", code: 789)
-
-        // Verify that the errorDescription falls back to the default description
-        let errorDescription = try XCTUnwrap(
-            nsError.errorDescription,
-            "errorDescription should not be nil"
+            "Custom error description",
+            "a custom error gives its own text"
         )
 
-        XCTAssertTrue(
-            errorDescription.contains("TestDomain"),
-            "Default errorDescription should include the domain"
-        )
-    }
-    
-    func testNSErrorIntegrationWithDMAppError() {
-        // Create an NSError instance
-        let nsError = NSError(
-            domain: "TestDomain",
-            code: 101,
-            userInfo: [NSLocalizedDescriptionKey: "Nested error"]
-        )
-        
-        // Wrap the NSError in a DMAppError.generalError
-        let dmError = DMAppError.generalError(nsError)
-        
-        // Verify that the localized description is propagated correctly
+        let generalError = DMAppError.generalError(ReportedError(errorDescription: "Underlying error"))
         XCTAssertEqual(
-            dmError.errorDescription,
-            "Nested error",
-            "DMAppError should propagate the NSError's localized description"
+            generalError.errorDescription,
+            "Underlying error",
+            "a general error gives the text of the error it holds"
         )
     }
+}
+
+/// An error type of the kind that `DMError` is for: one that the code using the library declares.
+private struct ReportedError: DMError {
+    let errorDescription: String?
 }

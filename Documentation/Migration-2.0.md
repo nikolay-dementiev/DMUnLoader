@@ -154,8 +154,8 @@ func sizesAfter() -> Set<SizeKey> {
 
 ## `NSError` as `DMError` and `LocalizedError`
 
-Retired: the conformances of `NSError` to `LocalizedError` and to `DMError`. `DMError` refines
-`LocalizedError`, so they go together. Every API that shows a failure takes `any Error`, so pass
+Removed: the conformances of `NSError` to `LocalizedError` and to `DMError`. `DMError` refines
+`LocalizedError`, so they went together. Every API that shows a failure takes `any Error`, so pass
 the `NSError` itself. `DMError` is for the error types your own code declares. Where an `NSError`
 goes into `DMAppError.generalError`, wrap it in an error type of your own that conforms to
 `DMError`. The wrapper keeps the `NSError` in a property, so the original is `underlying`, not the
@@ -165,7 +165,7 @@ wrapper.
 
 Before:
 
-```swift
+```text
 import DMUnLoader
 import Foundation
 
