@@ -456,24 +456,6 @@ jobs:
           name: thread-sanitizer-xcresult
           path: .build/results/ci/thread-sanitizer.xcresult
 
-  podspec:
-    # The pod is frozen at 1.1.0 and nothing goes to the trunk again. The job lints the current
-    # sources as a pod against the frozen sibling pods (`~> 1.1` from the trunk), so it holds only
-    # while the sources use nothing the siblings added after 1.1.0.
-    name: podspec
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.light != 'skip' }}
-    runs-on: macos-26
-    timeout-minutes: 45
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Lint the podspec and check what a consumer gets
-        run: Scripts/check-podspec.sh
-
   docs:
     name: docs
     needs: changes

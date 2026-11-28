@@ -8,8 +8,8 @@
 #   Scripts/ci-changes.sh --self-test          proves the decision on fixtures and the job table on ci.yml
 #
 # Two groups of jobs, each answered with run or skip:
-#   light  lint, docs, api, consumer, podspec: macOS without a simulator, short. consumer reads
-#          README.md and Documentation/Migration-2.0.md, podspec reads LICENSE.
+#   light  lint, docs, api, consumer: macOS without a simulator, short. consumer reads
+#          README.md and Documentation/Migration-2.0.md.
 #   heavy  test, example, floor, thread-sanitizer: they build and test the code.
 #
 # A change that only touches documents (*.md outside the code directories, Documentation, LICENSE,
@@ -27,7 +27,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-readonly LIGHT_JOBS="lint docs api consumer podspec"
+readonly LIGHT_JOBS="lint docs api consumer"
 readonly HEAVY_JOBS="test example floor thread-sanitizer"
 SCRATCH=""
 trap '[ -z "$SCRATCH" ] || rm -rf "$SCRATCH"' EXIT
@@ -227,7 +227,7 @@ check_push_diff() {
 
 self_test() {
     local all="light=run heavy=run" docs="light=run heavy=skip" none="light=skip heavy=skip" path event
-    for path in Sources/DMUnLoader/X.swift Tests/DMUnLoaderTests/X.swift Package.swift Examples/DMUnLoaderExample/X.swift Scripts/lint.sh Tools/Package.swift Fixtures/Consumer/X.swift DMUnLoader.podspec .swiftlint.yml; do
+    for path in Sources/DMUnLoader/X.swift Tests/DMUnLoaderTests/X.swift Package.swift Examples/DMUnLoaderExample/X.swift Scripts/lint.sh Tools/Package.swift Fixtures/Consumer/X.swift .swiftlint.yml; do
         expect "a change at $path runs every job" pull_request "$path" "$all"
     done
     expect "a change under .github runs every job" pull_request ".github/workflows/ci.yml" "$all"
