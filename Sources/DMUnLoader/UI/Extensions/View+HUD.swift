@@ -65,8 +65,8 @@ struct HUDBackdropLayer: View {
         }
     }
 
-    /// On the main actor like `body`: the Swift 5 mode of the pod isolates only `body`, and reads the
-    /// handler in here as a function value that is not `Sendable`.
+    /// On the main actor like `body`, which shows it: it reads the failure handler, a function value
+    /// that is not `Sendable`.
     @MainActor
     private var variableBlur: DMVariableBlurView {
         let view = DMVariableBlurView(

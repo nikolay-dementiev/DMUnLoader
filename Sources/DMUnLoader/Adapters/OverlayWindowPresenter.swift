@@ -31,8 +31,8 @@ package final class OverlayWindowPresenter: HUDOverlayPresenting {
     /// - Parameters:
     ///   - windowScene: The scene whose windows the HUD covers.
     ///   - announcer: What tells assistive technology about the HUD. A test gives one that records what
-    ///     it is told. There is no default value: a default that makes a main-actor object is not
-    ///     isolated in the Swift 5 language mode of the pod.
+    ///     it is told. There is no default value: the convenience initializer above is where the
+    ///     adapter of the system is chosen.
     ///   - tracing: What records the signposts of the window and of the states it shows.
     package init(windowScene: UIWindowScene, announcer: any AccessibilityAnnouncer, tracing: any Tracing) {
         self.windowScene = windowScene
