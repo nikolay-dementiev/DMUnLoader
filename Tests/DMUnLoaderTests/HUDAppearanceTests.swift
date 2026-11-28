@@ -273,8 +273,8 @@ final class HUDAppearanceTests: XCTestCase {
 
     // MARK: - Outside a HUD
 
-    func test_viewOutsideAHUD_readsTheDefaultLook() {
-        XCTAssertEqual(EnvironmentValues().hudAppearance, .accessible, "a view with no HUD around it draws the default")
+    func test_viewOutsideAHUD_isToldNoLook() {
+        XCTAssertNil(EnvironmentValues().hudAppearance, "with no HUD around it, a view takes the look of its provider")
     }
 
     // MARK: - The HUD hands it on
