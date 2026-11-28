@@ -552,9 +552,10 @@ Check what your app chose itself, because it was chosen for the gray card:
   that reads on the card, or ask for `.standard`.
 - Loading settings of your own keep their `lineLimit`, 3 unless you say otherwise. Pass
   `lineLimit: nil` to `ProgressTextProperties` so that a long text shows in full.
-- The loading view of the new look does not read `frameGeometrySize`: it is as wide as the card
-  lets it be and as tall as its text needs. Its `loadingContainerBackgroundColor` lies behind the
-  text and the indicator only. `.standard` reads the size as before.
+- The loading view of the new look does not read `frameGeometrySize`: it is as wide as its content
+  needs, up to the width the card leaves it, and as tall as its text needs. Its
+  `loadingContainerBackgroundColor` lies behind the text and the indicator only. `.standard` reads
+  the size as before.
 - A provider that wraps another one returns the `hudAppearance` of the one it wraps, or the HUD
   takes the default look around views that were set up for another one.
 - A library view that you take from a provider and draw yourself, outside the HUD, takes the

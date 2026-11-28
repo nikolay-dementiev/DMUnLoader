@@ -54,9 +54,9 @@ public protocol DMLoadingViewProvider: ObservableObject, Hashable {
     /// the three library views follow this look, so a provider that implements only this
     /// requirement gets the library's views in it.
     ///
-    /// Read once for a state, when the loading manager takes the provider and erases it with
-    /// `eraseToAnyViewProvider()`. A provider that answers differently later does not change the
-    /// look of a state that is already shown.
+    /// The HUD reads it once for a state, when the loading manager takes the provider and erases it
+    /// with `eraseToAnyViewProvider()`, for the card and the layout. The library's default settings
+    /// and views also ask for it each time a view is built, so keep the answer stable.
     var hudAppearance: DMHUDAppearance { get }
 }
 

@@ -22,7 +22,8 @@ public protocol DMProgressViewSettings {
     /// The reference size of the loading view in ``DMHUDAppearance/standard``: the view takes at most
     /// half of this width and half of this height, and at least 30 points in each direction, sized to
     /// its content within those limits. ``DMHUDAppearance/accessible``, the default look, does not
-    /// read it: the view is as wide as the card lets it be and as tall as its text needs.
+    /// read it: the view is as wide as its content needs, up to the width the card leaves it, and as
+    /// tall as its text needs.
     var frameGeometrySize: CGSize { get }
 }
 
