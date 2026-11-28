@@ -153,8 +153,8 @@ enum HUDAccessibilityTree {
 
 // MARK: - The look and the state
 
-/// How the HUD looks in a test: the card of every release so far, or the accessible card at the largest
-/// accessibility text size.
+/// How the HUD looks in a test: the standard card, or the accessible card at the largest accessibility
+/// text size.
 enum HUDAccessibilityLayout {
     case standard
     case accessible
@@ -162,7 +162,7 @@ enum HUDAccessibilityLayout {
     @MainActor
     var provider: AnyDMLoadingViewProvider {
         switch self {
-        case .standard: DefaultDMLoadingViewProvider().eraseToAnyViewProvider()
+        case .standard: DefaultDMLoadingViewProvider(appearance: .standard).eraseToAnyViewProvider()
         case .accessible: DefaultDMLoadingViewProvider(appearance: .accessible).eraseToAnyViewProvider()
         }
     }
