@@ -327,7 +327,11 @@ private struct AppearanceProbe: View {
     var body: some View {
         Color.clear
             .frame(width: 10, height: 10)
-            .onAppear { recorder.seen.append(appearance) }
+            .onAppear {
+                if let appearance {
+                    recorder.seen.append(appearance)
+                }
+            }
     }
 }
 

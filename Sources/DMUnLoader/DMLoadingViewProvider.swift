@@ -76,14 +76,16 @@ extension DMLoadingViewProvider {
 
 public extension DMLoadingViewProvider {
     
-    /// The library's loading view, with `loadingViewSettings`.
+    /// The library's loading view, with `loadingViewSettings`. Outside the HUD it takes the layout
+    /// of ``hudAppearance``.
     @MainActor
     func getLoadingView() -> some View {
-        DMProgressView(settings: loadingViewSettings)
+        DMProgressView(settings: loadingViewSettings,
+                       appearanceOutsideTheHUD: hudAppearance)
     }
-    
+
     /// The library's error view, with `errorViewSettings`: the error's description, Close, and
-    /// Retry when `onRetry` is not `nil`.
+    /// Retry when `onRetry` is not `nil`. Outside the HUD it takes the layout of ``hudAppearance``.
     @MainActor
     func getErrorView(error: any Error,
                       onRetry: (any DMAction)?,
@@ -91,7 +93,8 @@ public extension DMLoadingViewProvider {
         DMErrorView(settings: errorViewSettings,
                     error: error,
                     onRetry: onRetry,
-                    onClose: onClose)
+                    onClose: onClose,
+                    appearanceOutsideTheHUD: hudAppearance)
     }
     
     /// The library's success view, with `successViewSettings`: the description of `object`.

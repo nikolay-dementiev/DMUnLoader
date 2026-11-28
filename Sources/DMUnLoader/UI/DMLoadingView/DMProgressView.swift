@@ -13,14 +13,17 @@ struct DMProgressView: View {
     let settingsProvider: any DMProgressViewSettings
 
     @Environment(\.hudTexts) private var hudTexts
-    @Environment(\.hudAppearance) private var appearance
+    @Environment(\.hudAppearance) private var appearanceOfTheCard
+    private let appearanceOutsideTheHUD: DMHUDAppearance
 
-    init(settings settingsProvider: any DMProgressViewSettings) {
+    init(settings settingsProvider: any DMProgressViewSettings,
+         appearanceOutsideTheHUD: DMHUDAppearance = .accessible) {
         self.settingsProvider = settingsProvider
+        self.appearanceOutsideTheHUD = appearanceOutsideTheHUD
     }
 
     var body: some View {
-        switch appearance.kind {
+        switch (appearanceOfTheCard ?? appearanceOutsideTheHUD).kind {
         case .standard:
             standardBody
         case .accessible:
