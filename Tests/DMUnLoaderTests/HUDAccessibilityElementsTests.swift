@@ -7,8 +7,8 @@
 import XCTest
 
 /// The accessibility elements that the HUD window hands out in each state, in order, with their label,
-/// value and traits, in the card of every release so far and in the accessible card at the largest
-/// accessibility text size.
+/// value and traits, in the standard card and in the accessible card at the largest accessibility text
+/// size.
 ///
 /// This is what VoiceOver walks, as far as a test can see it: the order is the one of the container API
 /// that VoiceOver asks the hosting view for, and each test also holds that it is the reading order.
@@ -24,7 +24,22 @@ final class HUDAccessibilityElementsTests: XCTestCase {
     private let closeButton = "label=\"Close\" value=nil traits=button"
     private let retryButton = "label=\"Retry\" value=nil traits=button"
 
-    // MARK: - The card of every release so far
+    // MARK: - The layouts of these tests
+
+    func test_hostedLayouts_giveTheirProviderTheLookTheyAreNamedAfter() {
+        XCTAssertEqual(
+            HUDAccessibilityLayout.standard.provider.hudAppearance,
+            .standard,
+            "the tests of the standard layout draw the standard card"
+        )
+        XCTAssertEqual(
+            HUDAccessibilityLayout.accessible.provider.hudAppearance,
+            .accessible,
+            "the tests of the accessible layout draw the accessible card"
+        )
+    }
+
+    // MARK: - The standard card
 
     func test_loading_standardLayout_listsTheCardAsOneElementNamedByItsText() {
         guard let sut = makeSUT(showing: .loading) else { return }
