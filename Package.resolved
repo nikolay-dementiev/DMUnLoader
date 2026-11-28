@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/nikolay-dementiev/DMVariableBlurView.git",
       "state" : {
-        "revision" : "8d96ca066e14a8b3f90f986e63cc5fe3c959a7d6",
-        "version" : "2.0.0"
+        "revision" : "21e9a179bedde1eefc50c9abe1497d2c39c369de",
+        "version" : "2.1.0"
       }
     },
     {
