@@ -61,6 +61,9 @@ Changelog 1.1.0, and versions follow Semantic Versioning 2.0.0.
   itself.
 - The Swift package accepts DMAction from 1.1.0 up to, but not including, 3.0.0; it was
   `from: "1.1.0"`. DMUnLoader builds against both major versions.
+- Removed: the podspec. 1.1.0 stays the last release published to the CocoaPods trunk, and the tag
+  1.1.0 keeps its podspec. This release and later ones come through Swift Package Manager only: an
+  app that installs the pod stays at 1.1.0 until it moves to the Swift package.
 - The Swift package requires DMVariableBlurView `from: "2.0.0"`; it was `from: "1.1.0"`. An app
   or a package that lists DMVariableBlurView in its own manifest with a requirement that ends
   below 2.0, such as `from: "1.1.0"`, cannot resolve together with this release. Move that

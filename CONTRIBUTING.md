@@ -36,8 +36,7 @@ fault of the script cannot turn the check into another one.
 | `Scripts/check-api.sh` | the public interface against `Fixtures/API/public-interface.txt`; `--self-test` runs the cases of its normalisation, which DMDevKit carries; `--since <ref>` prints, without a compiler, the lines the baseline lost, changed or gained since a git ref such as a release tag. A deliberate change of the public API runs it with `--update` and commits the new baseline in the same commit; the message of a failed comparison names `devkit check-api --update`, which is this script |
 | `Scripts/check-manifest.sh` | the manifest, installation by version, the consumer fixture, and every Swift block of `README.md`, of the documentation catalog and of `Documentation/Migration-2.0.md`, each on its own, in Swift 6 and Swift 5 mode: a manifest block is evaluated, every other block compiled. A warning in a compiled block fails it too; a manifest block is only evaluated, so a warning in it is not checked. Installation by version is the manifest block of `README.md`, pointed at a tagged copy and built for the iOS simulator on a cache of its own; its `Package.resolved` must hold this package, DMAction and DMVariableBlurView and nothing else, so a library that only the tests use is not fetched for a consumer. `--self-test` runs the cases of the readers of the README and of `Package.resolved` |
 | `Scripts/coverage-gate.sh <result bundle>` | the line coverage of the library against its floor |
-| `Scripts/check-podspec.sh` | `pod lib lint` in every Swift version of the podspec, that the pod makes its consumer link no test framework, and that the consumer app carries the pod's resource bundle with every key of the string catalog |
-| `Scripts/check-release.sh <version>` | that the newest heading of the changelog is that version with a real release date and has notes under it, and that the podspec still names the frozen 1.1.0; it also takes the previous release from the tags (the highest release tag below the version that the commit reaches) and refuses a changelog whose heading below the newest does not name it, is not lower than the version or skips a reachable tag; it compares the release with it and refuses a version that keeps its major version after a removed or changed line of the interface, or after a breaking-changes heading in the notes (a heading of any level, or a bold line, whose first word is "breaking"); it refuses a release whose previous release is not an ancestor of the commit, and, when the newest heading is for the version, stops with exit 2 in a shallow clone. Under GitHub Actions the reminder for added lines is also a warning annotation. `--notes` prints the notes; `--self-test` runs these decisions on scratch repositories, and the `api` job runs it |
+| `Scripts/check-release.sh <version>` | that the newest heading of the changelog is that version with a real release date and has notes under it; it also takes the previous release from the tags (the highest release tag below the version that the commit reaches) and refuses a changelog whose heading below the newest does not name it, is not lower than the version or skips a reachable tag; it compares the release with it and refuses a version that keeps its major version after a removed or changed line of the interface, or after a breaking-changes heading in the notes (a heading of any level, or a bold line, whose first word is "breaking"); it refuses a release whose previous release is not an ancestor of the commit, and, when the newest heading is for the version, stops with exit 2 in a shallow clone. Under GitHub Actions the reminder for added lines is also a warning annotation. `--notes` prints the notes; `--self-test` runs these decisions on scratch repositories, and the `api` job runs it |
 | `Scripts/export-coverage.sh <result bundle> <target> <output>` | not a check: it exports the line coverage of the library from a result bundle to LCOV, for CI to upload to Codecov. CI runs it only in the `test (iOS 26.5)` job, so Codecov holds one report per commit, from iOS 26.5; the iOS 26.2 report is gone, and that job keeps the coverage floor and the test count |
 | `Scripts/count-tests.sh [--label <text>] <result bundle> <glob>...` | that every test method of the files the globs name ran and passed in the result bundle: a run that lost a test class or skipped a test passes the build and the coverage floor too. A glob that names no tracked file ends with status 2 |
 | `Scripts/check-warnings.sh <build log>` | that no compiler warning points into this repository; CI runs it on the logs of the package tests, of the example's build, of the Release build and of the floor build. It finds the checkout under the path the script is run through, its real path and the links of macOS, and it refuses a log in which no Swift file of the checkout was compiled, such as a second build on a built tree (exit 2); `--self-test` runs it on canned logs |
@@ -66,7 +65,7 @@ xcodebuild docbuild -scheme DMUnLoader -destination 'generic/platform=iOS Simula
 The checks and the tests run code that the branch contains: the scripts in `Scripts/`, `devkit.conf`,
 which is shell code that runs with your rights, the tests and the example app, `Package.swift`,
 `Tools/Package.swift`, `Package.resolved` and the manifest blocks of the README through Swift
-Package Manager, the podspec through CocoaPods, and `project.yml` through XcodeGen.
+Package Manager, and `project.yml` through XcodeGen.
 Tests in a simulator run as your macOS user. Before you run anything of someone else's branch,
 read what it changes in those files; the CI run of a pull request, with its read-only token, is
 the safer place to see it work.
@@ -81,7 +80,7 @@ DMVariableBlurView and DMUnLoader are to share. Each goes to the repository root
 finds with git, so run them in a clone, and runs
 `swift run --quiet --package-path Tools devkit <command>` with the arguments it was given, so the
 paths that CI and this file name stay as they were. A relative path in an argument is relative to
-the root. The other scripts of `Scripts/` have not moved: `check-manifest.sh`, `check-podspec.sh`,
+the root. The other scripts of `Scripts/` have not moved: `check-manifest.sh`,
 `check-warnings.sh`, `coverage-gate.sh`, `test-example.sh`, `check-example-project.sh`,
 `check-example-results.sh`, `ci-changes.sh` and the two `analyze_*` scripts.
 
@@ -91,10 +90,10 @@ the root. The other scripts of `Scripts/` have not moved: `check-manifest.sh`, `
   fetch DMDevKit.
 - `devkit.conf` holds the settings of this repository that the commands read: the module and the
   library folder, the compiler flags of the interface check, the lint rules and the folder of their
-  fixtures, the version the pod is frozen at, and the list of the wrappers (`WRAPPERS`). Each
-  setting is written there once, except the compiler flags: `SWIFT_FLAGS` repeats what
-  `Package.swift` sets, and no check compares the two, so change both. A change to a command is a
-  change to DMDevKit.
+  fixtures, that the repository has no pod (`COCOAPODS`), and the list of the wrappers
+  (`WRAPPERS`). Each setting is written there once, except the compiler flags: `SWIFT_FLAGS`
+  repeats what `Package.swift` sets, and no check compares the two, so change both. A change to a
+  command is a change to DMDevKit.
 - The first run builds `devkit`, takes several seconds and prints the lines that SwiftPM writes
   while it fetches DMDevKit; each next run adds a second or two to the script, the cost of
   `swift run` itself. If `swift run` itself fails, a fetch or a build, the script ends with its
@@ -178,8 +177,7 @@ A release starts from a tag that is the version itself, such as `1.1.0`, on a co
 merge first, then tag. Before the tag is pushed:
 
 1. The newest heading of `CHANGELOG.md` is `## [<version>] -` with the release date and the notes
-   under it. `Scripts/check-release.sh <version>` checks it. The podspec stays at 1.1.0, because
-   the pod is frozen.
+   under it. `Scripts/check-release.sh <version>` checks it.
 2. Every breaking change, as ENGINEERING.md defines it, needs a new major version, with no
    exception for a small one. A removed or changed line of the interface is one:
    `Scripts/check-api.sh --since <previous version>` lists them. A change of behaviour is another,

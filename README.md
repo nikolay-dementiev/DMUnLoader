@@ -111,9 +111,10 @@ libraries that only its tests use are not fetched for your app.
 pod 'DMUnLoader', '1.1.0'
 ```
 
-Version 1.1.0 is the last release planned for the CocoaPods trunk: the CocoaPods post of 30 November
-2024 announces that the trunk stops accepting new podspecs on 2 December 2026. Later releases come
-through Swift Package Manager only. The podspec stays in the repository, and CI lints it.
+Version 1.1.0 is the last release published to the CocoaPods trunk: the CocoaPods post of
+30 November 2024 announces that the trunk stops accepting new podspecs on 2 December 2026. Later
+releases come through Swift Package Manager only, and the repository has no podspec for them; the
+tag 1.1.0 keeps the one of that release.
 
 ## Quick start
 
@@ -729,8 +730,8 @@ How the package is tested:
   standard look also leaves out contrast and, for the loading HUD, clipped text.
 - CI also lints, compares the public interface with a committed baseline, builds a consumer
   package and every Swift block of this README, of the documentation catalog and of the
-  migration guide, builds the documentation, lints the podspec, runs the tests under the Thread
-  Sanitizer, and fails below a coverage floor.
+  migration guide, builds the documentation, runs the tests under the Thread Sanitizer, and
+  fails below a coverage floor.
 
 ## Versions and migration
 

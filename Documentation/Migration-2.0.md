@@ -667,6 +667,13 @@ DMUnLoader names its types, so there is nothing to change.
 but not including, 3.0.0, where 1.3.0 required it `from: "1.1.0"`. An app that lists DMAction in
 its own manifest keeps its line, and one that lists only DMUnLoader changes nothing.
 
+## Installation: Swift Package Manager only
+
+2.0.0 has no podspec. 1.1.0 is the last release published to the CocoaPods trunk, and the tag 1.1.0
+keeps its podspec. To move on from the pod, remove `pod 'DMUnLoader'` from the `Podfile`, run
+`pod install`, and add the Swift package as `README.md`, "Installation", shows. Requirements that
+the `Podfile` has only for this library, such as DMAction or DMVariableBlurView, go with it.
+
 ## What stays
 
 `DMError`, `DMAppError`, `DMAppError.ResourceError` and `DMAppError.NetworkError` stay in 2.0.0.
