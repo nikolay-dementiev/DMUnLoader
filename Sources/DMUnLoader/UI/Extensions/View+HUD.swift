@@ -65,9 +65,6 @@ struct HUDBackdropLayer: View {
         }
     }
 
-    /// On the main actor like `body`, which shows it: it reads the failure handler, a function value
-    /// that is not `Sendable`.
-    @MainActor
     private var variableBlur: DMVariableBlurView {
         let view = DMVariableBlurView(
             maxBlurRadius: blur.maxBlurRadius,
