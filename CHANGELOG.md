@@ -14,9 +14,12 @@ Changelog 1.1.0, and versions follow Semantic Versioning 2.0.0.
   follow light and dark mode, a card that scrolls when it is taller than the screen, and Close and
   Retry one above the other at accessibility text sizes. With the settings of that look, the
   loading text wraps and shows in full; loading settings of your own keep their `lineLimit`, 3
-  unless you pass `nil`. Views of your own, and colours that your settings name, stay as they are
-  and now sit on that card, so check that they read on it. To keep the look of 1.x, pass
-  `.standard` to `DefaultDMLoadingViewProvider(appearance:)` or return it from `hudAppearance`.
+  unless you pass `nil`. The loading view of that look does not read `frameGeometrySize`, and its
+  `loadingContainerBackgroundColor` lies behind the text and the indicator only. Views of your
+  own, and colours that your settings name, stay as they are and now sit on that card, so check
+  that they read on it. A library view that you take from a provider and draw yourself, outside
+  the HUD, takes the layout of that provider's look. To keep the look of 1.x, pass `.standard` to
+  `DefaultDMLoadingViewProvider(appearance:)` or return it from `hudAppearance`.
 - The settings types default to the colours of that look. `ProgressTextProperties.foregroundColor`,
   `ProgressIndicatorProperties.tintColor`, `ErrorTextSettings.foregroundColor`,
   `SuccessTextProperties.foregroundColor` and the buttons of `ActionButtonSettings(text:)` use the

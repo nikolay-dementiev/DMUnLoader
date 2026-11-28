@@ -19,8 +19,10 @@ public protocol DMProgressViewSettings {
     /// The background color of the loading container.
     var loadingContainerBackgroundColor: Color { get }
     
-    /// The reference size of the loading view: the view takes at most half of this width and half
-    /// of this height, and at least 30 points in each direction, sized to its content within those limits.
+    /// The reference size of the loading view in ``DMHUDAppearance/standard``: the view takes at most
+    /// half of this width and half of this height, and at least 30 points in each direction, sized to
+    /// its content within those limits. ``DMHUDAppearance/accessible``, the default look, does not
+    /// read it: the view is as wide as the card lets it be and as tall as its text needs.
     var frameGeometrySize: CGSize { get }
 }
 
@@ -37,8 +39,10 @@ public struct DMProgressViewDefaultSettings: DMProgressViewSettings {
     /// The background color of the loading container.
     public let loadingContainerBackgroundColor: Color
     
-    /// The reference size of the loading view: the view takes at most half of this width and half
-    /// of this height, and at least 30 points in each direction, sized to its content within those limits.
+    /// The reference size of the loading view in ``DMHUDAppearance/standard``: the view takes at most
+    /// half of this width and half of this height, and at least 30 points in each direction, sized to
+    /// its content within those limits. ``DMHUDAppearance/accessible``, the default look, does not
+    /// read it.
     public let frameGeometrySize: CGSize
     
     /// Initializes a new instance of `DMProgressViewDefaultSettings` with optional customizations.
@@ -46,8 +50,8 @@ public struct DMProgressViewDefaultSettings: DMProgressViewSettings {
     ///   - loadingTextProperties: The properties for the loading text. Defaults to `ProgressTextProperties()`.
     ///   - progressIndicatorProperties: The properties for the progress indicator. Defaults to `ProgressIndicatorProperties()`.
     ///   - loadingContainerBackgroundColor: The background color of the loading container. Defaults to `Color.clear`.
-    ///   - frameGeometrySize: The reference size of the loading view: at most half of its width and
-///     height. Defaults to `CGSize(width: 300, height: 300)`.
+    ///   - frameGeometrySize: The reference size of the loading view in the standard look, which takes at
+    ///     most half of its width and height. Defaults to `CGSize(width: 300, height: 300)`.
     /// - Example:
     ///   ```swift
     ///   let customSettings = DMProgressViewDefaultSettings(

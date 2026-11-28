@@ -41,6 +41,9 @@ your own.
 
 <p align="center">
   <img src="./DocumentationAndBluePrints/Assets/TestProject-ScreenRecording/Loadiing-Default+Custom-Recording.gif?raw=true" alt="Two phone screens, the default settings on the left and custom settings on the right. A tap shows the loading HUD over the blurred screen, a card with a spinner and the loading text, yellow on the right, and then a success card with a checkmark and the text Successfully completed, which hides by itself." style="max-height: 500px; aspect-ratio: 640/694; object-fit: scale-down;">
+  <br>
+  <sub>Recorded with a 1.x release, installed with CocoaPods then, in the look that 2.0.0 draws
+  when you ask for <code>.standard</code>.</sub>
 </p>
 
 Use it when an operation blocks the screen: a sign-in, a payment, a save that the user waits for

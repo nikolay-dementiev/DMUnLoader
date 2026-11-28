@@ -10,7 +10,7 @@ import DMUnLoader
 
 /// The contrast of the library's own views in the accessible look, measured as a number: each text
 /// against the card it is drawn on, and each icon, indicator and outline, in light and in dark mode.
-/// The released look is pinned as it is, so that the default does not change by accident.
+/// The standard look is pinned as it is, so that the look of 1.x does not drift by accident.
 @MainActor
 final class AccessibleAppearanceContrastTests: XCTestCase {
     private static let styles: [UIUserInterfaceStyle] = [.light, .dark]

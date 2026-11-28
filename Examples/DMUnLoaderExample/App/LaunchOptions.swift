@@ -54,7 +54,8 @@ struct LaunchOptions: Sendable {
     /// HUD, `dim-clear` being a dim of a clear colour; without it the HUD keeps the variable blur.
     let backdrop: String?
     /// `--appearance standard` gives the HUD of the demo `DMHUDAppearance.standard`, the look of
-    /// the 1.x releases; without it the HUD keeps the default, `.accessible`.
+    /// the 1.x releases; without it the HUD keeps the default, `.accessible`. With `--host-texts`
+    /// or `--host-image`, the settings that the demo builds keep the default colours of 2.0.0.
     let usesStandardAppearance: Bool
     /// `--long-messages` gives the failure HUD an error message far taller than the screen at large
     /// text sizes, so that its card has to scroll.
