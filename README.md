@@ -67,10 +67,10 @@ What each version is verified with:
 
 | What | How |
 |---|---|
-| iOS 26.5 and 26.2 (Xcode 26.6) | the tests of the package run on simulators in CI |
+| iOS 26.5 and 26.2 (Xcode 26.6), and 18.6 (Xcode 26.3) | the tests of the package run on simulators in CI |
 | iOS 26.5 (Xcode 26.6) and 18.6 (Xcode 26.3) | the tests of the example app, hosted and UI tests, run on simulators in CI |
-| iOS 17.5 and 18.6 (Xcode 27.2) | the tests of the package ran on simulators of both for 1.3.0, and those of the example app on iOS 17.5; before each release the package suite runs locally on iOS 17.5 and 18.6, and the example app on iOS 17.5 |
 | iPadOS 26.2 (Xcode 27.2) | the tests of the example app, two scenes included, run on an iPad simulator before each release |
+| iOS 17 | the declared minimum: CI compiles the library for it, and no CI job and no release step runs a test on it |
 | Swift 6.2 (Xcode 26.0.1) | CI compiles the library with that compiler; no test runs with it |
 
 Several windows on an iPad, beyond the two scenes that the tests of the example app use, are not tested.

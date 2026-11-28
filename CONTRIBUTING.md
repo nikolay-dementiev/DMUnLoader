@@ -13,8 +13,8 @@ simulator:
 xcodebuild test -scheme DMUnLoader -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=26.5' -skipPackagePluginValidation -enableCodeCoverage YES
 ```
 
-CI runs them on iOS 26.5 and 26.2. The oldest supported version is iOS 17.0, and iOS 17.5 is the
-oldest runtime that is run locally. Before a release they also run locally on iOS 17.5 and 18.6.
+CI runs them on iOS 26.5, 26.2 and 18.6. The package declares iOS 17.0 as its oldest supported
+version; the oldest runtime that a test runs on is iOS 18.6.
 
 `Scripts/prepare-simulator.sh "<device type name>" <version>` boots the simulator that a CI job
 uses, creates its device when the image has none, and prints the udid. It is one of the scripts
@@ -37,7 +37,7 @@ fault of the script cannot turn the check into another one.
 | `Scripts/check-manifest.sh` | the manifest, installation by version, the consumer fixture, and every Swift block of `README.md`, of the documentation catalog and of `Documentation/Migration-2.0.md`, each on its own, in Swift 6 and Swift 5 mode: a manifest block is evaluated, every other block compiled. A warning in a compiled block fails it too; a manifest block is only evaluated, so a warning in it is not checked. Installation by version is the manifest block of `README.md`, pointed at a tagged copy and built for the iOS simulator on a cache of its own; its `Package.resolved` must hold this package, DMAction, DMCore and DMVariableBlurView and nothing else, so a library that only the tests use is not fetched for a consumer. `--self-test` runs the cases of the readers of the README and of `Package.resolved` |
 | `Scripts/coverage-gate.sh <result bundle>` | the line coverage of the library against its floor |
 | `Scripts/check-release.sh <version>` | that the newest heading of the changelog is that version with a real release date and has notes under it; it also takes the previous release from the tags (the highest release tag below the version that the commit reaches) and refuses a changelog whose heading below the newest does not name it, is not lower than the version or skips a reachable tag; it compares the release with it and refuses a version that keeps its major version after a removed or changed line of the interface, or after a breaking-changes heading in the notes (a heading of any level, or a bold line, whose first word is "breaking"); it refuses a release whose previous release is not an ancestor of the commit, and, when the newest heading is for the version, stops with exit 2 in a shallow clone. Under GitHub Actions the reminder for added lines is also a warning annotation. `--notes` prints the notes; `--self-test` runs these decisions on scratch repositories, and the `api` job runs it |
-| `Scripts/export-coverage.sh <result bundle> <target> <output>` | not a check: it exports the line coverage of the library from a result bundle to LCOV, for CI to upload to Codecov. CI runs it only in the `test (iOS 26.5)` job, so Codecov holds one report per commit, from iOS 26.5; the iOS 26.2 report is gone, and that job keeps the coverage floor and the test count |
+| `Scripts/export-coverage.sh <result bundle> <target> <output>` | not a check: it exports the line coverage of the library from a result bundle to LCOV, for CI to upload to Codecov. CI runs it only in the `test (iOS 26.5)` job, so Codecov holds one report per commit, from iOS 26.5; every cell of the `test` job keeps the coverage floor and the test count |
 | `Scripts/count-tests.sh [--label <text>] <result bundle> <glob>...` | that every test method of the files the globs name ran and passed in the result bundle: a run that lost a test class or skipped a test passes the build and the coverage floor too. A glob that names no tracked file ends with status 2 |
 | `Scripts/check-warnings.sh <build log>` | that no compiler warning points into this repository; CI runs it on the logs of the package tests, of the example's build, of the Release build and of the floor build. It finds the checkout under the path the script is run through, its real path and the links of macOS, and it refuses a log in which no Swift file of the checkout was compiled, such as a second build on a built tree (exit 2); `--self-test` runs it on canned logs |
 | `Scripts/check-example-project.sh` | that the example's Xcode project matches its XcodeGen spec |
@@ -132,8 +132,7 @@ with the scene delegate of the earlier mode, so a UIKit launch after a SwiftUI o
 nothing. The script builds once, runs the app-hosted tests, and then runs the UI test
 classes in one group per scene delegate, with the app uninstalled before each group. A UI
 test class launches the modes of one group only, and the script refuses a class that no
-group names. CI runs the same script on iOS 26.5 and 18.6; before a release, run it on
-iOS 17.5 too.
+group names. CI runs the same script on iOS 26.5 and 18.6.
 
 The Xcode project is generated with XcodeGen 2.45.3 from
 `Examples/DMUnLoaderExample/project.yml`, and both are committed. Change the spec, not the
@@ -200,20 +199,14 @@ merge first, then tag. Before the tag is pushed:
    function. It cannot tell a line that a new compiler reworded from a line that the code changed,
    so both count. Run `Scripts/check-api.sh` first, since the baseline is the interface of the
    library only while that check passes.
-3. The tests of the package and of the example app pass on iOS 17.5, the oldest runtime a test
-   runs on (the package supports iOS 17.0), and on iOS 18.6. CI runs neither for the package and
-   only iOS 18.6 for the example, so these runs are local:
-   `xcodebuild test -scheme DMUnLoader -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 13 Pro,OS=17.5' -skipPackagePluginValidation`,
-   the same with `name=iPhone 16 Pro,OS=18.6`, and `Scripts/test-example.sh` with the udid of
-   each of those simulators.
-4. The example's tests pass on an iPad simulator on iOS 26.2, where two scenes run side by side:
+3. The example's tests pass on an iPad simulator on iOS 26.2, where two scenes run side by side:
    `Scripts/test-example.sh` with the udid of an iPad Pro 11-inch simulator on iOS 26.2, the one
    whose snapshot references are in the repository. The script fails when any test skipped on an
    iPad, so a run that passes has run the two-scene tests. The iPadOS 18.6 simulator declines a
    second scene, they skip there, and that run fails; on iOS 26.5 the UI tests have no reference
    for an iPad, and fail in CI, while a run without `CI` writes them and fails once. CI runs no
    iPad.
-5. The manual VoiceOver pass: the loading, success and failure HUDs of the example app, Retry,
+4. The manual VoiceOver pass: the loading, success and failure HUDs of the example app, Retry,
    Close and the escape gesture, and the focus that returns to the app when a HUD goes.
 
 On the tag, the release workflow runs the check, makes sure the tagged commit is on `main`, runs the

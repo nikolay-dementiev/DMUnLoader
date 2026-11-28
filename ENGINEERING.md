@@ -254,21 +254,22 @@ Under the rules above it would have needed a major version. The rules apply from
 - The manifest declares `swift-tools-version: 6.2` and the Swift 6 language mode, so the package
   needs Xcode 26.0 or later. The reason for 6.2 is an isolated conformance, a Swift 6.2 feature
   (SE-0470): `DefaultDMLoadingViewProvider` conforms to `DMLoadingViewProvider` with `@MainActor`
-  (`Sources/DMUnLoader/DMLoadingViewProvider.swift`, line 131). `ExistentialAny` is on in every
+  (`Sources/DMUnLoader/DMLoadingViewProvider.swift`, line 134). `ExistentialAny` is on in every
   target.
 - The declared platform is iOS 17.0. Raising the platform floor, or the `swift-tools-version`, is a
   breaking change.
 - `.github/workflows/ci.yml` is the place that says what CI runs; this file does not restate it. The
-  policy needs four facts. The oldest iOS runtime that CI runs a test on is iOS 18.6, for the
-  example app; the tests of the package run on iOS 26.5 and 26.2. iOS 17.5 runs locally before a
-  release (CONTRIBUTING.md, "Releases"). The `floor` job builds the library with Xcode 26.0.1, the
-  oldest compiler line the manifest allows, for iOS 17.0, and runs no test; its log is scanned for
-  warnings in this repository's files.
+  policy needs three facts. The oldest iOS runtime that CI runs a test on is iOS 18.6, for the
+  tests of the package and of the example app. The tests of the package also run on iOS 26.5 and
+  26.2. The `floor` job builds the library with Xcode 26.0.1, the oldest compiler line the manifest
+  allows, for iOS 17.0, and runs no test; its log is scanned for warnings in this repository's
+  files.
 - A release is verified with the newest Xcode on the macos-26 runner image, and the declared
   floor, Xcode 26.0 with Swift 6.2, stays where it is.
 - "Oldest tested runtime" and "oldest supported version" are different statements. The supported
   version is a promise: the platform the manifest declares. The tested runtime is evidence: the
-  oldest runtime a test has run on. That is iOS 17.5 against a promise of iOS 17.0.
+  oldest runtime that CI and the release steps run a test on. That is iOS 18.6 against a promise
+  of iOS 17.0.
 - A consumer of the package resolves the package, DMAction, DMCore and DMVariableBlurView, and
   nothing else: the libraries that only the tests use are not fetched for it.
   `Scripts/check-manifest.sh`
