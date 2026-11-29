@@ -56,10 +56,8 @@ The loading HUD stays until the next state; the success hides by itself after 2 
 
 - ``DMObservableLoadingManager``
 
-### The App and Scene Delegates
+### The Scene Delegates
 
-- ``DMAppDelegate``
-- ``DMAppDelegateType``
 - ``DMSceneDelegateBase``
 - ``DMSceneDelegateUIKit``
 - ``DMSceneDelegateTypeUIKit``

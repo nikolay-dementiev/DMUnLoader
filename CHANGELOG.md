@@ -3,10 +3,70 @@
 All notable changes to DMUnLoader are recorded in this file. The format follows Keep a
 Changelog 1.1.0, and versions follow Semantic Versioning 2.0.0.
 
-## [Unreleased]
+## [2.0.0] - 2026-11-29
 
 ### Breaking changes
 
+`Documentation/Migration-2.0.md` shows the replacement for each removed declaration.
+
+- The default look of the HUD is `DMHUDAppearance.accessible`; it was `.standard`. A provider that
+  names no look gets an opaque card with the library's views in the colours of the system, which
+  follow light and dark mode, a card that scrolls when it is taller than the screen, and Close and
+  Retry one above the other at accessibility text sizes. With the settings of that look, the
+  loading text wraps and shows in full; loading settings of your own keep their `lineLimit`, 3
+  unless you pass `nil`. The loading view of that look does not read `frameGeometrySize`, and its
+  `loadingContainerBackgroundColor` lies behind the text and the indicator only. Views of your
+  own, and colours that your settings name, stay as they are and now sit on that card, so check
+  that they read on it. A library view that you take from a provider and draw yourself, outside
+  the HUD, takes the layout of that provider's look. To keep the look of 1.x, pass `.standard` to
+  `DefaultDMLoadingViewProvider(appearance:)` or return it from `hudAppearance`.
+- The settings types default to the colours of that look. `ProgressTextProperties.foregroundColor`,
+  `ProgressIndicatorProperties.tintColor`, `ErrorTextSettings.foregroundColor`,
+  `SuccessTextProperties.foregroundColor` and the buttons of `ActionButtonSettings(text:)` use the
+  label colour of the system instead of white; `ErrorImageSettings.foregroundColor` is a red and
+  `SuccessImageProperties.foregroundColor` a green that follow light and dark mode, instead of
+  `.red` and `.green`. This holds for `DMProgressViewDefaultSettings`, `DMErrorDefaultViewSettings`
+  and `DMSuccessDefaultViewSettings` too. Settings of your own that are shown in `.standard` need
+  the colours you want them to have.
+- Removed: `DMLoadableType.rawValue`, `DMLoadableType.init?(rawValue:)`, the `RawRepresentable`
+  conformance of `DMLoadableType` and its `RawValue` type alias. Read `diagnosticDescription`.
+- Removed: `Optional.isSomeValue()` and `Optional.unwrapValue()`. Compare with `nil`, or use
+  `if let`, `guard let` or `??`.
+- Removed: the conformance of `EdgeInsets` to `Hashable`. For a key of a set or a dictionary, use
+  a type of your own that holds the values. The conformance of `CGSize` that the library declared
+  for older systems goes too: every version that the package supports provides its own.
+- Removed: the conformances of `NSError` to `DMError` and `LocalizedError`. Pass an `NSError` as
+  it is where an API takes `any Error`; for `DMAppError.generalError`, wrap it in an error type of
+  your own that conforms to `DMError`. A dynamic cast of a plain `NSError` to `LocalizedError` or
+  `DMError` no longer succeeds, with no compiler error to point at it.
+- Removed: `View.foregroundStyle(_:)` for an optional style. Apply a style only when you have one,
+  with `if let style` in a view builder.
+- Removed: the `loadingManagerSettings` requirement of `DMLoadingViewProvider`, its default
+  implementation, and the argument and property of that name of `DefaultDMLoadingViewProvider` and
+  of the erased provider. The library never read them. Give the settings to the loading manager,
+  `DMLoadingManagerMain(state:settings:)`.
+- Removed: `ProgressIndicatorProperties.style`. The indicator is always circular; where you need
+  the style, write `.circular`.
+- Removed: both `DMRootLoadingView` initializers named `init(content:)`, and `DMAppDelegate` and
+  `DMAppDelegateType`, which served them. Give `DMRootLoadingView(manager:content:)` a manager
+  that your app owns. An app that keeps its HUD on the scene delegate names
+  `DMSceneDelegateBase` in its own app delegate.
+- Changed: `DMSceneDelegateHelper` has an associated type `Manager`, `DMLoadingManagerMain` unless
+  the helper names another one, and supplies the manager of a scene with `makeLoadingManager()`,
+  which has a default for `DMLoadingManagerMain`. Its requirement is spelled
+  `makeUIKitRootViewHierarchy(loadingManager:)` and receives a `Manager`; both requirements are
+  `@MainActor`. `DMSceneDelegateUIKit` takes the helper as its only generic argument.
+- Removed: the `init()` requirement of `DMLoadingManager`. A manager of your own needs no
+  initializer without arguments.
+- The Swift package requires [DMCore](https://github.com/nikolay-dementiev/DMCore)
+  `from: "1.0.0"`, a new dependency: the small package through which the libraries of the family
+  record signposts. The public API names none of its types. Swift Package Manager adds it by
+  itself.
+- The Swift package accepts DMAction from 1.1.0 up to, but not including, 3.0.0; it was
+  `from: "1.1.0"`. DMUnLoader builds against both major versions.
+- Removed: the podspec. 1.1.0 stays the last release published to the CocoaPods trunk, and the tag
+  1.1.0 keeps its podspec. This release and later ones come through Swift Package Manager only: an
+  app that installs the pod stays at 1.1.0 until it moves to the Swift package.
 - The Swift package requires DMVariableBlurView `from: "2.0.0"`; it was `from: "1.1.0"`. An app
   or a package that lists DMVariableBlurView in its own manifest with a requirement that ends
   below 2.0, such as `from: "1.1.0"`, cannot resolve together with this release. Move that
@@ -28,6 +88,24 @@ Changelog 1.1.0, and versions follow Semantic Versioning 2.0.0.
   that the new level puts above the HUD is now reachable. Before, both stayed as the first level
   had left them. This shows only where an app replaces the manager of a shown HUD with one that
   has another level.
+- The error text of `DMAppError.NetworkError.invalidResponseType` is "Invalid response type
+  received." and no longer ends with the debug description of the `URLResponse`, which put an
+  object address and a URL on the screen. The response is still the value of the case.
+
+### Added
+
+- Signposts for a performance tool such as Instruments, in the subsystem `DMUnLoader`, category
+  `hud`: the states the HUD shows, the interval of its window, the scenes it joins and leaves, the
+  auto-hide and the backdrop failures handed to the app. A message holds names of the library and
+  numbers only. `README.md`, "Signposts", lists them.
+- The settings initializer of `DefaultDMLoadingViewProvider` takes an `appearance`, `.accessible`
+  by default: the look of the HUD, and the settings of every view that is given none. A call stays
+  as it was; code that names this initializer as a value adds the `appearance:` label.
+
+### Changed
+
+- The minimum is iOS 18.0; it was iOS 17.0, and 1.3.0 is the last version for iOS 17. CI runs the
+  tests of the package and of the example app on iOS 18.6, the oldest runtime they run on.
 
 ## [1.3.0] - 2026-11-14
 
@@ -241,7 +319,8 @@ Behaviour changes. None of them removes a declaration; each one is pinned by a t
   own, for SwiftUI and UIKit, with default views and views of the app's own through
   `DMLoadingViewProvider`.
 
-[Unreleased]: https://github.com/nikolay-dementiev/DMUnLoader/compare/1.3.0...HEAD
+[Unreleased]: https://github.com/nikolay-dementiev/DMUnLoader/compare/2.0.0...HEAD
+[2.0.0]: https://github.com/nikolay-dementiev/DMUnLoader/compare/1.3.0...2.0.0
 [1.3.0]: https://github.com/nikolay-dementiev/DMUnLoader/compare/1.2.0...1.3.0
 [1.2.0]: https://github.com/nikolay-dementiev/DMUnLoader/compare/1.1.0...1.2.0
 [1.1.0]: https://github.com/nikolay-dementiev/DMUnLoader/compare/1.0.3...1.1.0

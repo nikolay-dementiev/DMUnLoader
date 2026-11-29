@@ -110,28 +110,6 @@ extension DMAppError {
     }
 }
 
-// MARK: - Extend NSError to Conform to DMError
-
-/// Extends `NSError` to conform to `DMError` and `LocalizedError`.
-///
-/// Retired: this conformance and the `DMError` one below are removed in 2.0.0. `NSError` is a
-/// type of the system and `LocalizedError` is a protocol of the system, so the conformance reaches
-/// every app that imports DMUnLoader, and another module can declare the same one. Every API that
-/// shows a failure takes `any Error`, so pass the `NSError` itself.
-extension NSError: @retroactive LocalizedError {
-    
-    /// Provides a localized description for the error.
-    /// - Returns: A string describing the error in a user-friendly manner.
-    public var errorDescription: String? {
-        return self.localizedDescription
-    }
-}
-/// Retired: removed in 2.0.0 together with the `LocalizedError` conformance above, which
-/// `DMError` refines. `DMError` is for the error types your own code declares. Where an `NSError`
-/// goes into `DMAppError.generalError`, wrap it in an error type of your own that conforms to
-/// `DMError`.
-extension NSError: DMError { }
-
 // MARK: - Localized Error Text
 
 /// Conformance to `LocalizedError` for `DMAppError.NetworkError`.
@@ -149,8 +127,8 @@ extension DMAppError.NetworkError: LocalizedError {
             return error.localizedDescription
         case .noResponse:
             return "No response was received from the server."
-        case .invalidResponseType(let response):
-            return "Invalid response type received: \(response.debugDescription)"
+        case .invalidResponseType:
+            return "Invalid response type received."
         case .noResponseData(let httpResponse):
             return "The server returned an empty response for status code \(httpResponse.statusCode)."
         case .endpointError(let httpResponse, _):

@@ -35,10 +35,11 @@ final class StubDMLoadingViewProvider: @MainActor DMLoadingViewProvider {
         }
     }
     
-    var loadingManagerSettings: any DMLoadingManagerSettings {
-        StubDMLoadingManagerSettings(autoHideDelay: .seconds(2))
+    /// The look the pictures with this stub were taken in.
+    var hudAppearance: DMHUDAppearance {
+        .standard
     }
-    
+
     var loadingViewSettings: any DMProgressViewSettings {
         StubDMProgressViewSettings()
     }

@@ -5,6 +5,7 @@
 //
 
 import XCTest
+import DMCore
 import DMUnLoader
 
 /// When the HUD of a scene is presented and removed. The presenter is a spy, so no scene and
@@ -304,7 +305,7 @@ final class HUDOverlayLifecycleTests: XCTestCase {
         file: StaticString = #filePath,
         line: UInt = #line
     ) -> HUDOverlayLifecycle<HUDComposition> {
-        let sut = HUDOverlayLifecycle<HUDComposition>()
+        let sut = HUDOverlayLifecycle<HUDComposition>(sceneRecorder: SignpostHUDSceneRecorder(tracing: NoTracing()))
         trackForMemoryLeaks(sut, file: file, line: line)
         return sut
     }
@@ -315,7 +316,7 @@ final class HUDOverlayLifecycleTests: XCTestCase {
         file: StaticString = #filePath,
         line: UInt = #line
     ) -> (sut: HUDOverlayLifecycle<NamedContent>, recorder: ShowRecorder) {
-        let sut = HUDOverlayLifecycle<NamedContent>()
+        let sut = HUDOverlayLifecycle<NamedContent>(sceneRecorder: SignpostHUDSceneRecorder(tracing: NoTracing()))
         trackForMemoryLeaks(sut, file: file, line: line)
         return (sut, ShowRecorder())
     }

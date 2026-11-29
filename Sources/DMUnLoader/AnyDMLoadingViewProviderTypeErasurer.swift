@@ -13,7 +13,7 @@ import SwiftUI
 /// wrapped provider for each view when one is needed. It is equal only to itself.
 ///
 /// Name this type through ``AnyDMLoadingViewProvider``. The generic type is an implementation
-/// detail, and 2.0.0 may replace it behind that alias.
+/// detail, and a later major version may replace it behind that alias.
 public final class AnyDMLoadingViewProviderTypeErasurer<
     LoadingViewType: View,
     ErrorViewType: View,
@@ -22,7 +22,6 @@ public final class AnyDMLoadingViewProviderTypeErasurer<
     private let _getLoadingView: () -> LoadingViewType
     private let _getErrorView: (any Error, (any DMAction)?, any DMAction) -> ErrorViewType
     private let _getSuccessView: (any DMLoadableTypeSuccess) -> SuccessViewType
-    private let _loadingManagerSettings: () -> any DMLoadingManagerSettings
     private let _loadingViewSettings: () -> any DMProgressViewSettings
     private let _errorViewSettings: () -> any DMErrorViewSettings
     private let _successViewSettings: () -> any DMSuccessViewSettings
@@ -32,11 +31,6 @@ public final class AnyDMLoadingViewProviderTypeErasurer<
     /// identifier cannot belong to another object while this one exists.
     let wrappedProviderID: ObjectIdentifier
 
-    /// The `loadingManagerSettings` of the erased provider at the moment it was erased. Not
-    /// read by the library.
-    ///
-    /// Retired together with the requirement it forwards: removed in 2.0.0.
-    public var loadingManagerSettings: any DMLoadingManagerSettings { _loadingManagerSettings() }
     /// The `loadingViewSettings` of the erased provider at the moment it was erased.
     public var loadingViewSettings: any DMProgressViewSettings { _loadingViewSettings() }
     /// The `errorViewSettings` of the erased provider at the moment it was erased.
@@ -52,7 +46,6 @@ public final class AnyDMLoadingViewProviderTypeErasurer<
         getLoadingView: @escaping () -> LoadingViewType,
         getErrorView: @escaping (any Error, (any DMAction)?, any DMAction) -> ErrorViewType,
         getSuccessView: @escaping (any DMLoadableTypeSuccess) -> SuccessViewType,
-        loadingManagerSettings: any DMLoadingManagerSettings,
         loadingViewSettings: any DMProgressViewSettings,
         errorViewSettings: any DMErrorViewSettings,
         successViewSettings: any DMSuccessViewSettings,
@@ -63,7 +56,6 @@ public final class AnyDMLoadingViewProviderTypeErasurer<
         self._getLoadingView = getLoadingView
         self._getErrorView = getErrorView
         self._getSuccessView = getSuccessView
-        self._loadingManagerSettings = { loadingManagerSettings }
         self._loadingViewSettings = { loadingViewSettings }
         self._errorViewSettings = { errorViewSettings }
         self._successViewSettings = { successViewSettings }
@@ -125,7 +117,6 @@ public extension DMLoadingViewProvider {
             getSuccessView: { object in
                 AnyView(self.getSuccessView(object: object))
             },
-            loadingManagerSettings: self.loadingManagerSettings,
             loadingViewSettings: self.loadingViewSettings,
             errorViewSettings: self.errorViewSettings,
             successViewSettings: self.successViewSettings,

@@ -6,8 +6,7 @@
 
 import UIKit
 
-/// The settings of a loading manager. Pass them to `DMLoadingManagerMain(state:settings:)`; a
-/// view provider's `loadingManagerSettings` is not read.
+/// The settings of a loading manager. Pass them to `DMLoadingManagerMain(state:settings:)`.
 public protocol DMLoadingManagerSettings {
     
     /// How long a success or a failure stays before it hides by itself, for every kind whose

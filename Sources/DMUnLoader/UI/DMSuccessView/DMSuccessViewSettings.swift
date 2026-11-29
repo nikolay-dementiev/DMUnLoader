@@ -96,7 +96,8 @@ public struct SuccessImageProperties: Identifiable {
     ///   - id: Identifies the properties. Defaults to a new `UUID`.
     ///   - image: The image to display. Defaults to a checkmark circle icon (`"checkmark.circle.fill"`).
     ///   - frame: The size of the image frame. Defaults to `CustomViewSize(width: 50, height: 50)`.
-    ///   - foregroundColor: The foreground color of the image. Defaults to `.green`.
+    ///   - foregroundColor: The foreground color of the image. Defaults to a green that follows
+    ///   light and dark mode and reads on the card of `DMHUDAppearance.accessible`.
     /// - Example:
     ///   ```swift
     ///   let customImageProperties = SuccessImageProperties(
@@ -109,7 +110,7 @@ public struct SuccessImageProperties: Identifiable {
         id: UUID = UUID(),
         image: Image = Image(systemName: "checkmark.circle.fill"),
         frame: CustomViewSize = .init(width: 50, height: 50),
-        foregroundColor: Color? = .green
+        foregroundColor: Color? = HUDPalette.successIcon
     ) {
         self.id = id
         self.image = image
@@ -163,7 +164,7 @@ public struct SuccessTextProperties {
     /// Creates the properties of the success text.
     /// - Parameters:
     ///   - text: The text shown when the success has no message. Defaults to `"Success!"`.
-    ///   - foregroundColor: The color of the text. Defaults to `.white`.
+    ///   - foregroundColor: The color of the text. Defaults to the label colour of the system.
     ///   - alignment: How the lines of a text of more than one line line up; see `alignment`.
     ///     Defaults to `.center`.
     /// - Example:
@@ -172,7 +173,7 @@ public struct SuccessTextProperties {
     ///   ```
     public init(
         text: String? = "Success!",
-        foregroundColor: Color? = .white,
+        foregroundColor: Color? = HUDPalette.ink,
         alignment: Alignment = .center
     ) {
         self.text = text

@@ -8,11 +8,14 @@
 /// moved; the HUD waits while the view is in no scene and follows it from scene to scene.
 @MainActor
 package final class RootViewHUDAttachment<Content> {
-    private let lifecycle = HUDOverlayLifecycle<Content>()
+    private let lifecycle: HUDOverlayLifecycle<Content>
     private weak var scene: (any HUDScene<Content>)?
     private var disconnectObservation: AnyObject?
 
-    package init() {}
+    /// - Parameter sceneRecorder: What records the scenes that the HUD joins and leaves.
+    package init(sceneRecorder: any HUDSceneRecorder) {
+        lifecycle = HUDOverlayLifecycle(sceneRecorder: sceneRecorder)
+    }
 
     /// The root view was given `presentation`. Its HUD is shown over the scene of the view, now or
     /// once the view is in one; another identity takes over the HUD.

@@ -4,6 +4,7 @@
 //  Created by Mykola Dementiev
 //
 
+package import DMCore
 import SwiftUI
 import UIKit
 
@@ -18,20 +19,25 @@ package final class OverlayWindowPresenter: HUDOverlayPresenting {
     private var window: DMPassThroughWindow?
     private var hudController: UIHostingController<AnyView>?
     private var accessibility: HUDStateReporter?
+    private let tracing: any Tracing
+    /// The interval of the HUD window, from the first present to the dismiss.
+    private var windowInterval: TraceInterval?
 
-    /// A presenter that tells VoiceOver what the HUD does.
+    /// A presenter that tells VoiceOver what the HUD does and records signposts.
     convenience init(windowScene: UIWindowScene) {
-        self.init(windowScene: windowScene, announcer: SystemAccessibilityAnnouncer())
+        self.init(windowScene: windowScene, announcer: SystemAccessibilityAnnouncer(), tracing: HUDTracing.system)
     }
 
     /// - Parameters:
     ///   - windowScene: The scene whose windows the HUD covers.
     ///   - announcer: What tells assistive technology about the HUD. A test gives one that records what
-    ///     it is told. There is no default value: a default that makes a main-actor object is not
-    ///     isolated in the Swift 5 language mode of the pod.
-    package init(windowScene: UIWindowScene, announcer: any AccessibilityAnnouncer) {
+    ///     it is told. There is no default value: the convenience initializer above is where the
+    ///     adapter of the system is chosen.
+    ///   - tracing: What records the signposts of the window and of the states it shows.
+    package init(windowScene: UIWindowScene, announcer: any AccessibilityAnnouncer, tracing: any Tracing) {
         self.windowScene = windowScene
         self.announcer = announcer
+        self.tracing = tracing
     }
 
     /// Shows the HUD of the composition in `presentation`. A HUD shown before gives its window, and its
@@ -50,7 +56,8 @@ package final class OverlayWindowPresenter: HUDOverlayPresenting {
                 contentHider: SceneContentHider(hudWindow: window) { [weak window] in
                     window?.windowScene?.windows ?? []
                 }
-            )
+            ),
+            tracing: tracing
         )
         self.accessibility = accessibility
         // The window knows the state before it becomes visible; the view reports every
@@ -82,6 +89,9 @@ package final class OverlayWindowPresenter: HUDOverlayPresenting {
         if levelChanged {
             accessibility.hudWindowLevelDidChange()
         }
+        if windowInterval == nil {
+            windowInterval = tracing.beginInterval("window")
+        }
         window.isHidden = false
     }
 
@@ -97,5 +107,9 @@ package final class OverlayWindowPresenter: HUDOverlayPresenting {
         window.windowScene = nil
         self.window = nil
         hudController = nil
+        if let windowInterval {
+            tracing.endInterval(windowInterval)
+            self.windowInterval = nil
+        }
     }
 }

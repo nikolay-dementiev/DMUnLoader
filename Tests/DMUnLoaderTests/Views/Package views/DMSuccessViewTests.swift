@@ -291,8 +291,9 @@ final class DMSuccessViewTests: XCTestCase {
     
     // MARK: Scenario 5: Verify Snapshot Testing
     
+    /// The settings that were the defaults of the 1.x releases, now those of the standard look.
     func testSnapshotDefaultSuccessView() async throws {
-        let settings = DMSuccessDefaultViewSettings()
+        let settings = DMHUDAppearance.standard.successViewSettings
         let sut = makeSUTWithContainer(settings: settings)
         
         assertImageSnapshot(

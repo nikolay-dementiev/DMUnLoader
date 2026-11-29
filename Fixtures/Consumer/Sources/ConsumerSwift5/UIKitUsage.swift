@@ -1,3 +1,4 @@
+import Combine
 import UIKit
 import DMUnLoader
 
@@ -16,14 +17,53 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 }
 
-@MainActor
-struct AppDelegateHelper {}
-
-extension AppDelegateHelper: @MainActor DMSceneDelegateHelper {
-    static func makeUIKitRootViewHierarhy<LM: DMLoadingManager>(
-        loadingManager: LM
-    ) -> UIViewController {
+struct AppDelegateHelper: DMSceneDelegateHelper {
+    static func makeUIKitRootViewHierarchy(loadingManager: DMLoadingManagerMain) -> UIViewController {
         LoadingViewController(loadingManager: loadingManager)
+    }
+}
+
+/// A helper whose loading manager is a type of the app, made with its own initializer.
+struct NamedManagerHelper: DMSceneDelegateHelper {
+    static func makeLoadingManager() -> NamedLoadingManager {
+        NamedLoadingManager(name: "of the app")
+    }
+
+    static func makeUIKitRootViewHierarchy(loadingManager: NamedLoadingManager) -> UIViewController {
+        LoadingViewController(loadingManager: loadingManager)
+    }
+}
+
+@MainActor
+func namedManagerSceneDelegateClass() -> AnyClass {
+    DMSceneDelegateUIKit<NamedManagerHelper>.self
+}
+
+/// A loading manager of the app that has no initializer without arguments.
+@MainActor
+final class NamedLoadingManager: DMLoadingManager {
+    @Published private(set) var loadableState: DMLoadableType = .none
+    let settings: any DMLoadingManagerSettings = DMLoadingManagerDefaultSettings()
+    let name: String
+
+    init(name: String) {
+        self.name = name
+    }
+
+    func showLoading<PR: DMLoadingViewProvider>(provider: PR) {
+        loadableState = .loading(provider: provider.eraseToAnyViewProvider())
+    }
+
+    func showSuccess<PR: DMLoadingViewProvider>(_ message: any DMLoadableTypeSuccess, provider: PR) {
+        loadableState = .success(message, provider: provider.eraseToAnyViewProvider())
+    }
+
+    func showFailure<PR: DMLoadingViewProvider>(_ error: any Error, provider: PR, onRetry: (any DMAction)?) {
+        loadableState = .failure(error: error, provider: provider.eraseToAnyViewProvider(), onRetry: onRetry)
+    }
+
+    func hide() {
+        loadableState = .none
     }
 }
 

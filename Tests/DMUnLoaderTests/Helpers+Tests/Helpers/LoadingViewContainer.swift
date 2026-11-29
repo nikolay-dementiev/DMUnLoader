@@ -5,7 +5,10 @@
 //
 
 import SwiftUI
+import DMUnLoader
 
+/// The card of the standard look over the dim of the HUD, for pictures of the library's views in
+/// that look: the content reads it from the environment.
 struct LoadingViewContainer<Content: View>: View {
     @ViewBuilder var overlayView: Content
     
@@ -21,5 +24,6 @@ struct LoadingViewContainer<Content: View>: View {
                 .scaleEffect(1)
                 .padding(15)
         }
+        .environment(\.hudAppearance, .standard)
     }
 }

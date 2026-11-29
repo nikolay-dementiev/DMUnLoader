@@ -7,8 +7,8 @@ skinparam rectangle {
 
 ' --- App Entry Point ---
 rectangle "App Initialization" #LightYellow {
-    [App] --> [DMAppDelegateType]
-    [DMAppDelegateType] --> [UISceneConfiguration]
+    [App] --> [UIApplicationDelegate]
+    [UIApplicationDelegate] --> [UISceneConfiguration]
     [UISceneConfiguration] --> [DMSceneDelegateBase<LM>]
 }
 
@@ -53,7 +53,6 @@ rectangle "Customization Layer" #LightGreen {
     [provider: DMLoadingViewProvider] --> [getErrorView(...)]
     [provider: DMLoadingViewProvider] --> [getSuccessView(...)]
 
-    [provider: DMLoadingViewProvider] --> [loadingManagerSettings: DMLoadingManagerSettings]
     [provider: DMLoadingViewProvider] --> [loadingViewSettings: DMProgressViewSettings]
     [provider: DMLoadingViewProvider] --> [errorViewSettings: DMErrorViewSettings]
     [provider: DMLoadingViewProvider] --> [successViewSettings: DMSuccessViewSettings]
@@ -87,7 +86,7 @@ rectangle "Rendered Views" #LightBlue {
 }
 
 ' --- Connections ---
-[App] ..> [DMRootLoadingView] : via @UIApplicationDelegateAdaptor
+[App] ..> [DMRootLoadingView] : creates it with its loading manager
 [DMRootLoadingView] --> [loadingManager: LLM] : holds reference
 [DMRootLoadingView] --> [DMLoadingView<LLM>] : passes loadingManager
 
@@ -97,7 +96,7 @@ note right of [DMRootLoadingView]
 end note
 
 ' --- Arrows for Flow ---
-[App] --> [DMAppDelegateType] : starts lifecycle
+[App] --> [UIApplicationDelegate] : starts lifecycle
 [DMSceneDelegateBase<LM>] --> [setupHudWindow(in:)] : creates HUD window
 [DMPassThroughWindow] --> [UIHostingController] : hosts DMHudSceneView
 [DMHudSceneView<LM>] --> [DMLoadingView<LLM>] : renders current state

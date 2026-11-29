@@ -19,8 +19,11 @@ public protocol DMProgressViewSettings {
     /// The background color of the loading container.
     var loadingContainerBackgroundColor: Color { get }
     
-    /// The reference size of the loading view: the view takes at most half of this width and half
-    /// of this height, and at least 30 points in each direction, sized to its content within those limits.
+    /// The reference size of the loading view in ``DMHUDAppearance/standard``: the view takes at most
+    /// half of this width and half of this height, and at least 30 points in each direction, sized to
+    /// its content within those limits. ``DMHUDAppearance/accessible``, the default look, does not
+    /// read it: the view is as wide as its content needs, up to the width the card leaves it, and as
+    /// tall as its text needs.
     var frameGeometrySize: CGSize { get }
 }
 
@@ -37,8 +40,10 @@ public struct DMProgressViewDefaultSettings: DMProgressViewSettings {
     /// The background color of the loading container.
     public let loadingContainerBackgroundColor: Color
     
-    /// The reference size of the loading view: the view takes at most half of this width and half
-    /// of this height, and at least 30 points in each direction, sized to its content within those limits.
+    /// The reference size of the loading view in ``DMHUDAppearance/standard``: the view takes at most
+    /// half of this width and half of this height, and at least 30 points in each direction, sized to
+    /// its content within those limits. ``DMHUDAppearance/accessible``, the default look, does not
+    /// read it.
     public let frameGeometrySize: CGSize
     
     /// Initializes a new instance of `DMProgressViewDefaultSettings` with optional customizations.
@@ -46,8 +51,8 @@ public struct DMProgressViewDefaultSettings: DMProgressViewSettings {
     ///   - loadingTextProperties: The properties for the loading text. Defaults to `ProgressTextProperties()`.
     ///   - progressIndicatorProperties: The properties for the progress indicator. Defaults to `ProgressIndicatorProperties()`.
     ///   - loadingContainerBackgroundColor: The background color of the loading container. Defaults to `Color.clear`.
-    ///   - frameGeometrySize: The reference size of the loading view: at most half of its width and
-///     height. Defaults to `CGSize(width: 300, height: 300)`.
+    ///   - frameGeometrySize: The reference size of the loading view in the standard look, which takes at
+    ///     most half of its width and height. Defaults to `CGSize(width: 300, height: 300)`.
     /// - Example:
     ///   ```swift
     ///   let customSettings = DMProgressViewDefaultSettings(
@@ -122,7 +127,8 @@ public struct ProgressTextProperties {
     /// - Parameters:
     ///   - text: The text to display. Defaults to `"Loading..."`.
     ///   - alignment: How the lines of a text of more than one line line up. Defaults to `.center`.
-    ///   - foregroundColor: The foreground color of the text. Defaults to `.white`.
+    ///   - foregroundColor: The foreground color of the text. Defaults to the label colour of the
+    ///   system, which reads on the card of `DMHUDAppearance.accessible`.
     ///   - font: The font used for the text. Defaults to `.body`.
     ///   - lineLimit: The maximum number of lines the text can occupy. Defaults to `3`.
     ///   - linePadding: The padding applied around the text as a whole, not around each line.
@@ -141,7 +147,7 @@ public struct ProgressTextProperties {
     public init(
         text: String = "Loading...",
         alignment: TextAlignment = .center,
-        foregroundColor: Color = .white,
+        foregroundColor: Color = HUDPalette.ink,
         font: Font = .body,
         lineLimit: Int? = 3,
         linePadding: EdgeInsets = EdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10)
@@ -179,18 +185,11 @@ public struct ProgressIndicatorProperties {
     /// The tint color of the progress indicator.
     public let tintColor: Color?
 
-    /// The style of the progress indicator. It is always `CircularProgressViewStyle()` and
-    /// cannot be changed; for another indicator, return your own view from
-    /// `DMLoadingViewProvider.getLoadingView()`.
-    ///
-    /// Retired: removed in 2.0.0. The indicator is always circular; where you need the style,
-    /// write `.circular`.
-    public let style = CircularProgressViewStyle()
-    
     /// Initializes a new instance of `ProgressIndicatorProperties` with optional customizations.
     /// - Parameters:
     ///   - size: The size of the progress indicator. Defaults to `.large`.
-    ///   - tintColor: The tint color of the progress indicator. Defaults to `.white`.
+    ///   - tintColor: The tint color of the progress indicator. Defaults to the label colour of the
+    ///   system.
     /// - Example:
     ///   ```swift
     ///   let customProgressProperties = ProgressIndicatorProperties(
@@ -200,7 +199,7 @@ public struct ProgressIndicatorProperties {
     ///   ```
     public init(
         size: ControlSize = .large,
-        tintColor: Color? = .white
+        tintColor: Color? = HUDPalette.ink
     ) {
         self.size = size
         self.tintColor = tintColor
@@ -208,8 +207,7 @@ public struct ProgressIndicatorProperties {
 }
 
 extension ProgressIndicatorProperties: Hashable {
-    /// Equal when the size and the tint color are equal. `style` is the same constant in
-    /// every value, so it is not compared.
+    /// Equal when the size and the tint color are equal.
     public static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.size == rhs.size && lhs.tintColor == rhs.tintColor
     }

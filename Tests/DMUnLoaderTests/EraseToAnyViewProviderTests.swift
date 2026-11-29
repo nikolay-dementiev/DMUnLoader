@@ -18,16 +18,10 @@ final class EraseToAnyViewProviderTests: XCTestCase {
     func test_settingsChangedAfterErasure_areNotSeenThroughTheErasedProvider() {
         let (sut, provider) = makeSUT()
 
-        provider.loadingManagerSettings = StubDMLoadingManagerSettings(autoHideDelay: .seconds(9))
         provider.errorViewSettings = DMErrorDefaultViewSettings(
             actionButtonCloseSettings: ActionButtonSettings(text: "Dismiss")
         )
 
-        XCTAssertEqual(
-            sut.loadingManagerSettings.autoHideDelay,
-            .seconds(1),
-            "the manager settings are those of the moment of erasure"
-        )
         XCTAssertEqual(
             sut.errorViewSettings.actionButtonCloseSettings.text,
             "Close",
@@ -135,7 +129,6 @@ private struct Receipt: DMLoadableTypeSuccess, Equatable {
 /// for: the views, the error and the actions of an error view, and the payload of a success view.
 @MainActor
 private final class MutableProvider: @MainActor DMLoadingViewProvider {
-    var loadingManagerSettings: any DMLoadingManagerSettings = StubDMLoadingManagerSettings(autoHideDelay: .seconds(1))
     var loadingViewSettings: any DMProgressViewSettings = DMProgressViewDefaultSettings()
     var errorViewSettings: any DMErrorViewSettings = DMErrorDefaultViewSettings()
     var successViewSettings: any DMSuccessViewSettings = DMSuccessDefaultViewSettings()

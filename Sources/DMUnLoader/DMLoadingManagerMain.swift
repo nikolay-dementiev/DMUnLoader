@@ -6,6 +6,7 @@
 
 import Foundation
 import Combine
+package import DMCore
 
 /// A `ViewModel` responsible for managing and handling loading states in a user interface.
 /// This class conforms to `DMLoadingManager` and provides functionality to
@@ -34,10 +35,15 @@ public final class DMLoadingManagerMain: DMLoadingManager {
     /// Changes whenever a pending auto-hide is stopped, so a hide the scheduler delivers
     /// after that cannot hide a newer state.
     private var autoHideGeneration = 0
-    
+
+    /// Whether an auto-hide is scheduled that has neither fired nor been stopped.
+    private var isAutoHidePending = false
+
+    /// Records the signposts of the auto-hide.
+    private let tracing: any Tracing
+
     /// Creates a manager in `state` that hides a success or a failure as its `settings` say, by
-    /// default once `settings.autoHideDelay` has passed. A view provider's
-    /// `loadingManagerSettings` is not read.
+    /// default once `settings.autoHideDelay` has passed.
     /// - Parameters:
     ///   - loadableState: The state the manager starts in.
     ///   - settings: The settings of the manager.
@@ -53,19 +59,22 @@ public final class DMLoadingManagerMain: DMLoadingManager {
         self.loadableState = loadableState
         self.settings = settings
         self.autoHideScheduler = RunLoopAutoHideScheduler()
-        
+        self.tracing = HUDTracing.system
+
         handleInactivityTimer(forState: loadableState)
     }
-    
-    /// Creates a manager whose auto-hide runs on `autoHideScheduler`, so a test decides when
-    /// the delay has passed.
+
+    /// Creates a manager whose auto-hide runs on `autoHideScheduler` and is recorded by
+    /// `tracing`, so a test decides when the delay has passed and reads the signposts.
     package init(state loadableState: DMLoadableType,
                  settings: any DMLoadingManagerSettings,
-                 autoHideScheduler: any AutoHideScheduler) {
+                 autoHideScheduler: any AutoHideScheduler,
+                 tracing: any Tracing) {
         self.loadableState = loadableState
         self.settings = settings
         self.autoHideScheduler = autoHideScheduler
-        
+        self.tracing = tracing
+
         handleInactivityTimer(forState: loadableState)
     }
     
@@ -166,16 +175,25 @@ public final class DMLoadingManagerMain: DMLoadingManager {
     private func startInactivityTimer(after delay: Duration) {
         stopInactivityTimer()
         let generation = autoHideGeneration
+        isAutoHidePending = true
+        tracing.emitEvent("autoHideScheduled", .number(delay.wholeMilliseconds))
         inactivityTimerCancellable = autoHideScheduler.schedule(after: delay) { [weak self] in
             guard let self, self.autoHideGeneration == generation else {
                 return
             }
+            // Fired, so the hide() below stops nothing that is pending.
+            self.isAutoHidePending = false
+            self.tracing.emitEvent("autoHideFired")
             self.hide()
         }
     }
-    
+
     /// Stops the inactivity timer, canceling any pending auto-hide operations.
     private func stopInactivityTimer() {
+        if isAutoHidePending {
+            isAutoHidePending = false
+            tracing.emitEvent("autoHideCancelled")
+        }
         inactivityTimerCancellable?.cancel()
         inactivityTimerCancellable = nil
         autoHideGeneration &+= 1

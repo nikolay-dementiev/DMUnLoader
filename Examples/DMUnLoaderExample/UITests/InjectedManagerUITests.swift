@@ -1,6 +1,6 @@
 import XCTest
 
-/// The example started with no app delegate of the library: the app owns its manager and
+/// The example started without an app delegate: the app owns its manager and
 /// gives it to `DMRootLoadingView(manager:content:)`. The same touches as in the other launch
 /// modes: with no HUD, with the loading HUD, and on Retry and Close of a failure.
 @MainActor

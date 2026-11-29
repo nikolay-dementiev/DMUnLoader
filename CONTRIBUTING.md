@@ -13,8 +13,8 @@ simulator:
 xcodebuild test -scheme DMUnLoader -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=26.5' -skipPackagePluginValidation -enableCodeCoverage YES
 ```
 
-CI runs them on iOS 26.5 and 26.2. The oldest supported version is iOS 17.0, and iOS 17.5 is the
-oldest runtime that is run locally. Before a release they also run locally on iOS 17.5 and 18.6.
+CI runs them on iOS 26.5, 26.2 and 18.6. The package declares iOS 18.0 as its oldest supported
+version; the oldest runtime that a test runs on is iOS 18.6.
 
 `Scripts/prepare-simulator.sh "<device type name>" <version>` boots the simulator that a CI job
 uses, creates its device when the image has none, and prints the udid. It is one of the scripts
@@ -34,11 +34,10 @@ fault of the script cannot turn the check into another one.
 | `Scripts/check-lint-tool.sh` | that the helper which fetches SwiftLint (DMDevKit's `swiftlint-tool.sh`) is safe to run twice at once: with a fake archive and shims for `unzip`, `curl` and `mv` it checks that the tool stays whole while another run unpacks and is replaced by a rename, that two first-time runs both succeed, that a wrong checksum never reaches the unpack, and that a failed download or unpack leaves no part file and no unpack folder behind |
 | `Scripts/check-wrappers.sh` | that the nine scripts which `WRAPPERS` in `devkit.conf` lists forward to `devkit` faithfully (`lint`, `check-lint-contract`, `check-lint-tool`, `prepare-simulator`, `check-api`, `check-release`, `export-coverage`, `count-tests` and this one): `devkit check-wrappers` copies each into a scratch repository whose path holds a space and, with a shim in place of `swift`, checks the command and the arguments that reach `devkit`, the directory, the exit status and both standard streams, that the script ends in an `exec`, that `DEVELOPER_DIR` and standard input reach `swift` as the caller had them, that the first line is `#!/bin/bash`, and that each script works from any directory. Without `WRAPPERS` it ends with status 2 |
 | `Scripts/check-api.sh` | the public interface against `Fixtures/API/public-interface.txt`; `--self-test` runs the cases of its normalisation, which DMDevKit carries; `--since <ref>` prints, without a compiler, the lines the baseline lost, changed or gained since a git ref such as a release tag. A deliberate change of the public API runs it with `--update` and commits the new baseline in the same commit; the message of a failed comparison names `devkit check-api --update`, which is this script |
-| `Scripts/check-manifest.sh` | the manifest, installation by version, the consumer fixture, and every Swift block of `README.md`, of the documentation catalog and of `Documentation/Migration-2.0.md`, each on its own, in Swift 6 and Swift 5 mode: a manifest block is evaluated, every other block compiled. A warning in a compiled block fails it too; a manifest block is only evaluated, so a warning in it is not checked. Installation by version is the manifest block of `README.md`, pointed at a tagged copy and built for the iOS simulator on a cache of its own; its `Package.resolved` must hold this package, DMAction and DMVariableBlurView and nothing else, so a library that only the tests use is not fetched for a consumer. `--self-test` runs the cases of the readers of the README and of `Package.resolved` |
+| `Scripts/check-manifest.sh` | the manifest, installation by version, the consumer fixture, and every Swift block of `README.md`, of the documentation catalog and of `Documentation/Migration-2.0.md`, each on its own, in Swift 6 and Swift 5 mode: a manifest block is evaluated, every other block compiled. A warning in a compiled block fails it too; a manifest block is only evaluated, so a warning in it is not checked. Installation by version is the manifest block of `README.md`, pointed at a tagged copy and built for the iOS simulator on a cache of its own; its `Package.resolved` must hold this package, DMAction, DMCore and DMVariableBlurView and nothing else, so a library that only the tests use is not fetched for a consumer. `--self-test` runs the cases of the readers of the README and of `Package.resolved` |
 | `Scripts/coverage-gate.sh <result bundle>` | the line coverage of the library against its floor |
-| `Scripts/check-podspec.sh` | `pod lib lint` in every Swift version of the podspec, that the pod makes its consumer link no test framework, and that the consumer app carries the pod's resource bundle with every key of the string catalog |
-| `Scripts/check-release.sh <version>` | that the newest heading of the changelog is that version with a real release date and has notes under it, and that the podspec still names the frozen 1.1.0; it also takes the previous release from the tags (the highest release tag below the version that the commit reaches) and refuses a changelog whose heading below the newest does not name it, is not lower than the version or skips a reachable tag; it compares the release with it and refuses a version that keeps its major version after a removed or changed line of the interface, or after a breaking-changes heading in the notes (a heading of any level, or a bold line, whose first word is "breaking"); it refuses a release whose previous release is not an ancestor of the commit, and, when the newest heading is for the version, stops with exit 2 in a shallow clone. Under GitHub Actions the reminder for added lines is also a warning annotation. `--notes` prints the notes; `--self-test` runs these decisions on scratch repositories, and the `api` job runs it |
-| `Scripts/export-coverage.sh <result bundle> <target> <output>` | not a check: it exports the line coverage of the library from a result bundle to LCOV, for CI to upload to Codecov. CI runs it only in the `test (iOS 26.5)` job, so Codecov holds one report per commit, from iOS 26.5; the iOS 26.2 report is gone, and that job keeps the coverage floor and the test count |
+| `Scripts/check-release.sh <version>` | that the newest heading of the changelog is that version with a real release date and has notes under it; it also takes the previous release from the tags (the highest release tag below the version that the commit reaches) and refuses a changelog whose heading below the newest does not name it, is not lower than the version or skips a reachable tag; it compares the release with it and refuses a version that keeps its major version after a removed or changed line of the interface, or after a breaking-changes heading in the notes (a heading of any level, or a bold line, whose first word is "breaking"); it refuses a release whose previous release is not an ancestor of the commit, and, when the newest heading is for the version, stops with exit 2 in a shallow clone. Under GitHub Actions the reminder for added lines is also a warning annotation. `--notes` prints the notes; `--self-test` runs these decisions on scratch repositories, and the `api` job runs it |
+| `Scripts/export-coverage.sh <result bundle> <target> <output>` | not a check: it exports the line coverage of the library from a result bundle to LCOV, for CI to upload to Codecov. CI runs it only in the `test (iOS 26.5)` job, so Codecov holds one report per commit, from iOS 26.5; every cell of the `test` job keeps the coverage floor and the test count |
 | `Scripts/count-tests.sh [--label <text>] <result bundle> <glob>...` | that every test method of the files the globs name ran and passed in the result bundle: a run that lost a test class or skipped a test passes the build and the coverage floor too. A glob that names no tracked file ends with status 2 |
 | `Scripts/check-warnings.sh <build log>` | that no compiler warning points into this repository; CI runs it on the logs of the package tests, of the example's build, of the Release build and of the floor build. It finds the checkout under the path the script is run through, its real path and the links of macOS, and it refuses a log in which no Swift file of the checkout was compiled, such as a second build on a built tree (exit 2); `--self-test` runs it on canned logs |
 | `Scripts/check-example-project.sh` | that the example's Xcode project matches its XcodeGen spec |
@@ -66,7 +65,7 @@ xcodebuild docbuild -scheme DMUnLoader -destination 'generic/platform=iOS Simula
 The checks and the tests run code that the branch contains: the scripts in `Scripts/`, `devkit.conf`,
 which is shell code that runs with your rights, the tests and the example app, `Package.swift`,
 `Tools/Package.swift`, `Package.resolved` and the manifest blocks of the README through Swift
-Package Manager, the podspec through CocoaPods, and `project.yml` through XcodeGen.
+Package Manager, and `project.yml` through XcodeGen.
 Tests in a simulator run as your macOS user. Before you run anything of someone else's branch,
 read what it changes in those files; the CI run of a pull request, with its read-only token, is
 the safer place to see it work.
@@ -81,7 +80,7 @@ DMVariableBlurView and DMUnLoader are to share. Each goes to the repository root
 finds with git, so run them in a clone, and runs
 `swift run --quiet --package-path Tools devkit <command>` with the arguments it was given, so the
 paths that CI and this file name stay as they were. A relative path in an argument is relative to
-the root. The other scripts of `Scripts/` have not moved: `check-manifest.sh`, `check-podspec.sh`,
+the root. The other scripts of `Scripts/` have not moved: `check-manifest.sh`,
 `check-warnings.sh`, `coverage-gate.sh`, `test-example.sh`, `check-example-project.sh`,
 `check-example-results.sh`, `ci-changes.sh` and the two `analyze_*` scripts.
 
@@ -91,10 +90,10 @@ the root. The other scripts of `Scripts/` have not moved: `check-manifest.sh`, `
   fetch DMDevKit.
 - `devkit.conf` holds the settings of this repository that the commands read: the module and the
   library folder, the compiler flags of the interface check, the lint rules and the folder of their
-  fixtures, the version the pod is frozen at, and the list of the wrappers (`WRAPPERS`). Each
-  setting is written there once, except the compiler flags: `SWIFT_FLAGS` repeats what
-  `Package.swift` sets, and no check compares the two, so change both. A change to a command is a
-  change to DMDevKit.
+  fixtures, that the repository has no pod (`COCOAPODS`), and the list of the wrappers
+  (`WRAPPERS`). Each setting is written there once, except the compiler flags: `SWIFT_FLAGS`
+  repeats what `Package.swift` sets, and no check compares the two, so change both. A change to a
+  command is a change to DMDevKit.
 - The first run builds `devkit`, takes several seconds and prints the lines that SwiftPM writes
   while it fetches DMDevKit; each next run adds a second or two to the script, the cost of
   `swift run` itself. If `swift run` itself fails, a fetch or a build, the script ends with its
@@ -133,8 +132,7 @@ with the scene delegate of the earlier mode, so a UIKit launch after a SwiftUI o
 nothing. The script builds once, runs the app-hosted tests, and then runs the UI test
 classes in one group per scene delegate, with the app uninstalled before each group. A UI
 test class launches the modes of one group only, and the script refuses a class that no
-group names. CI runs the same script on iOS 26.5 and 18.6; before a release, run it on
-iOS 17.5 too.
+group names. CI runs the same script on iOS 26.5 and 18.6.
 
 The Xcode project is generated with XcodeGen 2.45.3 from
 `Examples/DMUnLoaderExample/project.yml`, and both are committed. Change the spec, not the
@@ -178,8 +176,7 @@ A release starts from a tag that is the version itself, such as `1.1.0`, on a co
 merge first, then tag. Before the tag is pushed:
 
 1. The newest heading of `CHANGELOG.md` is `## [<version>] -` with the release date and the notes
-   under it. `Scripts/check-release.sh <version>` checks it. The podspec stays at 1.1.0, because
-   the pod is frozen.
+   under it. `Scripts/check-release.sh <version>` checks it.
 2. Every breaking change, as ENGINEERING.md defines it, needs a new major version, with no
    exception for a small one. A removed or changed line of the interface is one:
    `Scripts/check-api.sh --since <previous version>` lists them. A change of behaviour is another,
@@ -202,20 +199,14 @@ merge first, then tag. Before the tag is pushed:
    function. It cannot tell a line that a new compiler reworded from a line that the code changed,
    so both count. Run `Scripts/check-api.sh` first, since the baseline is the interface of the
    library only while that check passes.
-3. The tests of the package and of the example app pass on iOS 17.5, the oldest runtime a test
-   runs on (the package supports iOS 17.0), and on iOS 18.6. CI runs neither for the package and
-   only iOS 18.6 for the example, so these runs are local:
-   `xcodebuild test -scheme DMUnLoader -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 13 Pro,OS=17.5' -skipPackagePluginValidation`,
-   the same with `name=iPhone 16 Pro,OS=18.6`, and `Scripts/test-example.sh` with the udid of
-   each of those simulators.
-4. The example's tests pass on an iPad simulator on iOS 26.2, where two scenes run side by side:
+3. The example's tests pass on an iPad simulator on iOS 26.2, where two scenes run side by side:
    `Scripts/test-example.sh` with the udid of an iPad Pro 11-inch simulator on iOS 26.2, the one
    whose snapshot references are in the repository. The script fails when any test skipped on an
    iPad, so a run that passes has run the two-scene tests. The iPadOS 18.6 simulator declines a
    second scene, they skip there, and that run fails; on iOS 26.5 the UI tests have no reference
    for an iPad, and fail in CI, while a run without `CI` writes them and fails once. CI runs no
    iPad.
-5. The manual VoiceOver pass: the loading, success and failure HUDs of the example app, Retry,
+4. The manual VoiceOver pass: the loading, success and failure HUDs of the example app, Retry,
    Close and the escape gesture, and the focus that returns to the app when a HUD goes.
 
 On the tag, the release workflow runs the check, makes sure the tagged commit is on `main`, runs the

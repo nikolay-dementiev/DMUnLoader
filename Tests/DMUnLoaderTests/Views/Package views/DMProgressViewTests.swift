@@ -86,20 +86,22 @@ final class DMProgressViewTests: XCTestCase {
     @MainActor
     func testThatProgressIndicatorHasSmallSize() throws {
         let settings = DMProgressViewDefaultSettings(
+            loadingTextProperties: ProgressTextProperties(foregroundColor: .white),
             progressIndicatorProperties: ProgressIndicatorProperties(
-                size: .small
+                size: .small,
+                tintColor: .white
             )
         )
         let sut = makeSUT(settings: settings)
-        
+
         assertImageSnapshot(
             of: LoadingViewContainer<DMProgressView>(overlayView: { sut }),
             style: .dark,
             named: "iPhone13Pro-dark"
         )
-        
+
         assertImageSnapshot(
-            of: sut,
+            of: sut.environment(\.hudAppearance, .standard),
             layout: .sizeThatFits,
             style: .dark,
             named: "size-that-fits-dark"
@@ -155,7 +157,9 @@ final class DMProgressViewTests: XCTestCase {
         )
         let sut = makeSUT(settings: settings)
         
+        // The container is a part of the layout of the standard look.
         let containerBackgroundColor = try sut
+            .environment(\.hudAppearance, .standard)
             .inspect()
             .find(ViewType.ZStack.self)
             .find(ViewType.Color.self)
@@ -179,7 +183,9 @@ final class DMProgressViewTests: XCTestCase {
         
         let sut = makeSUT(settings: settings)
         
+        // Only the standard look keeps the view to half of its frame geometry.
         let zStack = try sut
+            .environment(\.hudAppearance, .standard)
             .inspect()
             .find(ViewType.ZStack.self)
         let flexFrame = try? zStack.flexFrame()

@@ -7,7 +7,7 @@ import PackageDescription
 
 let package = Package(
     name: "Consumer",
-    platforms: [.iOS(.v17)],
+    platforms: [.iOS(.v18)],
     products: [
         .library(name: "ConsumerSwift6", targets: ["ConsumerSwift6"]),
         .library(name: "ConsumerSwift5", targets: ["ConsumerSwift5"])

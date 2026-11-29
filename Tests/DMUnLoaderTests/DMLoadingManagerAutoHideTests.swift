@@ -6,6 +6,7 @@
 
 import Combine
 import XCTest
+import DMCore
 import DMUnLoader
 
 /// The auto-hide and the published state of `DMLoadingManagerMain`. The scheduler is a
@@ -21,9 +22,9 @@ final class DMLoadingManagerAutoHideTests: XCTestCase {
         sut.showSuccess("Saved", provider: provider)
 
         XCTAssertEqual(scheduler.scheduled.map(\.delay), [.seconds(7)], "one hide, after the delay of the settings")
-        XCTAssertEqual(sut.loadableState.rawValue, "Success: `Saved`", "the success stays until the delay has passed")
+        XCTAssertEqual(sut.loadableState.diagnosticDescription, "Success: `Saved`", "the success stays until its delay passed")
         scheduler.scheduled[0].runHide()
-        XCTAssertEqual(sut.loadableState.rawValue, "None", "once the delay has passed, the success is hidden")
+        XCTAssertEqual(sut.loadableState.diagnosticDescription, "None", "once the delay has passed, the success is hidden")
     }
 
     func test_showFailure_whenShown_schedulesOneHideAfterTheSettingsDelay() {
@@ -33,7 +34,7 @@ final class DMLoadingManagerAutoHideTests: XCTestCase {
 
         XCTAssertEqual(scheduler.scheduled.map(\.delay), [.seconds(7)], "one hide, after the delay of the settings")
         scheduler.scheduled[0].runHide()
-        XCTAssertEqual(sut.loadableState.rawValue, "None", "once the delay has passed, the failure is hidden")
+        XCTAssertEqual(sut.loadableState.diagnosticDescription, "None", "once the delay has passed, the failure is hidden")
     }
 
     func test_showLoading_whenShown_schedulesNoHide() {
@@ -66,8 +67,8 @@ final class DMLoadingManagerAutoHideTests: XCTestCase {
         )
         success.scheduler.scheduled[0].runHide()
         failure.scheduler.scheduled[0].runHide()
-        XCTAssertEqual(success.sut.loadableState.rawValue, "None", "the initial success is hidden")
-        XCTAssertEqual(failure.sut.loadableState.rawValue, "None", "the initial failure is hidden")
+        XCTAssertEqual(success.sut.loadableState.diagnosticDescription, "None", "the initial success is hidden")
+        XCTAssertEqual(failure.sut.loadableState.diagnosticDescription, "None", "the initial failure is hidden")
     }
 
     func test_init_withLoadingOrNone_schedulesNoHide() {
@@ -76,22 +77,6 @@ final class DMLoadingManagerAutoHideTests: XCTestCase {
 
         XCTAssertTrue(loading.scheduler.scheduled.isEmpty, "an initial loading state is never hidden by a timer")
         XCTAssertTrue(idle.scheduler.scheduled.isEmpty, "with nothing shown there is nothing to hide")
-    }
-
-    func test_showSuccess_providerDeclaresAnotherDelay_schedulesTheManagerDelay() {
-        let (sut, scheduler) = makeSUT(autoHideDelay: .seconds(2))
-
-        sut.showSuccess("Saved", provider: providerWithAnotherDelay)
-
-        XCTAssertEqual(scheduler.scheduled.map(\.delay), [.seconds(2)], "the manager's delay decides, not the provider's")
-    }
-
-    func test_showFailure_providerDeclaresAnotherDelay_schedulesTheManagerDelay() {
-        let (sut, scheduler) = makeSUT(autoHideDelay: .seconds(2))
-
-        sut.showFailure(DMAppError.custom("Lost"), provider: providerWithAnotherDelay, onRetry: nil)
-
-        XCTAssertEqual(scheduler.scheduled.map(\.delay), [.seconds(2)], "the manager's delay decides, not the provider's")
     }
 
     // MARK: - Cancellation
@@ -113,7 +98,7 @@ final class DMLoadingManagerAutoHideTests: XCTestCase {
         sut.hide()
 
         XCTAssertTrue(scheduler.scheduled[0].isCancelled, "the failure was hidden by hand: its timer is cancelled")
-        XCTAssertEqual(sut.loadableState.rawValue, "None", "hide leaves nothing shown")
+        XCTAssertEqual(sut.loadableState.diagnosticDescription, "None", "hide leaves nothing shown")
     }
 
     func test_showSuccess_afterSuccess_replacesTheHideWithAFullDelay() {
@@ -160,7 +145,7 @@ final class DMLoadingManagerAutoHideTests: XCTestCase {
         scheduler.scheduled[0].runHide()
 
         guard case .failure = sut.loadableState else {
-            return XCTFail("a late hide of the replaced success hid the newer failure: \(sut.loadableState.rawValue)")
+            return XCTFail("a late hide of the old success hid the newer failure: \(sut.loadableState.diagnosticDescription)")
         }
     }
 
@@ -172,7 +157,7 @@ final class DMLoadingManagerAutoHideTests: XCTestCase {
         sut.showSuccess("Saved", provider: provider)
 
         guard case let .success(message, _) = sut.loadableState else {
-            return XCTFail("the state is a success, not \(sut.loadableState.rawValue)")
+            return XCTFail("the state is a success, not \(sut.loadableState.diagnosticDescription)")
         }
         XCTAssertEqual(message.description, "Saved", "the success carries the message it was shown with")
     }
@@ -185,7 +170,7 @@ final class DMLoadingManagerAutoHideTests: XCTestCase {
         sut.showFailure(error, provider: provider, onRetry: retry)
 
         guard case let .failure(shownError, _, shownRetry) = sut.loadableState else {
-            return XCTFail("the state is a failure, not \(sut.loadableState.rawValue)")
+            return XCTFail("the state is a failure, not \(sut.loadableState.diagnosticDescription)")
         }
         XCTAssertTrue((shownError as NSError) === error, "the failure carries the very error it was shown with")
         XCTAssertEqual(shownRetry?.id, retry.id, "the failure carries the retry action it was shown with")
@@ -197,7 +182,7 @@ final class DMLoadingManagerAutoHideTests: XCTestCase {
         let (sut, _) = makeSUT()
         sut.showSuccess("Saved", provider: provider)
         var emitted: [String] = []
-        let subscription = sut.$loadableState.sink { emitted.append($0.rawValue) }
+        let subscription = sut.$loadableState.sink { emitted.append($0.diagnosticDescription) }
 
         sut.hide()
 
@@ -208,7 +193,7 @@ final class DMLoadingManagerAutoHideTests: XCTestCase {
     func test_objectWillChange_showFailure_firesOnceBeforeTheStateChanges() {
         let (sut, _) = makeSUT()
         var stateWhenNotified: [String] = []
-        let subscription = sut.objectWillChange.sink { stateWhenNotified.append(sut.loadableState.rawValue) }
+        let subscription = sut.objectWillChange.sink { stateWhenNotified.append(sut.loadableState.diagnosticDescription) }
 
         sut.showFailure(DMAppError.custom("Lost"), provider: provider, onRetry: nil)
 
@@ -220,11 +205,6 @@ final class DMLoadingManagerAutoHideTests: XCTestCase {
 
     private let provider = DefaultDMLoadingViewProvider()
 
-    /// A provider whose own manager settings, which the library does not read, say 4 seconds.
-    private let providerWithAnotherDelay = DefaultDMLoadingViewProvider(
-        loadingManagerSettings: AutoHideSettings(autoHideDelay: .seconds(4))
-    )
-
     private func makeSUT(
         state: DMLoadableType = .none,
         autoHideDelay: Duration = .seconds(2),
@@ -235,7 +215,8 @@ final class DMLoadingManagerAutoHideTests: XCTestCase {
         let sut = DMLoadingManagerMain(
             state: state,
             settings: AutoHideSettings(autoHideDelay: autoHideDelay),
-            autoHideScheduler: scheduler
+            autoHideScheduler: scheduler,
+            tracing: NoTracing()
         )
         trackForMemoryLeaks(sut, file: file, line: line)
         return (sut, scheduler)

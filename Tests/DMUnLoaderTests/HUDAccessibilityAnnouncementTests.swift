@@ -4,6 +4,7 @@
 //  Created by Mykola Dementiev
 //
 
+import DMCore
 import DMUnLoader
 import UIKit
 import XCTest
@@ -233,7 +234,8 @@ private final class SUT {
             announcer: SystemAccessibilityAnnouncer(
                 post: { notification, argument in recorder.record(notification, argument) },
                 focusedElement: { appWindow.accessibilityElementsHidden ? nil : appView }
-            )
+            ),
+            tracing: NoTracing()
         )
     }
 

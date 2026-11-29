@@ -163,7 +163,7 @@ package struct HUDCard<Content: View>: View {
 
 @MainActor
 private func loadingViewPreview(
-    appearance: DMHUDAppearance = .standard,
+    appearance: DMHUDAppearance = .accessible,
     _ state: (AnyDMLoadingViewProvider) -> DMLoadableType
 ) -> some View {
     let state = state(DefaultDMLoadingViewProvider(appearance: appearance).eraseToAnyViewProvider())
@@ -185,8 +185,8 @@ private func loadingViewPreview(
         .environment(\.hudReducesMotion, true)
 }
 
-#Preview("Loading under Reduce Transparency") {
-    loadingViewPreview { .loading(provider: $0) }
+#Preview("Loading under Reduce Transparency, standard look") {
+    loadingViewPreview(appearance: .standard) { .loading(provider: $0) }
         .environment(\.hudReducesTransparency, true)
 }
 
@@ -202,35 +202,35 @@ private func loadingViewPreview(
     loadingViewPreview { .failure(error: DMAppError.custom("Failed"), provider: $0, onRetry: DMButtonAction {}) }
 }
 
-#Preview("Loading, accessible look") {
-    loadingViewPreview(appearance: .accessible) { .loading(provider: $0) }
-}
-
-#Preview("Loading, accessible look, accessibility 5") {
-    loadingViewPreview(appearance: .accessible) { .loading(provider: $0) }
+#Preview("Loading, accessibility 5") {
+    loadingViewPreview { .loading(provider: $0) }
         .dynamicTypeSize(.accessibility5)
 }
 
-#Preview("Success, accessible look") {
-    loadingViewPreview(appearance: .accessible) { .success("Saved", provider: $0) }
-}
-
-#Preview("Failure with Retry, accessible look") {
-    loadingViewPreview(appearance: .accessible) {
-        .failure(error: DMAppError.custom("Failed"), provider: $0, onRetry: DMButtonAction {})
-    }
-}
-
-#Preview("Failure with Retry, accessible look, accessibility 3") {
-    loadingViewPreview(appearance: .accessible) {
+#Preview("Failure with Retry, accessibility 3") {
+    loadingViewPreview {
         .failure(error: DMAppError.custom("Failed"), provider: $0, onRetry: DMButtonAction {})
     }
     .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Failure with Retry, accessible look, dark") {
-    loadingViewPreview(appearance: .accessible) {
+#Preview("Failure with Retry, dark") {
+    loadingViewPreview {
         .failure(error: DMAppError.custom("Failed"), provider: $0, onRetry: DMButtonAction {})
     }
     .preferredColorScheme(.dark)
+}
+
+#Preview("Loading, standard look") {
+    loadingViewPreview(appearance: .standard) { .loading(provider: $0) }
+}
+
+#Preview("Success, standard look") {
+    loadingViewPreview(appearance: .standard) { .success("Saved", provider: $0) }
+}
+
+#Preview("Failure with Retry, standard look") {
+    loadingViewPreview(appearance: .standard) {
+        .failure(error: DMAppError.custom("Failed"), provider: $0, onRetry: DMButtonAction {})
+    }
 }

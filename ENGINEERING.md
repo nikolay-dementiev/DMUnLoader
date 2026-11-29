@@ -19,7 +19,8 @@ declaration and every observable behaviour. Each change belongs to one of three 
 The rule is strict and has no carve-out: every change of observable behaviour is breaking. That
 includes a crash that stops happening and a behaviour brought back in line with the documentation.
 A breaking change needs the maintainer's decision, a migration note in `CHANGELOG.md` and a major
-version.
+version. One may ship in a minor version: the rise of the iOS floor that "Toolchain and platforms"
+describes.
 
 | Change | Class | Release |
 |---|---|---|
@@ -30,6 +31,7 @@ version.
 | An added overload | additive, or breaking if an existing call now resolves to it or becomes ambiguous | minor or major |
 | Depending on a new major version of a dependency | breaking | major |
 | Raising the minimum version of a dependency within the same major | additive or breaking, see below | minor or major |
+| Raising the iOS floor to iOS 18, see "Toolchain and platforms" | breaking | minor, the one exception |
 | A CI or tool pin, such as a runner image or the SwiftLint version | none | patch, or no release |
 | A pure refactor | none | patch, or no release |
 | A crash that stops happening | breaking | major |
@@ -45,9 +47,12 @@ Raising the minimum version of a dependency within the same major version is add
 moves no platform floor, changes no behaviour and asks nothing of a consumer. It then needs a minor
 release and its own line in the changelog. A raise that does any of these is breaking.
 
-DMAction is required `from: "1.1.0"` and DMVariableBlurView `from: "2.0.0"`, a major version that
-enters this package with its 2.0.0. A new major version of either enters this package only in a
-major version of this package. The module re-exports DMAction
+DMAction is required from 1.1.0 up to, but not including, 3.0.0: its 2.0 changes no public
+declaration on iOS, and the sources of this package build against both majors. DMCore is
+required `from: "1.0.0"` and DMVariableBlurView `from: "2.0.0"`; both enter with this package's
+2.0.0 or move to a new major there. A new major version of a dependency enters this package only in
+a major version of this package. DMCore is imported with `package import`, so no public declaration
+names its types. The module re-exports DMAction
 (`@_exported import DMAction`), so the public declarations of DMAction are part of what a
 consumer of DMUnLoader sees. ViewInspector and swift-snapshot-testing are required by the test
 target only. The library product is dynamic.
@@ -90,9 +95,9 @@ catches only where a test pins the behaviour; and the approval of a dependency.
 No compiler deprecation attribute ships in a 1.x release. Its warning appears at every use of the
 symbol and fails a consumer that builds with warnings as errors, so it would turn a notice into a
 breaking change. A symbol is retired in the documentation instead: the replacement and a
-migration example say what to use. The next major version removes it. The retirements that
-are announced at present, each with a before and an after that the checks compile, are in
-`Documentation/Migration-2.0.md`.
+migration example say what to use. The next major version removes it. None is announced at
+present. What 2.0.0 removed, each with a before and an after, the latter compiled by the checks,
+is in `Documentation/Migration-2.0.md`.
 
 ## History
 
@@ -127,7 +132,7 @@ Under the rules above it would have needed a major version. The rules apply from
     rule `presentation_imports`: the pattern of `domain_imports` for this folder, so an import that
     follows a block comment on the same line is not seen here either. It reaches the system through
     protocols (`HUDOverlayPresenting`, `AutoHideScheduler`, `HUDScene`, `ContentUnderneathHiding`,
-    `AccessibilityAnnouncer`, `HUDTexts`). `AutoHideScheduler` hands back the package token
+    `AccessibilityAnnouncer`, `HUDTexts`, `HUDSceneRecorder`). `AutoHideScheduler` hands back the package token
     `AutoHideCancellation`, so the port names no Combine type; the run-loop scheduler in
     `Adapters/` keeps its Combine subscription behind the token. The lifecycle of the HUD window and
     the attachment of a root view take a `HUDPresentation<Content>`, the identity of the owner and
@@ -147,12 +152,16 @@ Under the rules above it would have needed a major version. The rules apply from
     manager, and give the lifecycle and the attachment of `HUDComposition` the typed call that the
     scene delegate, the scene anchor and the tests use. `UIWindowScene` and the overlay window
     presenter fix `Content` to `HUDComposition`.
+  - Signposts. `Adapters/HUDTracing.swift` makes the one tracing value of the library, of DMCore,
+    and the recorder of the scenes. The adapters and `DMLoadingManagerMain` take an `any Tracing`
+    through their `package` initializers, imported with `package import`; `Domain/` and
+    `Presentation/` import no DMCore.
   - `UI/` holds the SwiftUI views and their settings types, the HUD appearance and backdrop, the
     scene view, the button style, and the view extensions and environment values they use.
   - The top level holds what a host names: the facade and the public state and manager types
     (`DMRootLoadingView`, `DMLoadableType`, `DMLoadingManager` with `DMLoadingManagerMain` and
     `DMObservableLoadingManager`, with their settings, `DMLoadingViewProvider` with its
-    type-erased form), the app and scene delegates, and the re-export of DMAction.
+    type-erased form), the scene delegates, and the re-export of DMAction.
   - What each place may name. A file of `Domain/` names in code no type declared in
     `Presentation/`, `Adapters/`, `UI/` or the top level. A file of `Presentation/` names none
     declared in `Adapters/`, `UI/` or the top level. The folders are one module, so no import
@@ -161,7 +170,7 @@ Under the rules above it would have needed a major version. The rules apply from
     so a file that names one is reported; no lint rule reports another type of an outer place.
   - The types of `Presentation/` and `Adapters/` are `package` or internal. The facade that a host
     uses is public: `DMRootLoadingView`, `DMLoadingManager` and `DMLoadingManagerMain`,
-    `DMLoadingViewProvider` and `DefaultDMLoadingViewProvider`, `DMAppDelegate`,
+    `DMLoadingViewProvider` and `DefaultDMLoadingViewProvider`,
     `DMSceneDelegateBase` and `DMSceneDelegateUIKit`, with the settings types. The public types of
     `Domain/` are listed above; the settings return the value types of the dismissal rules.
 - **Isolation.** The loading manager protocol and `DMLoadingManagerMain` are `@MainActor`. The
@@ -174,11 +183,7 @@ Under the rules above it would have needed a major version. The rules apply from
   parenthesis follows, in `Sources/DMUnLoader`, so a method of that name is reported too, and
   SwiftLint's `force_unwrapping`, `force_try` and `force_cast` are on, so a force unwrap, a `try!`
   and an `as!` are reported too. The force unwrap rule has no exemption for a call with a literal
-  argument, so `URL(string: "...")!` is reported as well. All of them run in `Scripts/lint.sh`. One
-  documented case is outside them: `DMRootLoadingView(content:)` without the app delegate of
-  DMUnLoader stops the app when the view appears, because SwiftUI does when the object the view
-  needs is missing (README, "Failures"). `DMRootLoadingView(manager:content:)` needs no app
-  delegate.
+  argument, so `URL(string: "...")!` is reported as well. All of them run in `Scripts/lint.sh`.
 - **The rules are proved.** A rule that never matches reports nothing, so
   `Scripts/check-lint-contract.sh` lints the fixtures of `Fixtures/Lint` and proves that
   `domain_imports`, `presentation_imports`, `presentation_names_no_manager`, `force_unwrapping` and
@@ -251,23 +256,29 @@ Under the rules above it would have needed a major version. The rules apply from
 - The manifest declares `swift-tools-version: 6.2` and the Swift 6 language mode, so the package
   needs Xcode 26.0 or later. The reason for 6.2 is an isolated conformance, a Swift 6.2 feature
   (SE-0470): `DefaultDMLoadingViewProvider` conforms to `DMLoadingViewProvider` with `@MainActor`
-  (`Sources/DMUnLoader/DMLoadingViewProvider.swift`, line 121). `ExistentialAny` is on in every
+  (`Sources/DMUnLoader/DMLoadingViewProvider.swift`, line 134). `ExistentialAny` is on in every
   target.
-- The declared platform is iOS 17.0. Raising the platform floor, or the `swift-tools-version`, is a
-  breaking change.
+- The declared platform is iOS 18.0. By the maintainer's decision of 2026-11-29 the iOS floor may
+  rise to the minimum the family supports and tests in CI (iOS 18; CI runs iOS 18.6) in a minor
+  version, with a changelog entry under "Changed". A package or app that declares iOS 17 and
+  depends on this library with `from:` then fails to build; it has to stay below the version that
+  raised the floor. Here that version is 2.0.0, a major one, which `from:` of a 1.x version does
+  not take. Raising any other platform floor, or the `swift-tools-version`, is a breaking change.
 - `.github/workflows/ci.yml` is the place that says what CI runs; this file does not restate it. The
-  policy needs four facts. The oldest iOS runtime that CI runs a test on is iOS 18.6, for the
-  example app; the tests of the package run on iOS 26.5 and 26.2. iOS 17.5 runs locally before a
-  release (CONTRIBUTING.md, "Releases"). The `floor` job builds the library with Xcode 26.0.1, the
-  oldest compiler line the manifest allows, for iOS 17.0, and runs no test; its log is scanned for
-  warnings in this repository's files.
+  policy needs three facts. The oldest iOS runtime that CI runs a test on is iOS 18.6, for the
+  tests of the package and of the example app. The tests of the package also run on iOS 26.5 and
+  26.2. The `floor` job builds the library with Xcode 26.0.1, the oldest compiler line the manifest
+  allows, for iOS 18.0, and runs no test; its log is scanned for warnings in this repository's
+  files.
 - A release is verified with the newest Xcode on the macos-26 runner image, and the declared
   floor, Xcode 26.0 with Swift 6.2, stays where it is.
 - "Oldest tested runtime" and "oldest supported version" are different statements. The supported
   version is a promise: the platform the manifest declares. The tested runtime is evidence: the
-  oldest runtime a test has run on. That is iOS 17.5 against a promise of iOS 17.0.
-- A consumer of the package resolves the package, DMAction and DMVariableBlurView, and nothing
-  else: the libraries that only the tests use are not fetched for it. `Scripts/check-manifest.sh`
+  oldest runtime that CI and the release steps run a test on. That is iOS 18.6 against a promise
+  of iOS 18.0.
+- A consumer of the package resolves the package, DMAction, DMCore and DMVariableBlurView, and
+  nothing else: the libraries that only the tests use are not fetched for it.
+  `Scripts/check-manifest.sh`
   builds the manifest of README.md by version for the iOS simulator on a cache of its own and fails
   on any other package in the `Package.resolved` of that build. The list is `RUNTIME_DEPENDENCIES`
   in the script, and a new dependency changes it in the same pull request. The check proves this

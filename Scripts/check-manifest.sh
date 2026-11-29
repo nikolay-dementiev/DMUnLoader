@@ -70,8 +70,8 @@ extract_block() {  # <marker> <output file>
 # Runs the readers of step 2 (the README and Package.resolved) on built-in texts, and exits.
 SELF_TEST_WORK=""
 self_test() {
-    local total=0 failures=0 got output fence app app_two copy action blur all
-    local libraries=(dmaction dmvariableblurview)
+    local total=0 failures=0 got output fence app app_two copy action core blur all
+    local libraries=(dmaction dmcore dmvariableblurview)
     if ! command -v python3 > /dev/null; then
         echo "check-manifest: self-test: python3 is not installed" >&2
         exit 2
@@ -109,19 +109,20 @@ self_test() {
         output="$(python3 "$SELF_TEST_WORK/readme.py" "$SELF_TEST_WORK/README.md" "$SELF_TEST_WORK/probe" 2>&1)" || got=$?
         judge "$1" "$2" "$3" "$got" "$output"
     }
-    # The pins of a consumer of the package: the copy of the package and the two libraries it brings.
+    # The pins of a consumer of the package: the copy of the package and the libraries it brings.
     copy="$(pin dmunloader 1.1.0)"
     action="$(pin dmaction 1.1.0)"
-    blur="$(pin dmvariableblurview 1.1.0)"
-    all="$copy,$action,$blur"
-    check "the copy and its two libraries, format 3" 0 "" "{\"version\":3,\"pins\":[$all]}"
+    core="$(pin dmcore 1.0.0)"
+    blur="$(pin dmvariableblurview 2.0.0)"
+    all="$copy,$action,$core,$blur"
+    check "the copy and its libraries, format 3" 0 "" "{\"version\":3,\"pins\":[$all]}"
     check "the same, format 2" 0 "" "{\"version\":2,\"pins\":[$all]}"
     check "an extra pin is named" 1 "viewinspector (remoteSourceControl, 0.10.5, /x/viewinspector)" "{\"version\":3,\"pins\":[$all,$(pin viewinspector 0.10.5)]}"
     check "an extra pin before the copy is named" 1 "viewinspector (remoteSourceControl, 0.10.5, /x/viewinspector)" "{\"version\":3,\"pins\":[$(pin viewinspector 0.10.5),$all]}"
     check "swift-snapshot-testing and what it brings are named" 1 "swift-syntax (remoteSourceControl, 600.0.1, /x/swift-syntax)" "{\"version\":3,\"pins\":[$all,$(pin swift-snapshot-testing 1.12.0),$(pin swift-syntax 600.0.1),$(pin swift-custom-dump 1.3.0),$(pin xctest-dynamic-overlay 1.5.0)]}"
-    check "a library of the package is missing" 1 "dmvariableblurview, a library that the package brings, is not among the resolved packages" "{\"version\":3,\"pins\":[$copy,$action]}"
+    check "a library of the package is missing" 1 "dmvariableblurview, a library that the package brings, is not among the resolved packages" "{\"version\":3,\"pins\":[$copy,$action,$core]}"
     check "the copy alone" 1 "dmaction, a library that the package brings, is not among the resolved packages" "{\"version\":3,\"pins\":[$copy]}"
-    check "the libraries without the copy" 1 "dmunloader, the tagged copy, is not among the resolved packages" "{\"version\":3,\"pins\":[$action,$blur]}"
+    check "the libraries without the copy" 1 "dmunloader, the tagged copy, is not among the resolved packages" "{\"version\":3,\"pins\":[$action,$core,$blur]}"
     check "no pin at all" 1 "is not among the resolved packages" '{"version":3,"pins":[]}'
     check "the copy twice" 1 "dmunloader, the tagged copy, is pinned 2 times" "{\"version\":3,\"pins\":[$all,$(pin dmunloader 1.2.0)]}"
     check "a library twice" 1 "dmaction, a library that the package brings, is pinned 2 times" "{\"version\":3,\"pins\":[$all,$(pin dmaction 1.2.0)]}"
@@ -200,7 +201,7 @@ ALLOWED_BY_BRANCH=()
 # among them. Step 2 fails when a consumer's resolution holds any other package, or lacks one of
 # these. A new dependency needs the maintainer's approval and a change of this list in the same
 # pull request.
-RUNTIME_DEPENDENCIES=(dmaction dmvariableblurview)
+RUNTIME_DEPENDENCIES=(dmaction dmcore dmvariableblurview)
 
 mkdir -p "$WORK"
 
@@ -531,7 +532,7 @@ else
             echo "import PackageDescription"
             echo "let package = Package("
             echo "    name: \"Snippets\","
-            echo "    platforms: [.iOS(.v17)],"
+            echo "    platforms: [.iOS(.v18)],"
             echo "    products: [.library(name: \"Snippets\", targets: [$(printf '"%s", ' "${IOS_TARGETS[@]}")])],"
             echo "    dependencies: [.package(name: \"$MODULE\", path: \"$ROOT\")],"
             echo "    targets: ["

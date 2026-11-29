@@ -8,6 +8,7 @@ import SwiftUI
 import UIKit
 import ViewInspector
 import XCTest
+import DMCore
 import DMUnLoader
 
 /// The real presenter over a real window scene, with a loading manager of the host's own. The package tests
@@ -130,7 +131,7 @@ final class OverlayWindowPresenterTests: XCTestCase {
         }
         let appWindow = UIWindow(windowScene: scene)
         appWindow.isHidden = false
-        let presenter = OverlayWindowPresenter(windowScene: scene, announcer: AccessibilitySpy())
+        let presenter = OverlayWindowPresenter(windowScene: scene, announcer: AccessibilitySpy(), tracing: NoTracing())
         addTeardownBlock {
             presenter.dismiss()
             appWindow.isHidden = true
@@ -339,7 +340,7 @@ final class OverlayWindowPresenterTests: XCTestCase {
         let cover = UIWindow(windowScene: scene)
         cover.windowLevel = .normal + 1
         cover.isHidden = false
-        let presenter = OverlayWindowPresenter(windowScene: scene, announcer: AccessibilitySpy())
+        let presenter = OverlayWindowPresenter(windowScene: scene, announcer: AccessibilitySpy(), tracing: NoTracing())
         addTeardownBlock {
             presenter.dismiss()
             cover.isHidden = true
@@ -398,7 +399,7 @@ final class OverlayWindowPresenterTests: XCTestCase {
             XCTFail("A window made by UIWindow(frame:) belongs to no window scene.", file: file, line: line)
             return nil
         }
-        let presenter = OverlayWindowPresenter(windowScene: scene, announcer: announcer)
+        let presenter = OverlayWindowPresenter(windowScene: scene, announcer: announcer, tracing: NoTracing())
         presenter.present(presentation ?? HUDPresentation(manager))
         // The presenter is held strongly on purpose: a weak reference would be gone when the test method
         // returns, and the HUD window would stay in its scene.

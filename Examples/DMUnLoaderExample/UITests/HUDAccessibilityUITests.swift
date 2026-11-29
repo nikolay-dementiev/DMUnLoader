@@ -119,16 +119,18 @@ final class HUDAccessibilityUITests: XCTestCase {
         return tree.label.components(separatedBy: DemoText.treeSeparator)
     }
 
-    /// Every audit type but contrast, which fails on the default look of the HUD alone.
+    /// Every audit type but contrast, which the standard look fails.
     private static let auditTypes = XCUIAccessibilityAuditType.all
-        // Contrast: white text on the default gray card at opacity 0.8 is below 4.5:1, a known issue in the README.
+        // Contrast: white text on the standard gray card at opacity 0.8 is below 4.5:1, a known issue in the README.
         .subtracting(.contrast)
 
-    /// The demo screen with nothing above the HUD's level, so a query or an audit sees the HUD
-    /// and what the HUD leaves of the app.
+    /// The demo screen in the standard look with nothing above the HUD's level, so an audit sees the
+    /// HUD and what the HUD leaves of the app. `HUDAccessibleAppearanceUITests` audits the default look.
     private func launchWithoutCountersWindow(_ arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = Launch.swiftUI + ["--loading-duration", "600"] + arguments
+        app.launchArguments = Launch.swiftUI
+            + ["--appearance", "standard", "--loading-duration", "600"]
+            + arguments
         app.launch()
         XCTAssertTrue(app.buttons[DemoIdentifier.content].appears(within: Wait.launch), "the demo screen is shown")
         return app

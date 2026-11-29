@@ -1,8 +1,8 @@
 import SwiftUI
 import DMUnLoader
 
-// The surface of PublicSurface.swift for a host that has moved to the replacements: no declaration
-// that 2.0.0 removes appears here, so this file must keep compiling when it does.
+// The replacements for the declarations that 2.0.0 removed, as a host of the library writes
+// them. This file must keep compiling against the released sources.
 struct InsetsKey: Hashable {
     let top: CGFloat
     let leading: CGFloat

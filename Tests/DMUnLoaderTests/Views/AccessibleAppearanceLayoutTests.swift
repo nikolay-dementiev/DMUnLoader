@@ -124,7 +124,70 @@ final class AccessibleAppearanceLayoutTests: XCTestCase {
         XCTAssertLessThan(gain, Self.buttonHeight, "the released look keeps the two buttons in a row: \(gain)")
     }
 
+    // MARK: - Outside the HUD
+
+    func test_standardProvider_loadingViewOutsideTheHUD_keepsToHalfOfItsFrame() {
+        let size = Self.accessibilitySizes[4]
+        let sut = DefaultDMLoadingViewProvider(appearance: .standard)
+            .getLoadingView()
+            .environment(\.hudTexts, FixedHUDTexts(loading: Self.loadingTexts[0]))
+            .dynamicTypeSize(size.dynamicType)
+
+        let fitted = fittedSize(of: sut)
+
+        XCTAssertLessThanOrEqual(
+            fitted.height,
+            150.5,
+            "with no HUD around it, the view takes the standard layout of its provider: \(fitted.height)"
+        )
+    }
+
+    func test_standardProvider_failureViewOutsideTheHUD_keepsCloseAndRetrySideBySide() {
+        let gain = heightRetryAddsOutsideTheHUD(DefaultDMLoadingViewProvider(appearance: .standard))
+
+        XCTAssertLessThan(gain, Self.buttonHeight, "the standard layout of the provider keeps one row: \(gain)")
+    }
+
+    func test_defaultProvider_failureViewOutsideTheHUD_stacksCloseAndRetry() {
+        let gain = heightRetryAddsOutsideTheHUD(DefaultDMLoadingViewProvider())
+
+        XCTAssertGreaterThanOrEqual(gain, Self.buttonHeight, "the default look stacks the two buttons: \(gain)")
+    }
+
+    func test_standardProviderView_insideAnAccessibleCard_takesTheLayoutOfTheCard() {
+        let provider = DefaultDMLoadingViewProvider(appearance: .standard)
+
+        let gain = heightRetryAddsOutsideTheHUD(provider, inACardOf: .accessible)
+
+        XCTAssertGreaterThanOrEqual(gain, Self.buttonHeight, "the look that a card hands on wins: \(gain)")
+    }
+
     // MARK: - Helpers
+
+    /// How much taller the failure view of `provider` gets with Retry, at an accessibility text size,
+    /// when its environment holds only what `card` hands on: nothing, with no card.
+    private func heightRetryAddsOutsideTheHUD(
+        _ provider: DefaultDMLoadingViewProvider,
+        inACardOf card: DMHUDAppearance? = nil
+    ) -> CGFloat {
+        func height(retry: Bool) -> CGFloat {
+            let view = provider.getErrorView(
+                error: DMAppError.custom("The server did not answer."),
+                onRetry: retry ? DMButtonAction {} : nil,
+                onClose: DMButtonAction {}
+            )
+            return fittedSize(
+                of: view
+                    .transformEnvironment(\.hudAppearance) { appearance in
+                        if let card {
+                            appearance = card
+                        }
+                    }
+                    .dynamicTypeSize(.accessibility3)
+            ).height
+        }
+        return height(retry: true) - height(retry: false)
+    }
 
     /// The height of the button of the HUD, which its style gives as a minimum.
     private static let buttonHeight: CGFloat = 44

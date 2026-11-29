@@ -9,8 +9,8 @@ import UIKit
 
 /// Hides from assistive technology every other window of the HUD's scene at the level of the
 /// HUD or below, except the windows of other HUDs. Being modal does not cross windows:
-/// `accessibilityViewIsModal` on the HUD window left the app's controls reachable on iOS 17.5,
-/// 18.6 and 26.5.
+/// `accessibilityViewIsModal` on the HUD window left the app's controls reachable on iOS 18.6
+/// and 26.5.
 ///
 /// HUDs that overlap in one scene share the hiding of each window: a window comes back when
 /// the last HUD that hides it goes.

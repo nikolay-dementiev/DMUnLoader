@@ -49,8 +49,8 @@ final class DMErrorViewSettingsTests: XCTestCase {
         let textSettings = ErrorTextSettings()
         
         XCTAssertEqual(textSettings.foregroundColor,
-                       Color.white,
-                       "Default foreground color should be white")
+                       Color(UIColor.label),
+                       "Default foreground color should be the label colour of the system")
         XCTAssertEqual(textSettings.multilineTextAlignment,
                        TextAlignment.center,
                        "Default alignment should be center")
@@ -120,8 +120,8 @@ final class DMErrorViewSettingsTests: XCTestCase {
                        Image(systemName: "exclamationmark.triangle"),
                        "Default image should be 'exclamationmark.triangle'")
         XCTAssertEqual(imageSettings.foregroundColor,
-                       Color.red,
-                       "Default foreground color should be red")
+                       HUDPalette.errorIcon,
+                       "Default foreground color should be the red of the accessible look")
         XCTAssertEqual(imageSettings.frameSize.width,
                        50,
                        "Default width should be 50")
@@ -181,8 +181,8 @@ final class DMErrorViewSettingsTests: XCTestCase {
                        "Retry",
                        "Default retry button text should be 'Retry'")
         XCTAssertEqual(settings.errorTextSettings.foregroundColor,
-                       Color.white,
-                       "Default error text foreground color should be white")
+                       Color(UIColor.label),
+                       "Default error text foreground color should be the label colour of the system")
         XCTAssertEqual(settings.errorImageSettings.image,
                        Image(systemName: "exclamationmark.triangle"),
                        "Default image should be 'exclamationmark.triangle'")

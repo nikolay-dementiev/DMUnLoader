@@ -6,7 +6,7 @@ import XCTest
 enum Launch {
     /// A host-owned DMLoadingManagerMain whose success and failure outlast the test.
     static let swiftUI = ["--auto-hide", "600"]
-    /// The same, with no app delegate of the library: the app gives its manager to
+    /// The same, without an app delegate: the app gives its manager to
     /// `DMRootLoadingView(manager:content:)`.
     static let injected = ["--injected", "--auto-hide", "600"]
     /// A manager written by the host, without a timer.
@@ -27,6 +27,8 @@ enum Wait {
     static let noEffect: TimeInterval = 1
     /// Two touches have no effect.
     static let noEffectOfTwoTouches: TimeInterval = 2
+    /// The time between the two looks that find a picture unchanged, longer than a fade of the HUD.
+    static let stillness: TimeInterval = 0.5
 }
 
 /// Waits that look at the screen often. `waitForExistence(timeout:)` and `XCTNSPredicateExpectation`
@@ -60,6 +62,19 @@ extension XCUIElement {
     /// Like `waitForNonExistence(timeout:)`, with the looks of `Poll`.
     func disappears(within timeout: TimeInterval) -> Bool {
         Poll.until(timeout) { !exists }
+    }
+
+    /// Whether the picture of the element stops changing before `timeout` seconds have passed: two
+    /// looks, `Wait.stillness` apart, show the same pixels. A view that fades in exists before it is
+    /// opaque, so a check that reads pixels waits for the end of the fade.
+    func holdsStill(within timeout: TimeInterval) -> Bool {
+        var previous = screenshot().image.pngData()
+        return Poll.until(timeout) {
+            RunLoop.current.run(until: Date().addingTimeInterval(Wait.stillness))
+            let current = screenshot().image.pngData()
+            defer { previous = current }
+            return current == previous
+        }
     }
 }
 

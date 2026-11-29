@@ -15,20 +15,23 @@ struct DMErrorView: View {
     let onClose: any DMAction
 
     @Environment(\.hudTexts) private var hudTexts
-    @Environment(\.hudAppearance) private var appearance
+    @Environment(\.hudAppearance) private var appearanceOfTheCard
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    private let appearanceOutsideTheHUD: DMHUDAppearance
 
     /// Whether Close and Retry stand one above the other: in the accessible look at accessibility text
     /// sizes, where two buttons side by side do not hold their labels. Otherwise they stand side by side.
     private var stacksButtons: Bool {
-        appearance.kind == .accessible && dynamicTypeSize.isAccessibilitySize
+        (appearanceOfTheCard ?? appearanceOutsideTheHUD).kind == .accessible && dynamicTypeSize.isAccessibilitySize
     }
 
     init(settings settingsProvider: any DMErrorViewSettings,
          error: any Error,
          onRetry: (any DMAction)? = nil,
-         onClose: any DMAction) {
-        
+         onClose: any DMAction,
+         appearanceOutsideTheHUD: DMHUDAppearance = .accessible) {
+
+        self.appearanceOutsideTheHUD = appearanceOutsideTheHUD
         self.settingsProvider = settingsProvider
         self.error = error
         self.onRetry = onRetry
@@ -45,7 +48,7 @@ struct DMErrorView: View {
                 .frame(width: imageSettings.frameSize.width,
                        height: imageSettings.frameSize.height,
                        alignment: imageSettings.frameSize.alignment)
-                .foregroundStyle(imageSettings.foregroundColor)
+                .foregroundStyleIfPresent(imageSettings.foregroundColor)
                 .hiddenFromAccessibility(if: imageSettings.showsTheDefaultImage)
             
             if let errorText = settingsProvider.errorText {
@@ -110,7 +113,7 @@ extension DMErrorView {
         
         var body: some View {
             Text(errorText)
-                .foregroundStyle(settings.foregroundColor)
+                .foregroundStyleIfPresent(settings.foregroundColor)
                 .multilineTextAlignment(settings.multilineTextAlignment)
                 .padding(settings.padding)
         }

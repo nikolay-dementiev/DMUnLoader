@@ -403,9 +403,42 @@ final class DMErrorViewTests: XCTestCase {
             try errorTextView.foregroundStyleShapeStyle(Color.self),
             customSettings.errorTextSettings.foregroundColor,
                 """
-                The error text view should display the custom foreground color 
+                The error text view should display the custom foreground color
                 from settings: `\(String(describing: customSettings.errorTextSettings.foregroundColor))`
                 """
+        )
+    }
+
+    func test_errorImage_withoutAColour_getsNoStyleOfItsOwn() throws {
+        // Given: a colour of nil leaves the style that the view inherits
+        let settings = DMErrorDefaultViewSettings(
+            errorImageSettings: ErrorImageSettings(image: Image(systemName: "star"), foregroundColor: nil)
+        )
+        let sut = makeSUT(settings: settings)
+
+        // When
+        let image = try sut.inspect().find(ViewType.Image.self)
+
+        // Then
+        XCTAssertThrowsError(
+            try image.foregroundStyleShapeStyle(Color.self),
+            "an image without a colour gets no style of its own"
+        )
+    }
+
+    func test_errorText_withoutAColour_isDrawnInTheStyleThatItInherits() throws {
+        // Given: the text is read back from its pixels, because SwiftUI stores a style that is set
+        // on a `Text` itself where an inspection of the view modifiers does not find it
+        let sut = DMErrorView.ErrorText("Inherited", settings: ErrorTextSettings(foregroundColor: nil))
+
+        // When
+        let renderer = ImageRenderer(content: sut.foregroundStyle(Color(red: 0, green: 1, blue: 0)))
+        let image = try XCTUnwrap(renderer.uiImage, "the text renders")
+
+        // Then
+        XCTAssertTrue(
+            try RenderedColours(of: image).containsPureGreen,
+            "a text without a colour is drawn in the colour of the view around it"
         )
     }
     
@@ -588,9 +621,10 @@ final class DMErrorViewTests: XCTestCase {
     
     // MARK: Scenario 6: Verify Snapshot Testing
     
+    /// The settings that were the defaults of the 1.x releases, now those of the standard look.
     func testThat_ErrorView_Renders_Correctly_When_DefaultSettings_Provided() throws {
         // Given
-        let defaultSettings = DMErrorDefaultViewSettings()
+        let defaultSettings = DMHUDAppearance.standard.errorViewSettings
         
         // When
         let sut = makeSUT(
@@ -614,12 +648,8 @@ final class DMErrorViewTests: XCTestCase {
         // Given
         let customSettings = DMErrorDefaultViewSettings(
             errorText: "Oops! Looks like something went wrong...",
-            actionButtonCloseSettings: ActionButtonSettings(
-                text: "X"
-            ),
-            actionButtonRetrySettings: ActionButtonSettings(
-                text: "Try Again"
-            ),
+            actionButtonCloseSettings: makeStandardLookButton(text: "X"),
+            actionButtonRetrySettings: makeStandardLookButton(text: "Try Again"),
             errorTextSettings: ErrorTextSettings(
                 foregroundColor: Color.mint,
                 multilineTextAlignment: .leading,
@@ -666,7 +696,7 @@ final class DMErrorViewTests: XCTestCase {
         // Given
         let longErrorText = "The request could not be completed because the server did not answer in time. "
             + "Check the connection and try again in a moment."
-        let settings = DMErrorDefaultViewSettings(errorText: longErrorText)
+        let settings = makeStandardLookSettings(errorText: longErrorText)
 
         // When
         let sut = makeSUT(
@@ -817,15 +847,35 @@ final class DMErrorViewTests: XCTestCase {
     }
     
     private func makeCustomSettingsForActionButton(errorText: String? = nil) -> DMErrorDefaultViewSettings {
-        DMErrorDefaultViewSettings(
+        makeStandardLookSettings(
             errorText: errorText,
-            actionButtonCloseSettings: ActionButtonSettings(
-                text: "Dismiss"
-            ),
-            actionButtonRetrySettings: ActionButtonSettings(
-                text: "Try Again"
-            )
+            actionButtonCloseSettings: makeStandardLookButton(text: "Dismiss"),
+            actionButtonRetrySettings: makeStandardLookButton(text: "Try Again")
         )
+    }
+
+    /// The settings of the standard look, in which the pictures are taken, with the given parts
+    /// replaced.
+    private func makeStandardLookSettings(
+        errorText: String?,
+        actionButtonCloseSettings: ActionButtonSettings? = nil,
+        actionButtonRetrySettings: ActionButtonSettings? = nil
+    ) -> DMErrorDefaultViewSettings {
+        let standard = DMHUDAppearance.standard.errorViewSettings
+        return DMErrorDefaultViewSettings(
+            errorText: errorText,
+            actionButtonCloseSettings: actionButtonCloseSettings ?? standard.actionButtonCloseSettings,
+            actionButtonRetrySettings: actionButtonRetrySettings ?? standard.actionButtonRetrySettings,
+            errorTextSettings: standard.errorTextSettings,
+            errorImageSettings: standard.errorImageSettings
+        )
+    }
+
+    /// A button with the white outline of the standard look.
+    private func makeStandardLookButton(text: String) -> ActionButtonSettings {
+        ActionButtonSettings(text: text) { @MainActor in
+            AnyButtonStyle(DMHudButtonStyle(color: .white))
+        }
     }
     
     private func makeNSErrorForScenario4() -> NSError {

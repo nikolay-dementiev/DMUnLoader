@@ -9,18 +9,22 @@
 /// work.
 @MainActor
 package final class HUDOverlayLifecycle<Content> {
+    private let sceneRecorder: any HUDSceneRecorder
     private var presenter: (any HUDOverlayPresenting<Content>)?
     private var currentPresentation: HUDPresentation<Content>?
     private var presentedID: ObjectIdentifier?
 
-    package init() {}
+    /// - Parameter sceneRecorder: What records the scene connect and disconnect.
+    package init(sceneRecorder: any HUDSceneRecorder) {
+        self.sceneRecorder = sceneRecorder
+    }
 
     /// The scene connected, and `presenter` shows HUDs over it. A presentation set before is
     /// shown now. A presenter of an earlier connect loses its HUD first.
     package func sceneDidConnect(presenter: any HUDOverlayPresenting<Content>) {
-        self.presenter?.dismiss()
+        sceneDidDisconnect()
+        sceneRecorder.sceneDidConnect()
         self.presenter = presenter
-        presentedID = nil
         presentCurrentPresentation()
     }
 
@@ -40,6 +44,9 @@ package final class HUDOverlayLifecycle<Content> {
     /// The scene disconnected. Its HUD is removed; the presentation is kept and shown again when
     /// a scene connects.
     package func sceneDidDisconnect() {
+        if presenter != nil {
+            sceneRecorder.sceneDidDisconnect()
+        }
         presenter?.dismiss()
         presenter = nil
         presentedID = nil

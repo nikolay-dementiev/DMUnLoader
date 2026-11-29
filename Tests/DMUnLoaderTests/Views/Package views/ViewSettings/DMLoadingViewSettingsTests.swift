@@ -22,8 +22,8 @@ final class DMLoadingViewSettingsTests: XCTestCase {
                        TextAlignment.center,
                        "Default alignment should be center")
         XCTAssertEqual(textProperties.foregroundColor,
-                       Color.white,
-                       "Default foreground color should be white")
+                       Color(UIColor.label),
+                       "Default foreground color should be the label colour of the system")
         XCTAssertEqual(textProperties.font,
                        Font.body,
                        "Default font should be body")
@@ -101,8 +101,8 @@ final class DMLoadingViewSettingsTests: XCTestCase {
                        ControlSize.large,
                        "Default size should be large")
         XCTAssertEqual(indicatorProperties.tintColor,
-                       Color.white,
-                       "Default tint color should be white")
+                       Color(UIColor.label),
+                       "Default tint color should be the label colour of the system")
     }
     
     func testProgressIndicatorPropertiesCustomInitialization() {
@@ -141,8 +141,8 @@ final class DMLoadingViewSettingsTests: XCTestCase {
                        ControlSize.large,
                        "Default progress indicator size should be large")
         XCTAssertEqual(settings.progressIndicatorProperties.tintColor,
-                       Color.white,
-                       "Default progress indicator tint color should be white")
+                       Color(UIColor.label),
+                       "Default progress indicator tint color should be the label colour of the system")
         XCTAssertEqual(settings.loadingContainerBackgroundColor,
                        Color.clear,
                        "Default container foreground color should be primary")

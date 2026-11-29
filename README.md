@@ -23,6 +23,7 @@ A HUD for the loading, success and failure states of an iOS app, for SwiftUI and
 - [Usage](#usage)
 - [Configuration](#configuration)
 - [Behaviour your app must know](#behaviour-your-app-must-know)
+- [Signposts](#signposts)
 - [Example app and tests](#example-app-and-tests)
 - [Versions and migration](#versions-and-migration)
 - [Known issues](#known-issues)
@@ -40,6 +41,9 @@ your own.
 
 <p align="center">
   <img src="./DocumentationAndBluePrints/Assets/TestProject-ScreenRecording/Loadiing-Default+Custom-Recording.gif?raw=true" alt="Two phone screens, the default settings on the left and custom settings on the right. A tap shows the loading HUD over the blurred screen, a card with a spinner and the loading text, yellow on the right, and then a success card with a checkmark and the text Successfully completed, which hides by itself." style="max-height: 500px; aspect-ratio: 640/694; object-fit: scale-down;">
+  <br>
+  <sub>Recorded with a 1.x release, installed with CocoaPods then, in the look that 2.0.0 draws
+  when you ask for <code>.standard</code>.</sub>
 </p>
 
 Use it when an operation blocks the screen: a sign-in, a payment, a save that the user waits for
@@ -57,15 +61,14 @@ When not to use it:
 ## Requirements
 
 - Swift 6.2 or later, which is Xcode 26.0 or later.
-- iOS 17 or later.
+- iOS 18 or later.
 
 What each version is verified with:
 
 | What | How |
 |---|---|
-| iOS 26.5 and 26.2 (Xcode 26.6) | the tests of the package run on simulators in CI |
+| iOS 26.5 and 26.2 (Xcode 26.6), and 18.6 (Xcode 26.3) | the tests of the package run on simulators in CI |
 | iOS 26.5 (Xcode 26.6) and 18.6 (Xcode 26.3) | the tests of the example app, hosted and UI tests, run on simulators in CI |
-| iOS 17.5 and 18.6 (Xcode 27.2) | the tests of the package ran on simulators of both for 1.3.0, and those of the example app on iOS 17.5; before each release the package suite runs locally on iOS 17.5 and 18.6, and the example app on iOS 17.5 |
 | iPadOS 26.2 (Xcode 27.2) | the tests of the example app, two scenes included, run on an iPad simulator before each release |
 | Swift 6.2 (Xcode 26.0.1) | CI compiles the library with that compiler; no test runs with it |
 
@@ -84,9 +87,9 @@ import PackageDescription
 
 let package = Package(
     name: "MyApp",
-    platforms: [.iOS(.v17)],
+    platforms: [.iOS(.v18)],
     dependencies: [
-        .package(url: "https://github.com/nikolay-dementiev/DMUnLoader.git", from: "1.3.0")
+        .package(url: "https://github.com/nikolay-dementiev/DMUnLoader.git", from: "2.0.0")
     ],
     targets: [
         .target(
@@ -99,7 +102,8 @@ let package = Package(
 )
 ```
 
-DMUnLoader brings [DMAction](https://github.com/nikolay-dementiev/DMAction) and
+DMUnLoader brings [DMAction](https://github.com/nikolay-dementiev/DMAction),
+[DMCore](https://github.com/nikolay-dementiev/DMCore) and
 [DMVariableBlurView](https://github.com/nikolay-dementiev/DMVariableBlurView) with it. The
 libraries that only its tests use are not fetched for your app.
 
@@ -109,9 +113,10 @@ libraries that only its tests use are not fetched for your app.
 pod 'DMUnLoader', '1.1.0'
 ```
 
-Version 1.1.0 is the last release planned for the CocoaPods trunk: the CocoaPods post of 30 November
-2024 announces that the trunk stops accepting new podspecs on 2 December 2026. Later releases come
-through Swift Package Manager only. The podspec stays in the repository, and CI lints it.
+Version 1.1.0 is the last release published to the CocoaPods trunk: the CocoaPods post of
+30 November 2024 announces that the trunk stops accepting new podspecs on 2 December 2026. Later
+releases come through Swift Package Manager only, and the repository has no podspec for them; the
+tag 1.1.0 keeps the one of that release.
 
 ## Quick start
 
@@ -165,7 +170,7 @@ A tap shows the spinner, then the success, which hides by itself after 2 seconds
 ### SwiftUI with a manager your app owns
 
 `DMRootLoadingView(manager:content:)`, as in the quick start, shows the HUD of the manager you
-give it over the scene of the window the view is in. It needs no app delegate of DMUnLoader.
+give it over the scene of the window the view is in. It needs no app delegate.
 Keep the manager alive outside the view, as the `@StateObject` does, and use one such view per
 scene: the HUD of each view joins the scene of that view. Another manager given in a later update
 takes over the HUD. When the view moves to another window, its HUD moves with it; a window that the
@@ -224,7 +229,7 @@ one manager, and each follows it. Everything runs on the main actor.
   `hide()` when nothing is shown) did not notify, while the loading state of another provider and the
   `hide()` of a shown HUD did. If you need to see every change, subscribe to the `$loadableState`
   publisher of the manager, which is unchanged.
-- Where to make the facade. Measured with an app built by Xcode 27.1 on iOS 17.5, 18.6 and 26.5: a
+- Where to make the facade. Measured with an app built by Xcode 27.1 on iOS 18.6 and 26.5: a
   parent view that was rebuilt six times made one facade, one manager and one subscription for a child
   view with `@State private var loading = DMObservableLoadingManager(manager: DMLoadingManagerMain())`.
   The SDK decides how often the initial value of `@State` is evaluated, and no other SDK was measured.
@@ -232,11 +237,10 @@ one manager, and each follows it. Everything runs on the main actor.
   it down, as the example above does.
 - UIKit. A view controller that read `loadableState` in `viewWillLayoutSubviews()` was laid out again,
   with no call to `setNeedsLayout()`, when the state changed: on iOS 26.5 always; on iOS 18.6 only when
-  the Info.plist of the app has `UIObservationTrackingEnabled` set to YES; on iOS 17.5 never, with the
-  key or without it. Nothing else of UIKit is promised. Where UIKit does not track, call
-  `withObservationTracking` yourself, which fired on all three systems, or keep using the
-  `$loadableState` publisher.
-- `withObservationTracking` runs its `onChange` before the state changes. Measured on iOS 17.5, 18.6 and
+  the Info.plist of the app has `UIObservationTrackingEnabled` set to YES. Nothing else of UIKit is
+  promised. Where UIKit does not track, call `withObservationTracking` yourself, which fired on both
+  systems, or keep using the `$loadableState` publisher.
+- `withObservationTracking` runs its `onChange` before the state changes. Measured on iOS 18.6 and
   26.5: a read of `loadableState` inside `onChange` still gave the previous state, and a read after the
   call that changed it gave the new one. So do not render from inside `onChange`: register again, and
   read, in a later turn of the main actor, as the snippet below does. Do not change the manager from
@@ -258,15 +262,13 @@ func followLoadableState(of loading: DMObservableLoadingManager, render: @escapi
 }
 ```
 
-### SwiftUI with the app delegate of DMUnLoader
+### SwiftUI with the scene delegate of DMUnLoader
 
-`DMRootLoadingView(content:)` is retired: 2.0.0 removes it, and a new app uses
-`DMRootLoadingView(manager:content:)` with a manager it owns, as
-[SwiftUI with a manager your app owns](#swiftui-with-a-manager-your-app-owns) shows. Until then it
-works as before: it creates the loading manager itself and passes it to your content. It needs the
-app delegate: `DMAppDelegateType`, or `DMAppDelegate<YourManager>` for a manager type of your own,
-puts the scene delegate of DMUnLoader into the environment. Without it SwiftUI stops the app when
-the view appears.
+An app that needs its HUD to belong to the scene, and not to one of its views, names
+`DMSceneDelegateBase` as the delegate class of its scene configuration. SwiftUI then puts that
+scene delegate into the environment of the views of the scene, and a view gives it the manager.
+Keep the generic argument the same in the two places: with another manager type, SwiftUI finds no
+such object in the environment and stops the app.
 
 ```swift
 import DMUnLoader
@@ -274,24 +276,38 @@ import SwiftUI
 
 @main
 struct ExampleApp: App {
-    @UIApplicationDelegateAdaptor private var delegate: DMAppDelegateType
+    @UIApplicationDelegateAdaptor private var delegate: AppDelegate
 
     var body: some Scene {
         WindowGroup {
-            DMRootLoadingView { loadingManager in
-                ContentView(loadingManager: loadingManager)
-            }
+            RootView()
         }
     }
 }
 
-struct ContentView: View {
-    let loadingManager: DMLoadingManagerMain
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(
+        _ application: UIApplication,
+        configurationForConnecting connectingSceneSession: UISceneSession,
+        options: UIScene.ConnectionOptions
+    ) -> UISceneConfiguration {
+        let configuration = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
+        configuration.delegateClass = DMSceneDelegateBase<DMLoadingManagerMain>.self
+        return configuration
+    }
+}
+
+struct RootView: View {
+    @EnvironmentObject private var sceneDelegate: DMSceneDelegateBase<DMLoadingManagerMain>
+    @StateObject private var loadingManager = DMLoadingManagerMain()
     private let provider = DefaultDMLoadingViewProvider()
 
     var body: some View {
         Button("Show success") {
             loadingManager.showSuccess("Data loaded", provider: provider)
+        }
+        .onAppear {
+            sceneDelegate.loadingManager = loadingManager
         }
     }
 }
@@ -324,22 +340,17 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 }
 
-@MainActor
-struct AppDelegateHelper {}
-
-extension AppDelegateHelper: @MainActor DMSceneDelegateHelper {
-    static func makeUIKitRootViewHierarhy<LM: DMLoadingManager>(
-        loadingManager: LM
-    ) -> UIViewController {
+struct AppDelegateHelper: DMSceneDelegateHelper {
+    static func makeUIKitRootViewHierarchy(loadingManager: DMLoadingManagerMain) -> UIViewController {
         LoadingViewController(loadingManager: loadingManager)
     }
 }
 
-final class LoadingViewController<LM: DMLoadingManager>: UIViewController {
-    private let loadingManager: LM
+final class LoadingViewController: UIViewController {
+    private let loadingManager: DMLoadingManagerMain
     private let provider = DefaultDMLoadingViewProvider()
 
-    init(loadingManager: LM) {
+    init(loadingManager: DMLoadingManagerMain) {
         self.loadingManager = loadingManager
         super.init(nibName: nil, bundle: nil)
     }
@@ -363,11 +374,31 @@ final class LoadingViewController<LM: DMLoadingManager>: UIViewController {
 }
 ```
 
-The requirement keeps its released name, `makeUIKitRootViewHierarhy`, until 2.0.0. DMUnLoader
-calls it on the main actor, so make the helper a `@MainActor` type that conforms with
-`@MainActor DMSceneDelegateHelper`, as above: in Swift 6 mode a plain conformance stops with
-"sending 'loadingManager' risks causing data races". The scene delegate creates its loading
-manager with `init()`, so with `DMLoadingManagerMain` it has the default settings.
+DMUnLoader calls the helper on the main actor. When a scene connects, the scene delegate asks it
+for the loading manager with `makeLoadingManager()` and then for the root view controller. A
+helper that does not declare `makeLoadingManager()` gets a `DMLoadingManagerMain` with its default
+settings. Declare it to give that manager settings of your own, or to return a manager of your own;
+its return type is the `Manager` of the helper. `DMSceneDelegateTypeUIKit` is the scene delegate
+for a helper whose manager is `DMLoadingManagerMain`, and `DMSceneDelegateUIKit<YourHelper>` is
+the one for any helper.
+
+```swift
+import DMUnLoader
+import UIKit
+
+struct PatientHelper: DMSceneDelegateHelper {
+    static func makeLoadingManager() -> DMLoadingManagerMain {
+        DMLoadingManagerMain(
+            state: .none,
+            settings: DMLoadingManagerDefaultSettings(autoHideDelay: .seconds(5))
+        )
+    }
+
+    static func makeUIKitRootViewHierarchy(loadingManager: DMLoadingManagerMain) -> UIViewController {
+        UIViewController()
+    }
+}
+```
 
 ### Showing the states
 
@@ -449,9 +480,9 @@ func makeLoadingManager() -> DMLoadingManagerMain {
 ```
 
 Here a failure with Retry waits for the user: it leaves through Close, a tap outside its card,
-or another state. Give such a manager to `DMRootLoadingView(manager:content:)`. The settings of
-a view provider do not change the manager: its `loadingManagerSettings` is not read, and 2.0.0
-removes it. The README of 1.0.x set the delay there, which never had an effect.
+or another state. Give such a manager to `DMRootLoadingView(manager:content:)`. These settings
+belong to the manager, not to a view provider: 2.0.0 removed the `loadingManagerSettings` of a
+provider, which the library never read.
 
 ### Backdrop
 
@@ -582,16 +613,14 @@ shown, every touch reaches your app.
 ### Threads and lifetime
 
 The loading managers, the view providers and the root view work on the main actor: call them
-there. Keep the manager alive: in a `@StateObject` of your app, or the one that the scene delegate
-creates. The HUD keeps no replaced manager alive. Use one integration per scene: a scene whose
+there. Keep the manager alive: in a `@StateObject` of your app; the one that a helper makes is
+kept by its scene delegate. The HUD keeps no replaced manager alive. Use one integration per scene: a scene whose
 scene delegate of DMUnLoader holds a manager and that also shows
 `DMRootLoadingView(manager:content:)` gets two HUD windows.
 
-### Failures
+### Before the view is in a window
 
-`DMRootLoadingView(content:)` without the app delegate of DMUnLoader stops the app when the view
-appears. 2.0.0 removes that initializer. `DMRootLoadingView(manager:content:)` needs no app
-delegate: until the view is in a window of a scene, the manager waits, and the HUD appears once
+Until a `DMRootLoadingView` is in a window of a scene, its manager waits, and the HUD appears once
 the view is in one.
 
 ### Accessibility
@@ -618,21 +647,9 @@ with `DMHUDDismissal(autoHide: .never)`, or gives it a longer delay; see
 
 #### The accessible appearance
 
-The default look of the HUD, white text on a gray card, does not reach a contrast of 4.5:1, and its
-loading view cuts a long text at large accessibility text sizes. It stays the default so that no
-screen of your app changes with an update. `DMHUDAppearance.accessible` is an opt-in look of the
-library's own views: pass it to the provider that you show a state with.
-
-```swift
-import DMUnLoader
-
-@MainActor
-func showAccessibleLoading(on manager: some DMLoadingManager) {
-    manager.showLoading(provider: DefaultDMLoadingViewProvider(appearance: .accessible))
-}
-```
-
-It guarantees, and the tests of the package measure:
+`DMHUDAppearance.accessible` is the look of the HUD unless a provider asks for another one: an
+opaque card with the library's own views in the colours of the system. For those views with the
+settings of the look it guarantees, and the tests of the package measure:
 
 - every text at a contrast of 4.5:1 or more against its card, in light and in dark mode;
 - the colour of every icon, progress indicator and button outline at 3:1 or more against the card,
@@ -643,12 +660,50 @@ It guarantees, and the tests of the package measure:
   card taller than the screen that scrolls;
 - Close and Retry one above the other at accessibility text sizes.
 
-`DMHUDAppearance.standard`, the look of every release so far, is what every provider gives unless it
-says otherwise. A provider of your own opts in by returning `.accessible` from `hudAppearance`. If it
-leaves the views to the library, they take the accessible colours too; views of your own get the
-accessible card and keep the colours they have, so keeping them legible on it is yours to do. A card
-that grows past the screen, or shrinks back, switches between a plain card and a scrolling one,
-which builds the views inside it again.
+A provider of your own that leaves the views and their settings to the library gets all of this.
+Views of your own get the card and keep the colours they have, and so do colours that your settings
+name, so keeping them legible on it is yours to do. Loading settings of your own keep their
+`lineLimit`, 3 unless you pass `nil`. A card that grows past the screen, or shrinks back, switches
+between a plain card and a scrolling one, which builds the views inside it again.
+
+`DMHUDAppearance.standard` is the look of the 1.x releases: white text on a gray card. It does not
+reach a contrast of 4.5:1, and its loading view cuts a long text at large accessibility text sizes.
+An app that has to keep that look passes it to the provider that it shows a state with:
+
+```swift
+import DMUnLoader
+
+@MainActor
+func showStandardLoading(on manager: some DMLoadingManager) {
+    manager.showLoading(provider: DefaultDMLoadingViewProvider(appearance: .standard))
+}
+```
+
+A provider of your own returns `.standard` from `hudAppearance`. The settings types default to the
+colours of the accessible look, so settings of your own that are shown in the standard look need the
+colours you want them to have, such as `.white` for the texts and a button style of your own. Views
+that you give no settings take those of the look, also with
+`DefaultDMLoadingViewProvider(errorViewSettings:appearance:)` and its other settings.
+
+## Signposts
+
+The library records signposts that a performance tool such as Instruments shows: subsystem
+`DMUnLoader`, category `hud`. Record with an instrument that shows signposts, such as
+`os_signpost`, and filter by the subsystem. They are recorded through
+[DMCore](https://github.com/nikolay-dementiev/DMCore), which gives every interval the signpost name
+`interval` and every event the name `event`; the message holds the name below, followed by the
+detail where there is one.
+
+| Message | What it marks |
+|---|---|
+| `state: <phase>` | The HUD window shows a state: `loading`, `success`, `failure`, `failureWithRetry` or `none`. |
+| `window` | An interval: from the moment the HUD window of a scene is shown until it is removed. |
+| `sceneConnect`, `sceneDisconnect` | The HUD joins a scene, or leaves it. |
+| `autoHideScheduled: <milliseconds>`, `autoHideFired`, `autoHideCancelled` | The auto-hide of `DMLoadingManagerMain`. |
+| `backdropFailure: <reason>` | A failure handed to `onBackdropFailure`. Without a handler there is none. |
+
+A message holds only names of the library and numbers: no text, no error and no other value of your
+app. The names and the form of the messages are diagnostics, not part of the public interface.
 
 ## Example app and tests
 
@@ -671,13 +726,13 @@ How the package is tested:
 - UI tests: Retry, Close and taps on and outside the card, the touches that reach the app with
   and without a HUD in the four integrations, the texts in other languages and right to left,
   the failure HUD over content compared with reference pictures, and accessibility audits of the
-  HUD: the audit of the standard look leaves out contrast and, for the loading HUD, clipped text
-  and the readability of its "Loading..." label; the audit of the accessible look runs every audit
-  type, at the default text size and at the largest one, and leaves out only that label.
+  HUD: the audit of the default look runs every audit type, at the default text size and at the
+  largest one, and leaves out only the readability of the "Loading..." label; the audit of the
+  standard look also leaves out contrast and, for the loading HUD, clipped text.
 - CI also lints, compares the public interface with a committed baseline, builds a consumer
   package and every Swift block of this README, of the documentation catalog and of the
-  migration guide, builds the documentation, lints the podspec, runs the tests under the Thread
-  Sanitizer, and fails below a coverage floor.
+  migration guide, builds the documentation, runs the tests under the Thread Sanitizer, and
+  fails below a coverage floor.
 
 ## Versions and migration
 
@@ -685,9 +740,14 @@ DMUnLoader follows semantic versioning. [CHANGELOG.md](CHANGELOG.md) records eve
 the release after 1.1.0 on, every breaking change, as [ENGINEERING.md](ENGINEERING.md) defines it,
 needs a major version.
 
-Coming from 1.0.x: no declaration was removed, and the new settings default to the released
-behaviour. Building needs Xcode 26, the Swift 6.2 compiler that the sources already needed. Some
-behaviour changed, and the changelog lists each change. The ones most likely to matter:
+Coming from 1.x: 2.0.0 removes declarations, changes some behaviour, including the look of the HUD
+(see [The accessible appearance](#the-accessible-appearance)), and changes what the package
+requires. [Documentation/Migration-2.0.md](Documentation/Migration-2.0.md) shows how to move, with
+a before and an after for each removed declaration, and the 2.0.0 section of the changelog lists
+every breaking change. An app can replace what 1.3.0 retired while it is still on 1.3.0.
+
+Coming from 1.0.x, read the changelog sections from 1.1.0 on as well. Of the changes of behaviour
+before 2.0.0, these are the ones most likely to matter:
 
 - Retry, Close and a tap outside the card work on iOS 18 and 26, where the buttons of the failure
   HUD did nothing;
@@ -697,33 +757,24 @@ behaviour changed, and the changelog lists each change. The ones most likely to 
 - the default failure title reads "An error has occurred!";
 - the HUD hides the content under it from assistive technology, as described above.
 
-### Retirements planned for 2.0.0
-
-Some declarations are retired in 1.x: the documentation says so, nothing warns at build time, and
-2.0.0 removes them. [CHANGELOG.md](CHANGELOG.md) lists them under Deprecated, and
-[Documentation/Migration-2.0.md](Documentation/Migration-2.0.md) shows a before and an after for
-each, so an app can move now.
-
 ## Known issues
 
-The default card of the HUD, white text on gray at opacity 0.8, does not reach the contrast of
-4.5:1; an app that needs it passes `DMHUDAppearance.accessible` to its provider, see
-[The accessible appearance](#the-accessible-appearance), or sets its own colours through the
-settings types, or supplies its own views through `DMLoadingViewProvider`.
-
-At large accessibility text sizes the default loading view, at most 150 points wide, cuts its
-text; an app that needs those sizes passes `DMHUDAppearance.accessible` as well, or supplies its
-own loading view. Changing the default look is a decision for the next major version.
+In the standard look, white text on gray at opacity 0.8 does not reach the contrast of 4.5:1, and
+the loading view, at most 150 points wide, cuts its text at large accessibility text sizes. An app
+that needs either keeps the default look, see
+[The accessible appearance](#the-accessible-appearance).
 
 A success or a failure hides after 2 seconds by default. With VoiceOver or Switch Control that can be
 too short to reach Retry; the Accessibility section names the settings that give more time.
 
 ## The family
 
-DMUnLoader is one of three packages that share their conventions:
+DMUnLoader is one of four packages that share their conventions:
 
 - [DMAction](https://github.com/nikolay-dementiev/DMAction): composes completion-based actions
   with retries and fallbacks. The Retry button of DMUnLoader runs one.
+- [DMCore](https://github.com/nikolay-dementiev/DMCore): the port through which the libraries
+  record signposts for a performance tool such as Instruments.
 - [DMVariableBlurView](https://github.com/nikolay-dementiev/DMVariableBlurView): a blur whose
   radius changes from row to row. DMUnLoader draws it behind its HUD.
 

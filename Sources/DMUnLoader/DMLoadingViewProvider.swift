@@ -38,15 +38,6 @@ public protocol DMLoadingViewProvider: ObservableObject, Hashable {
     @MainActor
     func getSuccessView(object: any DMLoadableTypeSuccess) -> SuccessViewType
 
-    /// Loading manager settings carried by the provider. The library does not read them: a
-    /// success or a failure hides after the `settings.autoHideDelay` of the loading manager
-    /// that shows it, whatever provider it was shown with. `eraseToAnyViewProvider()` passes
-    /// the value on unchanged.
-    ///
-    /// Retired: removed in 2.0.0, with the `loadingManagerSettings` argument of
-    /// ``DefaultDMLoadingViewProvider`` that sets it. Give the settings to the loading manager:
-    /// `DMLoadingManagerMain(state:settings:)`.
-    var loadingManagerSettings: any DMLoadingManagerSettings { get }
     /// The settings that the default `getLoadingView()` gives the loading view.
     var loadingViewSettings: any DMProgressViewSettings { get }
     /// The settings that the default `getErrorView(error:onRetry:onClose:)` gives the error view.
@@ -57,16 +48,15 @@ public protocol DMLoadingViewProvider: ObservableObject, Hashable {
     /// The look the HUD takes while it shows a state of this provider: the card it draws around
     /// the views, and, for the library's own views, their colours and layout.
     ///
-    /// The default implementation returns ``DMHUDAppearance/standard``, the look of every release
-    /// so far, so a provider written before this requirement keeps its look. Return
-    /// ``DMHUDAppearance/accessible`` to opt in; see there for what it guarantees and for what it
-    /// leaves to the views of your own. The default settings of the three library views follow
-    /// this look, so a provider that implements only this requirement gets the library's views in
-    /// it.
+    /// The default implementation returns ``DMHUDAppearance/accessible``; see there for what it
+    /// guarantees and for what it leaves to the views of your own. Return
+    /// ``DMHUDAppearance/standard`` to keep the look of the 1.x releases. The default settings of
+    /// the three library views follow this look, so a provider that implements only this
+    /// requirement gets the library's views in it.
     ///
-    /// Read once for a state, when the loading manager takes the provider and erases it with
-    /// `eraseToAnyViewProvider()`. A provider that answers differently later does not change the
-    /// look of a state that is already shown.
+    /// The HUD reads it once for a state, when the loading manager takes the provider and erases it
+    /// with `eraseToAnyViewProvider()`, for the card and the layout. The library's default settings
+    /// and views also ask for it each time a view is built, so keep the answer stable.
     var hudAppearance: DMHUDAppearance { get }
 }
 
@@ -86,14 +76,16 @@ extension DMLoadingViewProvider {
 
 public extension DMLoadingViewProvider {
     
-    /// The library's loading view, with `loadingViewSettings`.
+    /// The library's loading view, with `loadingViewSettings`. Outside the HUD it takes the layout
+    /// of ``hudAppearance``.
     @MainActor
     func getLoadingView() -> some View {
-        DMProgressView(settings: loadingViewSettings)
+        DMProgressView(settings: loadingViewSettings,
+                       appearanceOutsideTheHUD: hudAppearance)
     }
-    
+
     /// The library's error view, with `errorViewSettings`: the error's description, Close, and
-    /// Retry when `onRetry` is not `nil`.
+    /// Retry when `onRetry` is not `nil`. Outside the HUD it takes the layout of ``hudAppearance``.
     @MainActor
     func getErrorView(error: any Error,
                       onRetry: (any DMAction)?,
@@ -101,7 +93,8 @@ public extension DMLoadingViewProvider {
         DMErrorView(settings: errorViewSettings,
                     error: error,
                     onRetry: onRetry,
-                    onClose: onClose)
+                    onClose: onClose,
+                    appearanceOutsideTheHUD: hudAppearance)
     }
     
     /// The library's success view, with `successViewSettings`: the description of `object`.
@@ -113,86 +106,65 @@ public extension DMLoadingViewProvider {
     
     // MARK: - Default Settings
 
-    /// Settings with an auto-hide delay of 2 seconds. Not read by the library: the loading
-    /// manager's own settings decide the delay.
-    ///
-    /// Retired together with the requirement: removed in 2.0.0.
-    var loadingManagerSettings: any DMLoadingManagerSettings {
-        DMLoadingManagerDefaultSettings()
-    }
-    
-    /// The settings of the library's loading view in the look of ``hudAppearance``:
-    /// `DMProgressViewDefaultSettings()` for ``DMHUDAppearance/standard``.
+    /// The settings of the library's loading view in the look of ``hudAppearance``.
     var loadingViewSettings: any DMProgressViewSettings {
         hudAppearance.loadingViewSettings
     }
 
     /// The settings of the library's error view in the look of ``hudAppearance``:
-    /// `DMErrorDefaultViewSettings()` for ``DMHUDAppearance/standard``.
+    /// `DMErrorDefaultViewSettings()` for ``DMHUDAppearance/accessible``.
     var errorViewSettings: any DMErrorViewSettings {
         hudAppearance.errorViewSettings
     }
 
     /// The settings of the library's success view in the look of ``hudAppearance``:
-    /// `DMSuccessDefaultViewSettings()` for ``DMHUDAppearance/standard``.
+    /// `DMSuccessDefaultViewSettings()` for ``DMHUDAppearance/accessible``.
     var successViewSettings: any DMSuccessViewSettings {
         hudAppearance.successViewSettings
     }
 
-    /// ``DMHUDAppearance/standard``: the look of every release so far.
+    /// ``DMHUDAppearance/accessible``.
     var hudAppearance: DMHUDAppearance {
-        .standard
+        .accessible
     }
 }
 
-/// The provider of the library's views, each with the settings it was given or the default of
-/// its type. It conforms on the main actor, where the library asks it for views.
+/// The provider of the library's views, each with the settings it was given or those of the
+/// provider's look. It conforms on the main actor, where the library asks it for views.
 public class DefaultDMLoadingViewProvider: @MainActor DMLoadingViewProvider {
-    /// The settings passed to the initializer, or settings with a 2-second delay. Not read by
-    /// the library: the loading manager's own settings decide the delay.
-    ///
-    /// Retired together with the `loadingManagerSettings` argument: removed in 2.0.0.
-    public let loadingManagerSettings: any DMLoadingManagerSettings
-    /// The settings passed to the initializer, or `DMProgressViewDefaultSettings()`.
+    /// The settings passed to the initializer, or those of the look.
     public let loadingViewSettings: any DMProgressViewSettings
-    /// The settings passed to the initializer, or `DMErrorDefaultViewSettings()`.
+    /// The settings passed to the initializer, or those of the look.
     public let errorViewSettings: any DMErrorViewSettings
-    /// The settings passed to the initializer, or `DMSuccessDefaultViewSettings()`.
+    /// The settings passed to the initializer, or those of the look.
     public let successViewSettings: any DMSuccessViewSettings
-    /// The look passed to `init(appearance:)`, or ``DMHUDAppearance/standard`` for the other
-    /// initializer.
+    /// The look passed to the initializer.
     public let hudAppearance: DMHUDAppearance
 
-    /// Creates a provider of the default loading, error and success views.
+    /// Creates a provider of the library's views with settings of your own.
     /// - Parameters:
-    ///   - loadingManagerSettings: Kept as `loadingManagerSettings` and not read by the
-    ///     library; set the delay on the loading manager, `DMLoadingManagerMain(state:settings:)`.
-    ///     Defaults to settings with a 2-second delay. Retired: this argument is removed in
-    ///     2.0.0.
-    ///   - loadingViewSettings: Settings of the loading view. Defaults to `DMProgressViewDefaultSettings()`.
-    ///   - errorViewSettings: Settings of the error view. Defaults to `DMErrorDefaultViewSettings()`.
-    ///   - successViewSettings: Settings of the success view. Defaults to `DMSuccessDefaultViewSettings()`.
+    ///   - loadingViewSettings: Settings of the loading view. Defaults to those of `appearance`.
+    ///   - errorViewSettings: Settings of the error view. Defaults to those of `appearance`.
+    ///   - successViewSettings: Settings of the success view. Defaults to those of `appearance`.
+    ///   - appearance: The look of the HUD while it shows a state of this provider, and of every
+    ///     view that is given no settings. Defaults to ``DMHUDAppearance/accessible``.
     public init(
-        loadingManagerSettings: (any DMLoadingManagerSettings)? = nil,
         loadingViewSettings: (any DMProgressViewSettings)? = nil,
         errorViewSettings: (any DMErrorViewSettings)? = nil,
-        successViewSettings: (any DMSuccessViewSettings)? = nil
+        successViewSettings: (any DMSuccessViewSettings)? = nil,
+        appearance: DMHUDAppearance = .accessible
     ) {
-        self.loadingManagerSettings = loadingManagerSettings ?? DMLoadingManagerDefaultSettings()
-        self.loadingViewSettings = loadingViewSettings ?? DMProgressViewDefaultSettings()
-        self.errorViewSettings = errorViewSettings ?? DMErrorDefaultViewSettings()
-        self.successViewSettings = successViewSettings ?? DMSuccessDefaultViewSettings()
-        self.hudAppearance = .standard
+        self.loadingViewSettings = loadingViewSettings ?? appearance.loadingViewSettings
+        self.errorViewSettings = errorViewSettings ?? appearance.errorViewSettings
+        self.successViewSettings = successViewSettings ?? appearance.successViewSettings
+        self.hudAppearance = appearance
     }
 
     /// Creates a provider of the library's loading, error and success views in a look of the HUD.
     ///
-    /// The three view settings are those of the look: with ``DMHUDAppearance/standard`` the
-    /// default settings, as the other initializer gives them, and with
-    /// ``DMHUDAppearance/accessible`` the settings that reach its guarantees.
+    /// The three view settings are those of the look.
     /// - Parameter appearance: The look of the HUD while it shows a state of this provider.
     public init(appearance: DMHUDAppearance) {
-        self.loadingManagerSettings = DMLoadingManagerDefaultSettings()
         self.loadingViewSettings = appearance.loadingViewSettings
         self.errorViewSettings = appearance.errorViewSettings
         self.successViewSettings = appearance.successViewSettings

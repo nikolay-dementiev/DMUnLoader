@@ -17,19 +17,19 @@ final class HUDAppearanceTests: XCTestCase {
     // MARK: - The two looks
 
     func test_standardAndAccessible_areDifferentValues() {
-        XCTAssertNotEqual(DMHUDAppearance.standard, DMHUDAppearance.accessible, "the opt-in is not the released look")
+        XCTAssertNotEqual(DMHUDAppearance.standard, DMHUDAppearance.accessible, "the opt-in is not the default look")
     }
 
     // MARK: - Providers
 
-    func test_conformerWrittenForVersion110_compilesUnchangedAndKeepsTheReleasedLook() {
+    func test_conformerWrittenForVersion110_compilesUnchangedAndTakesTheAccessibleLook() {
         let sut = ConformerOfVersion110()
 
-        XCTAssertEqual(sut.hudAppearance, .standard, "a provider that never heard of the requirement is standard")
+        XCTAssertEqual(sut.hudAppearance, .accessible, "a provider that never heard of the requirement takes the default")
     }
 
-    func test_defaultProvider_existingInitializer_isStandard() {
-        XCTAssertEqual(DefaultDMLoadingViewProvider().hudAppearance, .standard, "no argument, no change of look")
+    func test_defaultProvider_withoutArguments_isAccessible() {
+        XCTAssertEqual(DefaultDMLoadingViewProvider().hudAppearance, .accessible, "the accessible look is the default")
     }
 
     func test_defaultProvider_initWithAppearance_carriesIt() {
@@ -45,45 +45,41 @@ final class HUDAppearanceTests: XCTestCase {
         )
     }
 
-    func test_defaultProvider_initWithStandard_hasTheDefaultViewSettings() {
+    func test_defaultProvider_initWithStandard_hasTheViewSettingsOfTheReleasedLook() {
         let sut = DefaultDMLoadingViewProvider(appearance: .standard)
 
         XCTAssertEqual(
             sut.loadingViewSettings.loadingTextProperties,
-            DMProgressViewDefaultSettings().loadingTextProperties,
+            ProgressTextProperties(foregroundColor: .white),
             "the loading text is that of the released look"
         )
         XCTAssertEqual(
             sut.loadingViewSettings.progressIndicatorProperties,
-            DMProgressViewDefaultSettings().progressIndicatorProperties,
+            ProgressIndicatorProperties(tintColor: .white),
             "the indicator is that of the released look"
         )
         XCTAssertEqual(
             sut.errorViewSettings.errorTextSettings,
-            DMErrorDefaultViewSettings().errorTextSettings,
+            ErrorTextSettings(foregroundColor: .white),
             "the error text is that of the released look"
         )
         XCTAssertEqual(
             sut.errorViewSettings.errorImageSettings,
-            DMErrorDefaultViewSettings().errorImageSettings,
+            ErrorImageSettings(image: Image(systemName: "exclamationmark.triangle"), foregroundColor: .red),
             "the error image is that of the released look"
         )
         XCTAssertEqual(
             sut.successViewSettings.successTextProperties,
-            DMSuccessDefaultViewSettings().successTextProperties,
+            SuccessTextProperties(foregroundColor: .white),
             "the success text is that of the released look"
         )
         // The identifier of the image properties differs from one value to the next, so the fields
         // that draw are compared.
         let image = sut.successViewSettings.successImageProperties
-        let releasedImage = DMSuccessDefaultViewSettings().successImageProperties
-        XCTAssertEqual(image.image, releasedImage.image, "the success image is the checkmark of the released look")
-        XCTAssertEqual(image.frame, releasedImage.frame, "the success image has the size of the released look")
-        XCTAssertEqual(
-            image.foregroundColor,
-            releasedImage.foregroundColor,
-            "the success image has the colour of the released look"
-        )
+        let defaultImage = SuccessImageProperties()
+        XCTAssertEqual(image.image, defaultImage.image, "the success image is the checkmark of the released look")
+        XCTAssertEqual(image.frame, defaultImage.frame, "the success image has the size of the released look")
+        XCTAssertEqual(image.foregroundColor, .green, "the success image has the colour of the released look")
     }
 
     func test_defaultProvider_initWithAccessible_hasTheViewSettingsOfTheAccessibleLook() {
@@ -138,6 +134,38 @@ final class HUDAppearanceTests: XCTestCase {
         )
     }
 
+    func test_defaultProvider_settingsInitializerWithStandard_keepsTheGivenSettingsAndFillsTheRestInThatLook() {
+        let text = SuccessTextProperties(text: "Saved", foregroundColor: .mint)
+        let sut = DefaultDMLoadingViewProvider(
+            successViewSettings: DMSuccessDefaultViewSettings(successTextProperties: text),
+            appearance: .standard
+        )
+
+        XCTAssertEqual(sut.hudAppearance, .standard, "the provider takes the look it was given")
+        XCTAssertEqual(sut.successViewSettings.successTextProperties, text, "the given settings are kept")
+        XCTAssertEqual(
+            sut.loadingViewSettings.loadingTextProperties,
+            ProgressTextProperties(foregroundColor: .white),
+            "the loading settings that were not given are those of the look"
+        )
+        XCTAssertEqual(
+            sut.errorViewSettings.errorTextSettings,
+            ErrorTextSettings(foregroundColor: .white),
+            "the error settings that were not given are those of the look"
+        )
+    }
+
+    func test_defaultProvider_settingsInitializerWithoutALook_fillsTheRestInTheAccessibleLook() {
+        let sut = DefaultDMLoadingViewProvider(successViewSettings: DMSuccessDefaultViewSettings())
+
+        XCTAssertEqual(sut.hudAppearance, .accessible, "the accessible look is the default")
+        XCTAssertEqual(
+            sut.loadingViewSettings.loadingTextProperties,
+            DMHUDAppearance.accessible.loadingViewSettings.loadingTextProperties,
+            "the loading text has no line limit, as the accessible look asks"
+        )
+    }
+
     func test_providerThatOnlyOptsIn_givesTheLibraryViewsTheSettingsOfTheAccessibleLook() {
         let sut = ProviderThatOnlyOptsIn()
         let accessible = DMHUDAppearance.accessible
@@ -174,24 +202,25 @@ final class HUDAppearanceTests: XCTestCase {
         )
     }
 
-    func test_providerThatImplementsNothing_keepsTheDefaultViewSettings() {
+    func test_providerThatImplementsNothing_takesTheViewSettingsOfTheAccessibleLook() {
         let sut = ProviderThatImplementsNothing()
+        let accessible = DMHUDAppearance.accessible
 
-        XCTAssertEqual(sut.hudAppearance, .standard, "a provider that implements nothing is standard")
+        XCTAssertEqual(sut.hudAppearance, .accessible, "a provider that implements nothing takes the default look")
         XCTAssertEqual(
             sut.loadingViewSettings.loadingTextProperties,
-            DMProgressViewDefaultSettings().loadingTextProperties,
-            "the loading text is that of the released look"
+            accessible.loadingViewSettings.loadingTextProperties,
+            "the loading text is that of the accessible look"
         )
         XCTAssertEqual(
             sut.errorViewSettings.errorTextSettings,
-            DMErrorDefaultViewSettings().errorTextSettings,
-            "the error text is that of the released look"
+            accessible.errorViewSettings.errorTextSettings,
+            "the error text is that of the accessible look"
         )
         XCTAssertEqual(
             sut.successViewSettings.successTextProperties,
-            DMSuccessDefaultViewSettings().successTextProperties,
-            "the success text is that of the released look"
+            accessible.successViewSettings.successTextProperties,
+            "the success text is that of the accessible look"
         )
     }
 
@@ -221,7 +250,7 @@ final class HUDAppearanceTests: XCTestCase {
 
     func test_state_takesTheAppearanceOfItsProvider() {
         let accessible = DefaultDMLoadingViewProvider(appearance: .accessible).eraseToAnyViewProvider()
-        let standard = DefaultDMLoadingViewProvider().eraseToAnyViewProvider()
+        let standard = DefaultDMLoadingViewProvider(appearance: .standard).eraseToAnyViewProvider()
         let error = DMAppError.custom("failed")
 
         let states: [StateCase] = [
@@ -231,7 +260,7 @@ final class HUDAppearanceTests: XCTestCase {
             StateCase(name: "failure, standard", state: .failure(error: error, provider: standard), expected: .standard),
             StateCase(name: "success, accessible", state: .success("saved", provider: accessible), expected: .accessible),
             StateCase(name: "success, standard", state: .success("saved", provider: standard), expected: .standard),
-            StateCase(name: "none", state: .none, expected: .standard)
+            StateCase(name: "none", state: .none, expected: .accessible)
         ]
         for item in states {
             XCTAssertEqual(
@@ -240,6 +269,12 @@ final class HUDAppearanceTests: XCTestCase {
                 "\(item.name): the look of a state is that of its provider"
             )
         }
+    }
+
+    // MARK: - Outside a HUD
+
+    func test_viewOutsideAHUD_isToldNoLook() {
+        XCTAssertNil(EnvironmentValues().hudAppearance, "with no HUD around it, a view takes the look of its provider")
     }
 
     // MARK: - The HUD hands it on
@@ -292,15 +327,19 @@ private struct AppearanceProbe: View {
     var body: some View {
         Color.clear
             .frame(width: 10, height: 10)
-            .onAppear { recorder.seen.append(appearance) }
+            .onAppear {
+                if let appearance {
+                    recorder.seen.append(appearance)
+                }
+            }
     }
 }
 
-/// A provider written the way one was against 1.1.0, which has the four settings and the three views and
-/// nothing else. It does not implement `hudAppearance`, and it compiles with the requirement all the same.
+/// A provider written the way one was against 1.1.0, which has the three view settings and the three
+/// views and nothing else. It does not implement `hudAppearance`, and it compiles with the requirement
+/// all the same.
 @MainActor
 private final class ConformerOfVersion110: @MainActor DMLoadingViewProvider {
-    let loadingManagerSettings: any DMLoadingManagerSettings = DMLoadingManagerDefaultSettings()
     let loadingViewSettings: any DMProgressViewSettings = DMProgressViewDefaultSettings()
     let errorViewSettings: any DMErrorViewSettings = DMErrorDefaultViewSettings()
     let successViewSettings: any DMSuccessViewSettings = DMSuccessDefaultViewSettings()

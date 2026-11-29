@@ -51,9 +51,9 @@ final class HUDAppearanceUITests: XCTestCase {
         try ScreenshotReference.assertMatches(picture.image, named: "\(name)-\(picture.screen)")
     }
 
-    /// Launches the example as its references were recorded: light appearance, the default
-    /// text size, English, and a failure that outlasts the test, so it cannot hide while the
-    /// picture is taken. The appearance of the simulator is restored afterwards.
+    /// Launches the example as its references were recorded: light appearance, the standard look of
+    /// the HUD, the default text size, English, and a failure that outlasts the test, so it cannot
+    /// hide while the picture is taken. The appearance of the simulator is restored afterwards.
     private func launchForPicture(_ extraArguments: [String] = []) -> XCUIApplication {
         let device = XCUIDevice.shared
         let appearance = device.appearance
@@ -64,6 +64,7 @@ final class HUDAppearanceUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = [
             "--auto-hide", "600",
+            "--appearance", "standard",
             "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryL",
             "-AppleLanguages", "(en)",
             "-AppleLocale", "en_US"
@@ -127,9 +128,9 @@ private enum ScreenshotError: Error, CustomStringConvertible {
 enum ScreenshotReference {
     /// How far one colour channel of one pixel may be from its reference, out of 255.
     /// Every pixel has to be within it. Two runs on one machine give identical pictures;
-    /// the margin is for another machine's GPU, which draws the blur. Measured on iOS 17.5
-    /// and 26.5 with the defects this test exists for: without the blur 49 to 50 percent
-    /// of the pixels are further off than this, without the dim 68 to 69 percent.
+    /// the margin is for another machine's GPU, which draws the blur. Measured with the
+    /// defects this test exists for: without the blur 49 to 50 percent of the pixels are
+    /// further off than this, without the dim 68 to 69 percent.
     static let channelTolerance = 16
 
     /// A missing reference is recorded on a developer's machine, and the test fails once.

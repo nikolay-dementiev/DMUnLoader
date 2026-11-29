@@ -1,26 +1,24 @@
 # Moving to DMUnLoader 2.0
 
-DMUnLoader 2.0.0 is planned to remove the declarations that this page marks as retired. Version
-1.3.0 removes nothing and warns about nothing: each declaration still works and says in its
-documentation comment that it is retired. Every "after" below works in 1.3.0 too, so you can move
-on your own schedule, before you update to 2.0.0. `CHANGELOG.md` lists the same declarations under
-"Deprecated".
+DMUnLoader 2.0.0 removes the declarations that version 1.3.0 marked as retired, and changes what
+the sections below say. Every "after" for a declaration that 1.3.0 retired works in 1.3.0 too, so
+you can move before you update. `CHANGELOG.md` lists every change under "Breaking changes".
 
-Every Swift block on this page is compiled by `Scripts/check-manifest.sh` against the sources of
-the release, in Swift 6 and in Swift 5 language mode. A "before" block compiles because the
-declaration it uses still exists in 1.3.0.
+The Swift blocks on this page that show 2.0.0 code are compiled by `Scripts/check-manifest.sh`
+against the sources of the release, in Swift 6 and in Swift 5 language mode. A "before" block
+shows 1.x code, whose declarations no longer exist, so it is plain text.
 
 ## The state description: `rawValue`
 
-Retired: `DMLoadableType.rawValue`, `DMLoadableType.init?(rawValue:)`, the `RawRepresentable`
-conformance of `DMLoadableType` and its `RawValue` type alias. The initializer always returns
+Removed: `DMLoadableType.rawValue`, `DMLoadableType.init?(rawValue:)`, the `RawRepresentable`
+conformance of `DMLoadableType` and its `RawValue` type alias. The initializer always returned
 `nil`, because a state holds a provider and actions that no text can restore, so the conformance
-cannot do what `RawRepresentable` means. Read `diagnosticDescription`, which returns the same text:
-"Loading", "Error: `<error>`", "Success: `<message>`" or "None".
+could not do what `RawRepresentable` means. Read `diagnosticDescription`, which returns the same
+text: "Loading", "Error: `<error>`", "Success: `<message>`" or "None".
 
 Before:
 
-```swift
+```text
 import DMUnLoader
 import SwiftUI
 
@@ -50,13 +48,13 @@ struct StateLabelAfter: View {
 
 ## The `Optional` helpers: `isSomeValue()` and `unwrapValue()`
 
-Retired: both methods. Compare with `nil`, or use `if let`, `guard let` or `??`. `unwrapValue()`
-returns `Any`, so it erases the type, and the error it throws is not public: unwrap with
+Removed: both methods. Compare with `nil`, or use `if let`, `guard let` or `??`. `unwrapValue()`
+returned `Any`, so it erased the type, and the error it threw was not public: unwrap with
 `guard let` and throw an error of your own.
 
 Before:
 
-```swift
+```text
 import DMUnLoader
 
 enum TitleError: Error {
@@ -96,14 +94,16 @@ func titleAfter(_ title: String?) throws -> String {
 
 ## `Hashable` on `EdgeInsets` and `CGSize`
 
-Retired: the conformance of `EdgeInsets` to `Hashable`, and that of `CGSize` on iOS 17, which
-iOS 18 and later provide. Each conforms a type of the system to a protocol of the system for every
-app that imports DMUnLoader, and another module can declare the same conformance. For a key of a
-set or a dictionary, use a type of your own that holds the values.
+Removed: the conformance of `EdgeInsets` to `Hashable`, and the one of `CGSize` that the library
+declared for older systems. Each conformed a type of the system to a protocol of the system for
+every app that imports DMUnLoader, and another module can declare the same conformance. For
+`EdgeInsets` as a key of a set or a dictionary, use a type of your own that holds the values. A set
+or a dictionary of sizes keeps working: every version that 2.0.0 supports provides the conformance
+of `CGSize`.
 
 Before:
 
-```swift
+```text
 import DMUnLoader
 import SwiftUI
 
@@ -135,29 +135,19 @@ struct InsetsKey: Hashable {
     }
 }
 
-struct SizeKey: Hashable {
-    let width: CGFloat
-    let height: CGFloat
-
-    init(_ size: CGSize) {
-        width = size.width
-        height = size.height
-    }
-}
-
 func insetsAfter() -> Set<InsetsKey> {
     [InsetsKey(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))]
 }
 
-func sizesAfter() -> Set<SizeKey> {
-    [SizeKey(CGSize(width: 44, height: 44))]
+func sizesAfter() -> Set<CGSize> {
+    [CGSize(width: 44, height: 44)]
 }
 ```
 
 ## `NSError` as `DMError` and `LocalizedError`
 
-Retired: the conformances of `NSError` to `LocalizedError` and to `DMError`. `DMError` refines
-`LocalizedError`, so they go together. Every API that shows a failure takes `any Error`, so pass
+Removed: the conformances of `NSError` to `LocalizedError` and to `DMError`. `DMError` refines
+`LocalizedError`, so they went together. Every API that shows a failure takes `any Error`, so pass
 the `NSError` itself. `DMError` is for the error types your own code declares. Where an `NSError`
 goes into `DMAppError.generalError`, wrap it in an error type of your own that conforms to
 `DMError`. The wrapper keeps the `NSError` in a property, so the original is `underlying`, not the
@@ -165,9 +155,14 @@ error you catch. When the failure is a resource or a network failure, `DMAppErro
 with `.error(_:)` and `DMAppError.network` with `.generalError(_:)` take any `Error` and need no
 wrapper.
 
+One change gives no compiler error. A dynamic cast such as `error as? any LocalizedError` or
+`error as? any DMError` no longer succeeds for a plain `NSError`, for example one that a system
+framework throws, so code that branches on such a cast now takes its other branch. Look for these
+casts, and read `localizedDescription`, which every `Error` has, or the `NSError` itself.
+
 Before:
 
-```swift
+```text
 import DMUnLoader
 import Foundation
 
@@ -209,13 +204,13 @@ func appErrorAfter() -> DMAppError {
 
 ## `foregroundStyle` with an optional style
 
-Retired: `View.foregroundStyle(_:)` for an optional style. Apply a style only when you have one,
+Removed: `View.foregroundStyle(_:)` for an optional style. Apply a style only when you have one,
 with `if let style` in a view builder, as the modifier below does. `style ?? .primary` is not the
-same: it sets a style where the retired overload leaves the one the view inherits.
+same: it sets a style where the removed overload left the one that the view inherits.
 
 Before:
 
-```swift
+```text
 import DMUnLoader
 import SwiftUI
 
@@ -255,10 +250,10 @@ struct TintedLabelAfter: View {
 
 ## `loadingManagerSettings` of a view provider
 
-Retired: the `loadingManagerSettings` requirement of `DMLoadingViewProvider`, its default
+Removed: the `loadingManagerSettings` requirement of `DMLoadingViewProvider`, its default
 implementation, the `loadingManagerSettings` argument and property of
 `DefaultDMLoadingViewProvider`, and the property of the type that `eraseToAnyViewProvider()`
-returns. Nothing in the library has ever acted on them: a success or a failure hides after the
+returns. Nothing in the library ever acted on them: a success or a failure hides after the
 delay in the settings of the loading manager that shows it, whatever provider it was shown with.
 To have the settings take effect, give them to the manager with
 `DMLoadingManagerMain(state:settings:)`. To keep what your app does today, drop the argument
@@ -266,7 +261,7 @@ instead.
 
 Before:
 
-```swift
+```text
 import DMUnLoader
 
 @MainActor
@@ -290,21 +285,25 @@ func managerAfter() -> (DMLoadingManagerMain, DefaultDMLoadingViewProvider) {
 }
 ```
 
-## `DMRootLoadingView(content:)`
+## `DMRootLoadingView(content:)` and `DMAppDelegate`
 
-Retired: both `DMRootLoadingView` initializers named `init(content:)`, the one for a manager type
-of your own and the one for `DMLoadingManagerMain`. They create the loading manager and need the
-app delegate of DMUnLoader, `DMAppDelegateType` or `DMAppDelegate<YourManager>`; without it
-SwiftUI stops the app when the view appears. Use `init(manager:content:)` with a manager that
-your app owns. It needs no app delegate. Keep the manager alive outside the view, as the
-`@StateObject` below does, and create it in a view that every window makes for itself, not in the
-`App`: the retired initializers gave each window a manager of its own, and a manager that the `App`
-holds is shared by all windows, so one `showLoading` would draw a HUD in each of them. A manager
-type of your own is created the same way, with its own initializer in the `@StateObject`.
+Removed: both `DMRootLoadingView` initializers named `init(content:)`, the one for a manager type
+of your own and the one for `DMLoadingManagerMain`, and with them `DMAppDelegate` and
+`DMAppDelegateType`. The initializers created the loading manager and needed that app delegate;
+without it SwiftUI stopped the app when the view appeared. Use `init(manager:content:)` with a
+manager that your app owns. It needs no app delegate. Keep the manager alive outside the view, as
+the `@StateObject` below does, and create it in a view that every window makes for itself, not in
+the `App`: the removed initializers gave each window a manager of its own, and a manager that the
+`App` holds is shared by all windows, so one `showLoading` would draw a HUD in each of them. A
+manager type of your own is created the same way, with its own initializer in the `@StateObject`.
+
+An app that keeps its HUD on the scene delegate names `DMSceneDelegateBase<YourManager>` as the
+delegate class of the scene configuration in its own app delegate, as the README shows under
+"SwiftUI with the scene delegate of DMUnLoader".
 
 Before:
 
-```swift
+```text
 import DMUnLoader
 import SwiftUI
 
@@ -370,14 +369,104 @@ struct AfterContent: View {
 }
 ```
 
-## `ProgressIndicatorProperties.style`
+## The helper of the UIKit integration
 
-Retired: the `style` property. It is always `CircularProgressViewStyle()` and cannot be changed.
-Where you need the style, write `.circular`.
+Changed: `DMSceneDelegateHelper` now supplies the loading manager as well as the root view
+controller. It has an associated type `Manager`, which is `DMLoadingManagerMain` unless the helper
+names another one, and the scene delegate creates no manager itself.
+
+- Spell the requirement `makeUIKitRootViewHierarchy(loadingManager:)` and give it the manager type
+  of the helper instead of a generic `LM`.
+- Remove `@MainActor` from the conformance: both requirements are `@MainActor`.
+- `DMSceneDelegateUIKit<Helper>` has one generic argument. Where you wrote
+  `DMSceneDelegateUIKit<YourManager, Helper>`, add `makeLoadingManager()` to the helper, returning
+  `YourManager`, and write `DMSceneDelegateUIKit<Helper>`.
+- `DMSceneDelegateTypeUIKit<Helper>` stays, for a helper whose manager is `DMLoadingManagerMain`.
 
 Before:
 
+```text
+import DMUnLoader
+import UIKit
+
+@MainActor
+struct BeforeHelper {}
+
+extension BeforeHelper: @MainActor DMSceneDelegateHelper {
+    static func makeUIKitRootViewHierarhy<LM: DMLoadingManager>(
+        loadingManager: LM
+    ) -> UIViewController {
+        UIViewController()
+    }
+}
+
+let delegateClass: AnyClass = DMSceneDelegateTypeUIKit<BeforeHelper>.self
+```
+
+After:
+
 ```swift
+import DMUnLoader
+import UIKit
+
+struct AfterHelper: DMSceneDelegateHelper {
+    static func makeUIKitRootViewHierarchy(loadingManager: DMLoadingManagerMain) -> UIViewController {
+        UIViewController()
+    }
+}
+
+@MainActor
+func afterDelegateClass() -> AnyClass {
+    DMSceneDelegateTypeUIKit<AfterHelper>.self
+}
+```
+
+## The `init()` requirement of `DMLoadingManager`
+
+Removed: the `init()` requirement. The library creates no manager of a type that it does not
+know, so a manager of your own needs no initializer without arguments. A helper of the UIKit
+integration returns it from `makeLoadingManager()`; code of yours that creates a manager through
+the protocol, `LM()` in a generic function, takes the manager as a parameter instead.
+
+Before:
+
+```text
+import DMUnLoader
+
+@MainActor
+func makeManager<LM: DMLoadingManager>(_ type: LM.Type) -> LM {
+    LM()
+}
+```
+
+After:
+
+```swift
+import DMUnLoader
+
+@MainActor
+func makeManager<LM: DMLoadingManager>(_ make: () -> LM) -> LM {
+    make()
+}
+```
+
+## The text of `invalidResponseType`
+
+Not a retirement: `DMAppError.NetworkError.invalidResponseType(_:)` now has the error text
+"Invalid response type received.". In 1.x the text went on with the debug description of the
+`URLResponse`, an object address and the URL, and the error view showed it to the person using the
+app. The case and its value are unchanged: where you need the response, for a log for example, read
+it from the case.
+
+## `ProgressIndicatorProperties.style`
+
+Removed: the `style` property. It was always `CircularProgressViewStyle()` and could not be
+changed; for another indicator, return your own view from
+`DMLoadingViewProvider.getLoadingView()`. Where you need the style, write `.circular`.
+
+Before:
+
+```text
 import DMUnLoader
 import SwiftUI
 
@@ -412,8 +501,8 @@ struct IndicatorAfter: View {
 ## `AnyDMLoadingViewProviderTypeErasurer`: name it through the alias
 
 Not retired, and nothing to migrate if you already name the type `AnyDMLoadingViewProvider`. The
-generic type behind the alias is an implementation detail, and 2.0.0 may replace it. Name the
-alias, not the generic type, so that a replacement does not reach your code.
+generic type behind the alias is an implementation detail, and a later major version may replace
+it. Name the alias, not the generic type, so that a replacement does not reach your code.
 
 Before:
 
@@ -435,6 +524,87 @@ import DMUnLoader
 @MainActor
 func providerAfter() -> AnyDMLoadingViewProvider {
     DefaultDMLoadingViewProvider().eraseToAnyViewProvider()
+}
+```
+
+## The look of the HUD
+
+Not a retirement: 2.0.0 makes `DMHUDAppearance.accessible` the default look of the HUD. In 1.x the
+default was `.standard`, white text on a gray card, which does not reach a contrast of 4.5:1.
+
+A provider that names no look now gets an opaque card in the secondary background colour of the
+system, with the library's views in the colours of the system. A card taller than the screen
+scrolls, and Close and Retry stand one above the other at accessibility text sizes. With the
+settings of the new look, the loading text wraps and shows in full at every text size.
+
+Check what your app chose itself, because it was chosen for the gray card:
+
+- Views of your own, and colours that your settings name, stay as they are. White or yellow text
+  is hard to read on the new card in light mode. Remove the colour to take the default, choose one
+  that reads on the card, or ask for `.standard`.
+- Loading settings of your own keep their `lineLimit`, 3 unless you say otherwise. Pass
+  `lineLimit: nil` to `ProgressTextProperties` so that a long text shows in full.
+- The loading view of the new look does not read `frameGeometrySize`: it is as wide as its content
+  needs, up to the width the card leaves it, and as tall as its text needs. Its
+  `loadingContainerBackgroundColor` lies behind the text and the indicator only. `.standard` reads
+  the size as before.
+- A provider that wraps another one returns the `hudAppearance` of the one it wraps, or the HUD
+  takes the default look around views that were set up for another one.
+- A library view that you take from a provider and draw yourself, outside the HUD, takes the
+  layout of that provider's look.
+
+The settings types default to the colours of the new look:
+
+| Colour | 1.x | 2.0.0 |
+|---|---|---|
+| `ProgressTextProperties.foregroundColor` | `.white` | the label colour of the system |
+| `ProgressIndicatorProperties.tintColor` | `.white` | the label colour of the system |
+| `ErrorTextSettings.foregroundColor` | `.white` | the label colour of the system |
+| `ErrorImageSettings.foregroundColor` | `.red` | a red that follows light and dark mode |
+| `SuccessTextProperties.foregroundColor` | `.white` | the label colour of the system |
+| `SuccessImageProperties.foregroundColor` | `.green` | a green that follows light and dark mode |
+| The buttons of `ActionButtonSettings(text:)` | white | the label colour of the system |
+
+To keep the look of 1.x, ask for `.standard`. This code works in 1.3.0 too:
+
+```swift
+import DMUnLoader
+
+@MainActor
+func providerWithTheLookOfOnePointX() -> DefaultDMLoadingViewProvider {
+    DefaultDMLoadingViewProvider(appearance: .standard)
+}
+
+final class ProviderOfYourOwnWithThatLook: DMLoadingViewProvider {
+    var hudAppearance: DMHUDAppearance { .standard }
+}
+```
+
+Settings of your own take their default colours from the settings types, in either look. In
+`.standard`, give them `.white` where 1.x showed white. A button with a text of your own gets the
+white style of 1.x from the settings of that look, as below. The settings initializer of
+`DefaultDMLoadingViewProvider` takes the look as its `appearance`, so that the views you give no
+settings keep it:
+
+```swift
+import DMUnLoader
+import SwiftUI
+
+@MainActor
+func providerWithYourSuccessColoursInThatLook() -> DefaultDMLoadingViewProvider {
+    DefaultDMLoadingViewProvider(
+        successViewSettings: DMSuccessDefaultViewSettings(
+            successImageProperties: SuccessImageProperties(foregroundColor: .mint),
+            successTextProperties: SuccessTextProperties(foregroundColor: .white)
+        ),
+        appearance: .standard
+    )
+}
+
+@MainActor
+func closeButtonWithTheStyleOfOnePointX(text: String) -> ActionButtonSettings {
+    let standard = DefaultDMLoadingViewProvider(appearance: .standard).errorViewSettings
+    return ActionButtonSettings(text: text, styleFactory: standard.actionButtonCloseSettings.styleFactory)
 }
 ```
 
@@ -482,6 +652,29 @@ library, section 2.0.0, has the full text.
   filters without the tint. Nothing to change.
 
 The UIKit view also has a new initializer that takes a failure handler.
+
+## The minimum is iOS 18
+
+Not a retirement. 2.0.0 requires iOS 18.0 or later, one major version more than 1.x. An app with
+a lower deployment target raises it to 18.0 to take 2.0.0, or stays on 1.x.
+
+## DMCore and DMAction
+
+Not a retirement. 2.0.0 requires one new package,
+[DMCore](https://github.com/nikolay-dementiev/DMCore) `from: "1.0.0"`, through which the library
+records signposts. Swift Package Manager adds it by itself, and no public declaration of
+DMUnLoader names its types, so there is nothing to change.
+
+2.0.0 also accepts [DMAction](https://github.com/nikolay-dementiev/DMAction) from 1.1.0 up to,
+but not including, 3.0.0, where 1.3.0 required it `from: "1.1.0"`. An app that lists DMAction in
+its own manifest keeps its line, and one that lists only DMUnLoader changes nothing.
+
+## Installation: Swift Package Manager only
+
+2.0.0 has no podspec. 1.1.0 is the last release published to the CocoaPods trunk, and the tag 1.1.0
+keeps its podspec. To move on from the pod, remove `pod 'DMUnLoader'` from the `Podfile`, run
+`pod install`, and add the Swift package as `README.md`, "Installation", shows. Requirements that
+the `Podfile` has only for this library, such as DMAction or DMVariableBlurView, go with it.
 
 ## What stays
 

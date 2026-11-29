@@ -10,7 +10,7 @@ import DMUnLoader
 
 /// The contrast of the library's own views in the accessible look, measured as a number: each text
 /// against the card it is drawn on, and each icon, indicator and outline, in light and in dark mode.
-/// The released look is pinned as it is, so that the default does not change by accident.
+/// The standard look is pinned as it is, so that the look of 1.x does not drift by accident.
 @MainActor
 final class AccessibleAppearanceContrastTests: XCTestCase {
     private static let styles: [UIUserInterfaceStyle] = [.light, .dark]
@@ -64,6 +64,32 @@ final class AccessibleAppearanceContrastTests: XCTestCase {
                 }
             }
         }
+    }
+
+    // MARK: - The default settings
+
+    /// A host that changes one property of the default settings keeps every other colour, and the
+    /// card around them is the accessible one.
+    func test_defaultSettings_onTheDefaultCard_reachTheContrastOfTheAccessibleLook() {
+        let pairs = contrastPairs(
+            card: DMHUDAppearance.accessible.cardBackground(isShown: true, reducesTransparency: false),
+            loading: DMProgressViewDefaultSettings(),
+            error: DMErrorDefaultViewSettings(),
+            success: DMSuccessDefaultViewSettings(),
+            button: DMHUDAppearance.accessible.buttonColor
+        )
+
+        XCTAssertFalse(pairs.texts.isEmpty, "there are texts to measure")
+        assertRatios(of: pairs.texts, atLeast: 4.5)
+        assertRatios(of: pairs.graphics, atLeast: 3)
+    }
+
+    func test_defaultButtonStyle_isDrawnInTheColourOfTheAccessibleButtons() {
+        XCTAssertEqual(
+            DMHudButtonStyle().color,
+            DMHUDAppearance.accessible.buttonColor,
+            "a button that was given no style reads on the default card"
+        )
     }
 
     // MARK: - The released look
@@ -123,10 +149,22 @@ final class AccessibleAppearanceContrastTests: XCTestCase {
     }
 
     private func contrastPairs(of appearance: DMHUDAppearance) -> Pairs {
-        let card = appearance.cardBackground(isShown: true, reducesTransparency: false)
-        let loading = appearance.loadingViewSettings
-        let error = appearance.errorViewSettings
-        let success = appearance.successViewSettings
+        contrastPairs(
+            card: appearance.cardBackground(isShown: true, reducesTransparency: false),
+            loading: appearance.loadingViewSettings,
+            error: appearance.errorViewSettings,
+            success: appearance.successViewSettings,
+            button: appearance.buttonColor
+        )
+    }
+
+    private func contrastPairs(
+        card: Color,
+        loading: any DMProgressViewSettings,
+        error: any DMErrorViewSettings,
+        success: any DMSuccessViewSettings,
+        button: Color
+    ) -> Pairs {
         let fallback = Color.primary
 
         return Pairs(
@@ -138,7 +176,7 @@ final class AccessibleAppearanceContrastTests: XCTestCase {
                     foreground: success.successTextProperties.foregroundColor ?? fallback,
                     background: card
                 ),
-                Pair(name: "button label", foreground: appearance.buttonColor, background: card)
+                Pair(name: "button label", foreground: button, background: card)
             ],
             graphics: [
                 Pair(
@@ -152,7 +190,7 @@ final class AccessibleAppearanceContrastTests: XCTestCase {
                     foreground: success.successImageProperties.foregroundColor ?? fallback,
                     background: card
                 ),
-                Pair(name: "button outline", foreground: appearance.buttonColor, background: card)
+                Pair(name: "button outline", foreground: button, background: card)
             ]
         )
     }

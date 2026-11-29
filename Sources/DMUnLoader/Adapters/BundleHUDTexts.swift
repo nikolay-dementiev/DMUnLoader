@@ -21,17 +21,15 @@ package struct BundleHUDTexts: HUDTexts {
         bundle?.localizedString(forKey: role.key, value: role.english, table: "Localizable") ?? role.english
     }
 
-    /// The resource bundle of the library, where SwiftPM and CocoaPods put it. Unlike the
-    /// generated `Bundle.module`, which stops the app when the bundle is missing, a missing
-    /// bundle is logged once and the HUD shows its English texts.
+    /// The resource bundle of the library, where SwiftPM puts it. Unlike the generated
+    /// `Bundle.module`, which stops the app when the bundle is missing, a missing bundle is
+    /// logged once and the HUD shows its English texts.
     package static let libraryBundle: Bundle? = {
-        let names = ["DMUnLoader_DMUnLoader.bundle", "DMUnLoader.bundle"]
+        let name = "DMUnLoader_DMUnLoader.bundle"
         let places = [Bundle.main.resourceURL, Bundle(for: BundleFinder.self).resourceURL, Bundle.main.bundleURL]
         for place in places.compactMap({ $0 }) {
-            for name in names {
-                if let bundle = Bundle(url: place.appendingPathComponent(name)) {
-                    return bundle
-                }
+            if let bundle = Bundle(url: place.appendingPathComponent(name)) {
+                return bundle
             }
         }
         Logger(subsystem: "DMUnLoader", category: "texts")

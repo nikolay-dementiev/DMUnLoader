@@ -23,7 +23,7 @@ struct ObservableFacadeContent: View {
 
     var body: some View {
         VStack {
-            Text(verbatim: loading.loadableState.rawValue)
+            Text(verbatim: loading.loadableState.diagnosticDescription)
 
             Button("Show loading") {
                 loading.showLoading(provider: provider)

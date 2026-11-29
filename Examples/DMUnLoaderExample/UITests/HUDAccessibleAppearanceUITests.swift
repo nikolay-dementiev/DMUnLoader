@@ -1,8 +1,8 @@
 import XCTest
 
-/// The accessibility audit of the HUD in the accessible appearance, with every audit type, the
-/// contrast and the clipped text included. `HUDAccessibilityUITests` audits the standard look
-/// without those two: the accessible look is the one that has to pass them, at the default text
+/// The accessibility audit of the HUD in its default look, the accessible one, with every audit
+/// type, the contrast and the clipped text included. `HUDAccessibilityUITests` audits the standard
+/// look without those two: the default look is the one that has to pass them, at the default text
 /// size and at the largest one.
 @MainActor
 final class HUDAccessibleAppearanceUITests: XCTestCase {
@@ -100,12 +100,11 @@ final class HUDAccessibleAppearanceUITests: XCTestCase {
         case largest = "UICTContentSizeCategoryAccessibilityXXXL"
     }
 
-    /// The example in the accessible appearance at a text size, with a loading that outlasts the test.
+    /// The example in its default look at a text size, with a loading that outlasts the test.
     /// The counters window is not launched: it lies above the HUD.
     private func launchAccessible(at size: TextSize, extraArguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = Launch.swiftUI + [
-            "--appearance", "accessible",
             "--loading-duration", "600",
             "-UIPreferredContentSizeCategoryName", size.rawValue
         ] + extraArguments
@@ -127,7 +126,10 @@ final class HUDAccessibleAppearanceUITests: XCTestCase {
         let trigger = app.buttons[button]
         XCTAssertTrue(trigger.appears(within: Wait.launch), "the demo screen is shown", file: file, line: line)
         trigger.tap()
-        XCTAssertTrue(shown(app).appears(within: Wait.screenChange), "the HUD is shown", file: file, line: line)
+        let element = shown(app)
+        XCTAssertTrue(element.appears(within: Wait.screenChange), "the HUD is shown", file: file, line: line)
+        // The audit reads the contrast from the screen, so the HUD must have faded in.
+        XCTAssertTrue(element.holdsStill(within: Wait.screenChange), "the HUD has faded in", file: file, line: line)
 
         try performAccessibilityAuditRetryingTimeouts {
             try app.performAccessibilityAudit(for: .all) { issue in

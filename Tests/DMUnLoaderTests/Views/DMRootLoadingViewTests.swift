@@ -9,58 +9,10 @@ import ViewInspector
 import XCTest
 import DMUnLoader
 
-/// The SwiftUI entry point creates the loading manager and hands it to the scene delegate,
-/// which shows its HUD. A scene delegate exists without a connected scene, so the view is
-/// hosted with one as its environment object. With an injected manager the view reads no
-/// environment object: those tests host it without one, and a read would stop the run.
+/// The SwiftUI entry point shows the HUD of the manager the host gives it. The view reads no
+/// environment object: the tests host it without one, and a read would stop the run.
 @MainActor
 final class DMRootLoadingViewTests: XCTestCase {
-
-    func test_appearance_handsTheManagerOfTheContentToTheSceneDelegate() {
-        let sceneDelegate = DMSceneDelegateBase<DMLoadingManagerMain>()
-        let contentManagers = Managers()
-        trackForMemoryLeaks(sceneDelegate)
-        let sut = DMRootLoadingView { manager in
-            Color.clear.onAppear { contentManagers.values.append(manager) }
-        }
-        .environmentObject(sceneDelegate)
-        ViewHosting.host(view: sut)
-        defer { ViewHosting.expel() }
-
-        let handedOver = waitUntil { sceneDelegate.loadingManager != nil && !contentManagers.values.isEmpty }
-
-        XCTAssertTrue(handedOver, "the scene delegate gets a manager when the root view appears")
-        XCTAssertTrue(
-            sceneDelegate.loadingManager === contentManagers.values.first,
-            "the scene delegate gets the manager the content shows"
-        )
-    }
-
-    func test_releasedInit_managerChange_evaluatesTheContentAgain() {
-        let sceneDelegate = DMSceneDelegateBase<DMLoadingManagerMain>()
-        let evaluations = Managers()
-        trackForMemoryLeaks(sceneDelegate)
-        let sut = DMRootLoadingView { (manager: DMLoadingManagerMain) -> Color in
-            evaluations.record(manager)
-            return Color.clear
-        }
-        .environmentObject(sceneDelegate)
-        ViewHosting.host(view: sut)
-        defer { ViewHosting.expel() }
-        XCTAssertTrue(
-            waitUntil { !evaluations.values.isEmpty },
-            "the content is evaluated once the view is hosted"
-        )
-
-        evaluations.values.first?.showLoading(provider: DefaultDMLoadingViewProvider())
-
-        XCTAssertTrue(
-            waitUntil { evaluations.lastSawLoading },
-            "the last evaluation of the content saw the loading state of its manager"
-        )
-    }
-
-    // MARK: - Injected manager
 
     func test_injectedInit_withoutASceneDelegateInTheEnvironment_givesTheContentTheInjectedManager() {
         let injected = DMLoadingManagerMain()

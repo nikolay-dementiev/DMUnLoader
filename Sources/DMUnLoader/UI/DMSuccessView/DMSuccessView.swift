@@ -48,8 +48,8 @@ struct DMSuccessView: View {
     }
 }
 
-#Preview("CustomSettings") {
-    PreviewRenderOwner {
+#Preview("CustomSettings, standard look") {
+    PreviewRenderOwner(appearance: .standard) {
         DMSuccessView(settings: DMSuccessDefaultViewSettings(
             successImageProperties: .init(
                 image: Image(systemName: "checkmark.seal.fill"),

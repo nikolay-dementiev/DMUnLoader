@@ -13,14 +13,17 @@ struct DMProgressView: View {
     let settingsProvider: any DMProgressViewSettings
 
     @Environment(\.hudTexts) private var hudTexts
-    @Environment(\.hudAppearance) private var appearance
+    @Environment(\.hudAppearance) private var appearanceOfTheCard
+    private let appearanceOutsideTheHUD: DMHUDAppearance
 
-    init(settings settingsProvider: any DMProgressViewSettings) {
+    init(settings settingsProvider: any DMProgressViewSettings,
+         appearanceOutsideTheHUD: DMHUDAppearance = .accessible) {
         self.settingsProvider = settingsProvider
+        self.appearanceOutsideTheHUD = appearanceOutsideTheHUD
     }
 
     var body: some View {
-        switch appearance.kind {
+        switch (appearanceOfTheCard ?? appearanceOutsideTheHUD).kind {
         case .standard:
             standardBody
         case .accessible:
@@ -54,7 +57,7 @@ struct DMProgressView: View {
 
             ProgressView()
                 .controlSize(progressIndicatorProperties.size)
-                .progressViewStyle(progressIndicatorProperties.style)
+                .progressViewStyle(.circular)
                 .tint(progressIndicatorProperties.tintColor)
                 .layoutPriority(1)
         }
@@ -67,7 +70,8 @@ struct DMProgressView: View {
         .background(settingsProvider.loadingContainerBackgroundColor)
     }
 
-    /// The look of every release so far: at most half of the frame geometry in each direction.
+    /// The standard look, that of the 1.x releases: at most half of the frame geometry in each
+    /// direction.
     @ViewBuilder
     private var standardBody: some View {
         let geometry = settingsProvider.frameGeometrySize
@@ -88,7 +92,7 @@ struct DMProgressView: View {
                 
                 ProgressView()
                     .controlSize(progressIndicatorProperties.size)
-                    .progressViewStyle(progressIndicatorProperties.style)
+                    .progressViewStyle(.circular)
                     .tint(progressIndicatorProperties.tintColor)
                     .layoutPriority(1)
             }
@@ -118,8 +122,8 @@ struct DMProgressView: View {
     }
 }
 
-#Preview("CustomSettings") {
-    PreviewRenderOwner {
+#Preview("CustomSettings, standard look") {
+    PreviewRenderOwner(appearance: .standard) {
         DMProgressView(settings: DMProgressViewDefaultSettings(
             loadingTextProperties: .init(
                 text: "Loading super long text...",
