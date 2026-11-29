@@ -1,13 +1,13 @@
 {
-  "originHash" : "2ea604e25a645065ce057588fa2d290cb73622652aa860a61bf42370c8a1adc2",
+  "originHash" : "8b3395f67cc6c6aabd230fa17725a6996214c6fd83215346d83d4524b2834a73",
   "pins" : [
     {
       "identity" : "dmaction",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/nikolay-dementiev/DMAction.git",
       "state" : {
-        "revision" : "01a5f1d480dcce9c3c3710a7009670b4271b1add",
-        "version" : "2.0.0"
+        "revision" : "fa00add480af16bbe5a751d89ab8691d57353a1f",
+        "version" : "2.1.0"
       }
     },
     {
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/nikolay-dementiev/DMVariableBlurView.git",
       "state" : {
-        "revision" : "21e9a179bedde1eefc50c9abe1497d2c39c369de",
-        "version" : "2.1.0"
+        "revision" : "a592c3c81669ada1e3623c399a8d0b46d5401488",
+        "version" : "2.2.0"
       }
     },
     {
