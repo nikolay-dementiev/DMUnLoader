@@ -104,8 +104,8 @@ Changelog 1.1.0, and versions follow Semantic Versioning 2.0.0.
 
 ### Changed
 
-- The minimum is iOS 18.0; it was iOS 17.0. CI runs the tests of the package and of the example
-  app on iOS 18.6, the oldest runtime they run on.
+- The minimum is iOS 18.0; it was iOS 17.0, and 1.3.0 is the last version for iOS 17. CI runs the
+  tests of the package and of the example app on iOS 18.6, the oldest runtime they run on.
 
 ## [1.3.0] - 2026-11-14
 
