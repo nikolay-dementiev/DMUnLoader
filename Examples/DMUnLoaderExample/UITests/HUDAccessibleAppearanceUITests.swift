@@ -126,7 +126,10 @@ final class HUDAccessibleAppearanceUITests: XCTestCase {
         let trigger = app.buttons[button]
         XCTAssertTrue(trigger.appears(within: Wait.launch), "the demo screen is shown", file: file, line: line)
         trigger.tap()
-        XCTAssertTrue(shown(app).appears(within: Wait.screenChange), "the HUD is shown", file: file, line: line)
+        let element = shown(app)
+        XCTAssertTrue(element.appears(within: Wait.screenChange), "the HUD is shown", file: file, line: line)
+        // The audit reads the contrast from the screen, so the HUD must have faded in.
+        XCTAssertTrue(element.holdsStill(within: Wait.screenChange), "the HUD has faded in", file: file, line: line)
 
         try performAccessibilityAuditRetryingTimeouts {
             try app.performAccessibilityAudit(for: .all) { issue in
