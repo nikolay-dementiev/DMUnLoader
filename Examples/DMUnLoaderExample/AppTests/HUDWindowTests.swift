@@ -392,7 +392,7 @@ final class HUDWindowTests: XCTestCase {
     }
 
     /// SwiftUI evaluates a root view in a window that belongs to no scene, but never puts it
-    /// into that window (measured on iOS 17.5 and 26.5), so the view cannot learn a scene.
+    /// into that window (measured on iOS 26.5), so the view cannot learn a scene.
     func test_injectedRoot_inAWindowWithoutScene_addsNoHUDWindow() throws {
         let scene = try XCTUnwrap(windowScene(), "the example app has a connected window scene")
         let before = waitForHUDWindows(in: scene).count

@@ -61,7 +61,7 @@ When not to use it:
 ## Requirements
 
 - Swift 6.2 or later, which is Xcode 26.0 or later.
-- iOS 17 or later.
+- iOS 18 or later.
 
 What each version is verified with:
 
@@ -70,7 +70,6 @@ What each version is verified with:
 | iOS 26.5 and 26.2 (Xcode 26.6), and 18.6 (Xcode 26.3) | the tests of the package run on simulators in CI |
 | iOS 26.5 (Xcode 26.6) and 18.6 (Xcode 26.3) | the tests of the example app, hosted and UI tests, run on simulators in CI |
 | iPadOS 26.2 (Xcode 27.2) | the tests of the example app, two scenes included, run on an iPad simulator before each release |
-| iOS 17 | the declared minimum: CI compiles the library for it, and no CI job and no release step runs a test on it |
 | Swift 6.2 (Xcode 26.0.1) | CI compiles the library with that compiler; no test runs with it |
 
 Several windows on an iPad, beyond the two scenes that the tests of the example app use, are not tested.
@@ -88,7 +87,7 @@ import PackageDescription
 
 let package = Package(
     name: "MyApp",
-    platforms: [.iOS(.v17)],
+    platforms: [.iOS(.v18)],
     dependencies: [
         .package(url: "https://github.com/nikolay-dementiev/DMUnLoader.git", from: "2.0.0")
     ],
@@ -230,7 +229,7 @@ one manager, and each follows it. Everything runs on the main actor.
   `hide()` when nothing is shown) did not notify, while the loading state of another provider and the
   `hide()` of a shown HUD did. If you need to see every change, subscribe to the `$loadableState`
   publisher of the manager, which is unchanged.
-- Where to make the facade. Measured with an app built by Xcode 27.1 on iOS 17.5, 18.6 and 26.5: a
+- Where to make the facade. Measured with an app built by Xcode 27.1 on iOS 18.6 and 26.5: a
   parent view that was rebuilt six times made one facade, one manager and one subscription for a child
   view with `@State private var loading = DMObservableLoadingManager(manager: DMLoadingManagerMain())`.
   The SDK decides how often the initial value of `@State` is evaluated, and no other SDK was measured.
@@ -238,11 +237,10 @@ one manager, and each follows it. Everything runs on the main actor.
   it down, as the example above does.
 - UIKit. A view controller that read `loadableState` in `viewWillLayoutSubviews()` was laid out again,
   with no call to `setNeedsLayout()`, when the state changed: on iOS 26.5 always; on iOS 18.6 only when
-  the Info.plist of the app has `UIObservationTrackingEnabled` set to YES; on iOS 17.5 never, with the
-  key or without it. Nothing else of UIKit is promised. Where UIKit does not track, call
-  `withObservationTracking` yourself, which fired on all three systems, or keep using the
-  `$loadableState` publisher.
-- `withObservationTracking` runs its `onChange` before the state changes. Measured on iOS 17.5, 18.6 and
+  the Info.plist of the app has `UIObservationTrackingEnabled` set to YES. Nothing else of UIKit is
+  promised. Where UIKit does not track, call `withObservationTracking` yourself, which fired on both
+  systems, or keep using the `$loadableState` publisher.
+- `withObservationTracking` runs its `onChange` before the state changes. Measured on iOS 18.6 and
   26.5: a read of `loadableState` inside `onChange` still gave the previous state, and a read after the
   call that changed it gave the new one. So do not render from inside `onChange`: register again, and
   read, in a later turn of the main actor, as the snippet below does. Do not change the manager from

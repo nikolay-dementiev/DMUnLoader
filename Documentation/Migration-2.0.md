@@ -94,10 +94,12 @@ func titleAfter(_ title: String?) throws -> String {
 
 ## `Hashable` on `EdgeInsets` and `CGSize`
 
-Removed: the conformance of `EdgeInsets` to `Hashable`, and that of `CGSize` on iOS 17, which
-iOS 18 and later provide. Each conformed a type of the system to a protocol of the system for every
-app that imports DMUnLoader, and another module can declare the same conformance. For a key of a
-set or a dictionary, use a type of your own that holds the values.
+Removed: the conformance of `EdgeInsets` to `Hashable`, and the one of `CGSize` that the library
+declared for older systems. Each conformed a type of the system to a protocol of the system for
+every app that imports DMUnLoader, and another module can declare the same conformance. For
+`EdgeInsets` as a key of a set or a dictionary, use a type of your own that holds the values. A set
+or a dictionary of sizes keeps working: every version that 2.0.0 supports provides the conformance
+of `CGSize`.
 
 Before:
 
@@ -133,22 +135,12 @@ struct InsetsKey: Hashable {
     }
 }
 
-struct SizeKey: Hashable {
-    let width: CGFloat
-    let height: CGFloat
-
-    init(_ size: CGSize) {
-        width = size.width
-        height = size.height
-    }
-}
-
 func insetsAfter() -> Set<InsetsKey> {
     [InsetsKey(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))]
 }
 
-func sizesAfter() -> Set<SizeKey> {
-    [SizeKey(CGSize(width: 44, height: 44))]
+func sizesAfter() -> Set<CGSize> {
+    [CGSize(width: 44, height: 44)]
 }
 ```
 
@@ -660,6 +652,11 @@ library, section 2.0.0, has the full text.
   filters without the tint. Nothing to change.
 
 The UIKit view also has a new initializer that takes a failure handler.
+
+## The minimum is iOS 18
+
+Not a retirement. 2.0.0 requires iOS 18.0 or later, one major version more than 1.x. An app with
+a lower deployment target raises it to 18.0 to take 2.0.0, or stays on 1.x.
 
 ## DMCore and DMAction
 

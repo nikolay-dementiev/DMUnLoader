@@ -13,7 +13,7 @@ simulator:
 xcodebuild test -scheme DMUnLoader -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=26.5' -skipPackagePluginValidation -enableCodeCoverage YES
 ```
 
-CI runs them on iOS 26.5, 26.2 and 18.6. The package declares iOS 17.0 as its oldest supported
+CI runs them on iOS 26.5, 26.2 and 18.6. The package declares iOS 18.0 as its oldest supported
 version; the oldest runtime that a test runs on is iOS 18.6.
 
 `Scripts/prepare-simulator.sh "<device type name>" <version>` boots the simulator that a CI job

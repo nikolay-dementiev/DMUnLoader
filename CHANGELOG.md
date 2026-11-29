@@ -3,7 +3,7 @@
 All notable changes to DMUnLoader are recorded in this file. The format follows Keep a
 Changelog 1.1.0, and versions follow Semantic Versioning 2.0.0.
 
-## [2.0.0] - 2026-11-28
+## [2.0.0] - 2026-11-29
 
 ### Breaking changes
 
@@ -32,9 +32,9 @@ Changelog 1.1.0, and versions follow Semantic Versioning 2.0.0.
   conformance of `DMLoadableType` and its `RawValue` type alias. Read `diagnosticDescription`.
 - Removed: `Optional.isSomeValue()` and `Optional.unwrapValue()`. Compare with `nil`, or use
   `if let`, `guard let` or `??`.
-- Removed: the conformance of `EdgeInsets` to `Hashable`, and that of `CGSize` on iOS 17, which
-  iOS 18 and later provide. For a key of a set or a dictionary, use a type of your own that holds
-  the values.
+- Removed: the conformance of `EdgeInsets` to `Hashable`. For a key of a set or a dictionary, use
+  a type of your own that holds the values. The conformance of `CGSize` that the library declared
+  for older systems goes too: every version that the package supports provides its own.
 - Removed: the conformances of `NSError` to `DMError` and `LocalizedError`. Pass an `NSError` as
   it is where an API takes `any Error`; for `DMAppError.generalError`, wrap it in an error type of
   your own that conforms to `DMError`. A dynamic cast of a plain `NSError` to `LocalizedError` or
@@ -101,6 +101,11 @@ Changelog 1.1.0, and versions follow Semantic Versioning 2.0.0.
 - The settings initializer of `DefaultDMLoadingViewProvider` takes an `appearance`, `.accessible`
   by default: the look of the HUD, and the settings of every view that is given none. A call stays
   as it was; code that names this initializer as a value adds the `appearance:` label.
+
+### Changed
+
+- The minimum is iOS 18.0; it was iOS 17.0. CI runs the tests of the package and of the example
+  app on iOS 18.6, the oldest runtime they run on.
 
 ## [1.3.0] - 2026-11-14
 

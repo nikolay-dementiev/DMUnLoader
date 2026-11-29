@@ -30,6 +30,7 @@ version.
 | An added overload | additive, or breaking if an existing call now resolves to it or becomes ambiguous | minor or major |
 | Depending on a new major version of a dependency | breaking | major |
 | Raising the minimum version of a dependency within the same major | additive or breaking, see below | minor or major |
+| Raising the iOS floor to iOS 18, which CI tests | not breaking, see "Toolchain and platforms" | minor |
 | A CI or tool pin, such as a runner image or the SwiftLint version | none | patch, or no release |
 | A pure refactor | none | patch, or no release |
 | A crash that stops happening | breaking | major |
@@ -256,20 +257,22 @@ Under the rules above it would have needed a major version. The rules apply from
   (SE-0470): `DefaultDMLoadingViewProvider` conforms to `DMLoadingViewProvider` with `@MainActor`
   (`Sources/DMUnLoader/DMLoadingViewProvider.swift`, line 134). `ExistentialAny` is on in every
   target.
-- The declared platform is iOS 17.0. Raising the platform floor, or the `swift-tools-version`, is a
-  breaking change.
+- The declared platform is iOS 18.0. Raising the iOS floor to the minimum that the library supports
+  and tests in CI (iOS 18; CI runs iOS 18.6; maintainer decision of 2026-11-29) is not breaking: it
+  needs a minor version and a changelog entry under "Changed". Raising any other platform floor, or
+  the `swift-tools-version`, is a breaking change.
 - `.github/workflows/ci.yml` is the place that says what CI runs; this file does not restate it. The
   policy needs three facts. The oldest iOS runtime that CI runs a test on is iOS 18.6, for the
   tests of the package and of the example app. The tests of the package also run on iOS 26.5 and
   26.2. The `floor` job builds the library with Xcode 26.0.1, the oldest compiler line the manifest
-  allows, for iOS 17.0, and runs no test; its log is scanned for warnings in this repository's
+  allows, for iOS 18.0, and runs no test; its log is scanned for warnings in this repository's
   files.
 - A release is verified with the newest Xcode on the macos-26 runner image, and the declared
   floor, Xcode 26.0 with Swift 6.2, stays where it is.
 - "Oldest tested runtime" and "oldest supported version" are different statements. The supported
   version is a promise: the platform the manifest declares. The tested runtime is evidence: the
   oldest runtime that CI and the release steps run a test on. That is iOS 18.6 against a promise
-  of iOS 17.0.
+  of iOS 18.0.
 - A consumer of the package resolves the package, DMAction, DMCore and DMVariableBlurView, and
   nothing else: the libraries that only the tests use are not fetched for it.
   `Scripts/check-manifest.sh`

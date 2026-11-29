@@ -180,7 +180,7 @@ final class HUDControlsUITests: XCTestCase {
 
     // MARK: - Window level
 
-    /// UIKit does not order windows within one level, so this pins what iOS 17.5, 18.6 and 26.5
+    /// UIKit does not order windows within one level, so this pins what iOS 18.6 and 26.5
     /// do today: a host window shown later at the normal level covers a HUD at that level.
     func test_failureHUD_coverShownLater_normalLevel_coverTakesTheTap() {
         let app = launchExample(Launch.swiftUI + ["--cover-after-hud"])

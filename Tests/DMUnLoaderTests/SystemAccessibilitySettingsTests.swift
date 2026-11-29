@@ -13,7 +13,7 @@ import DMUnLoader
 /// which the HUD's window takes from the system's settings.
 ///
 /// SwiftUI reports a settable twin of each setting through the system's value (measured on
-/// iOS 17.5, 18.6 and 26.5), so a rendered view stands in for a device with the setting on.
+/// iOS 18.6 and 26.5), so a rendered view stands in for a device with the setting on.
 @MainActor
 final class SystemAccessibilitySettingsTests: XCTestCase {
 

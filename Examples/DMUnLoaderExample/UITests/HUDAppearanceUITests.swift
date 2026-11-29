@@ -128,9 +128,9 @@ private enum ScreenshotError: Error, CustomStringConvertible {
 enum ScreenshotReference {
     /// How far one colour channel of one pixel may be from its reference, out of 255.
     /// Every pixel has to be within it. Two runs on one machine give identical pictures;
-    /// the margin is for another machine's GPU, which draws the blur. Measured on iOS 17.5
-    /// and 26.5 with the defects this test exists for: without the blur 49 to 50 percent
-    /// of the pixels are further off than this, without the dim 68 to 69 percent.
+    /// the margin is for another machine's GPU, which draws the blur. Measured with the
+    /// defects this test exists for: without the blur 49 to 50 percent of the pixels are
+    /// further off than this, without the dim 68 to 69 percent.
     static let channelTolerance = 16
 
     /// A missing reference is recorded on a developer's machine, and the test fails once.
