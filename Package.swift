@@ -12,7 +12,7 @@ let package = Package(
     name: "DMUnLoader",
     defaultLocalization: "en",
     platforms: [
-        .iOS(.v17),
+        .iOS(.v18),
 //        .watchOS(.v7),
     ],
     products: [

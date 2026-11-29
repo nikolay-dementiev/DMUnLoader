@@ -328,7 +328,7 @@ jobs:
         run: |
           mkdir -p .build/results/ci
           swift build -v \
-            --triple arm64-apple-ios17.0-simulator \
+            --triple arm64-apple-ios18.0-simulator \
             --sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
             --product DMUnLoader \
             2>&1 | tee .build/results/ci/floor.log

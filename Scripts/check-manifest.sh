@@ -532,7 +532,7 @@ else
             echo "import PackageDescription"
             echo "let package = Package("
             echo "    name: \"Snippets\","
-            echo "    platforms: [.iOS(.v17)],"
+            echo "    platforms: [.iOS(.v18)],"
             echo "    products: [.library(name: \"Snippets\", targets: [$(printf '"%s", ' "${IOS_TARGETS[@]}")])],"
             echo "    dependencies: [.package(name: \"$MODULE\", path: \"$ROOT\")],"
             echo "    targets: ["
