@@ -51,12 +51,12 @@ jobs:
       - name: Read the DMDevKit revision
         id: devkit
         run: |
-          revision="$(python3 -c '
+          revision="$(python3 -I -c '
           import json
           pins = json.load(open("Tools/Package.resolved"))["pins"]
           print(next(pin["state"]["revision"] for pin in pins if pin["identity"] == "dmdevkit"))
           ')"
-          [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || { echo "No DMDevKit revision: '$revision'" >&2; exit 1; }
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || { echo "Tools/Package.resolved holds no DMDevKit revision of 40 hex digits" >&2; exit 1; }
           echo "DMDevKit revision: $revision"
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
       - name: Check out DMDevKit
