@@ -25,7 +25,9 @@ that DMDevKit provides (see "The tools").
 The checks are scripts in `Scripts/`, and CI runs them as you do, except
 `check-example-project.sh`, which needs XcodeGen, and `check-wrappers.sh`, which CI replaces by the
 command it forwards to, `swift run --quiet --package-path Tools devkit check-wrappers`, so that a
-fault of the script cannot turn the check into another one.
+fault of the script cannot turn the check into another one. Two checks have no script here and run
+straight from DMDevKit: `ci-changes --check-workflow` and `check-cli-docs`, described below the
+table.
 
 | Script | What it checks |
 |---|---|
@@ -50,8 +52,8 @@ a push to `main` need; `devkit.conf` names the jobs of the two groups, and the j
 `ci-changes --check-workflow`, that every job of `ci.yml` asks for the answer of its group. A change
 of documents only (a Markdown file, `LICENSE` or a file under `Documentation`,
 `DocumentationAndBluePrints` or `.agents`, none of them under `Sources`, `Tests`, `Examples`,
-`Fixtures`, `Tools`, `Scripts` or `.github`) skips the jobs that build and test the code (`test`,
-`example`, `floor`, `thread-sanitizer`), and a change of `.coderabbit.yaml` alone skips every job
+`Fixtures`, `Tools`, `Scripts` or `.github`) skips the heavy jobs, the test runs and the build with
+the oldest compiler (`test`, `example`, `floor`, `thread-sanitizer`), and a change of `.coderabbit.yaml` alone skips every job
 but `changes`. Any other path, a diff that cannot be made and every other event, a push of a version
 tag among them, run all of them. The
 [command reference on DMDevKit's main branch](https://github.com/nikolay-dementiev/DMDevKit/blob/main/Documentation/CLI.md)
@@ -192,7 +194,9 @@ A release starts from a tag that is the version itself, such as `1.1.0`, on a co
 merge first, then tag. Before the tag is pushed:
 
 1. The newest heading of `CHANGELOG.md` is `## [<version>] -` with the release date and the notes
-   under it. `Scripts/check-release.sh <version>` checks it.
+   under it. `Scripts/check-release.sh <version>` checks it. The `check-release` example in the
+   command line section of `README.md` moves to the new version in the same commit as the
+   heading, since that command fails for an older version.
 2. Every breaking change, as ENGINEERING.md defines it, needs a new major version, with no
    exception for a small one. A removed or changed line of the interface is one:
    `Scripts/check-api.sh --since <previous version>` lists them. A change of behaviour is another,
