@@ -17,6 +17,7 @@ A HUD for the loading, success and failure states of an iOS app, for SwiftUI and
 </p>
 
 - [What it is](#what-it-is)
+- [Command line](#command-line)
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Quick start](#quick-start)
@@ -57,6 +58,91 @@ When not to use it:
 - If your app must not contain a private API of the system. The default backdrop is the variable
   blur of DMVariableBlurView, which uses one, and DMUnLoader depends on DMVariableBlurView, so its
   code stays in your app whatever backdrop you choose. See [Backdrop](#backdrop).
+
+## Command line
+
+<!-- cli:begin -->
+The library has no command line tool. The commands below check this repository; they come from
+[DMDevKit](https://github.com/nikolay-dementiev/DMDevKit), at the release that
+`Tools/Package.resolved` pins. Run them from the root of a clone; each has a script of the same name
+in `Scripts/`. Their options, output and exit statuses are in
+[the command reference on DMDevKit's main branch](https://github.com/nikolay-dementiev/DMDevKit/blob/main/Documentation/CLI.md),
+which can be ahead of that release, and they have no JSON form yet. Before you run one on a branch
+of someone else, read [what such a run executes](CONTRIBUTING.md#the-checks).
+
+<details>
+<summary><code>lint</code>: SwiftLint at the pinned version</summary>
+
+```sh
+swift run --package-path Tools devkit lint
+```
+
+</details>
+<details>
+<summary><code>check-lint-contract</code>: the lint rules fire where they should</summary>
+
+```sh
+swift run --package-path Tools devkit check-lint-contract
+```
+
+</details>
+<details>
+<summary><code>check-lint-tool</code>: the lint tool is fetched safely</summary>
+
+```sh
+swift run --package-path Tools devkit check-lint-tool
+```
+
+</details>
+<details>
+<summary><code>prepare-simulator</code>: boot a simulator and print its identifier</summary>
+
+```sh
+swift run --package-path Tools devkit prepare-simulator "iPhone 17 Pro" 26.5
+```
+
+</details>
+<details>
+<summary><code>check-api</code>: the public interface matches the baseline</summary>
+
+```sh
+swift run --package-path Tools devkit check-api
+```
+
+</details>
+<details>
+<summary><code>check-release</code>: the changelog is ready for a version</summary>
+
+```sh
+swift run --package-path Tools devkit check-release 2.0.0
+```
+
+</details>
+<details>
+<summary><code>export-coverage</code>: the library coverage of a test run as LCOV, from its result bundle</summary>
+
+```sh
+swift run --package-path Tools devkit export-coverage .build/results/ci/package.xcresult DMUnLoader .build/results/ci/coverage.lcov
+```
+
+</details>
+<details>
+<summary><code>count-tests</code>: every test of the sources ran and passed, from a result bundle</summary>
+
+```sh
+swift run --package-path Tools devkit count-tests --label package .build/results/ci/package.xcresult 'Tests/*.swift'
+```
+
+</details>
+<details>
+<summary><code>check-wrappers</code>: the wrapper scripts forward to devkit</summary>
+
+```sh
+swift run --package-path Tools devkit check-wrappers
+```
+
+</details>
+<!-- cli:end -->
 
 ## Requirements
 
