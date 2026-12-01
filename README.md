@@ -749,8 +749,7 @@ of someone else, read [what such a run executes](CONTRIBUTING.md#the-checks).
 `export-coverage` and `count-tests` read the result bundle of a package test run. Make it with the
 test command of [Build and test](CONTRIBUTING.md#build-and-test), adding
 `-resultBundlePath .build/results/ci/package.xcresult`; the command has `-enableCodeCoverage YES`,
-which `export-coverage` needs. A bundle that Xcode 27.1 wrote holds no coverage archive, so
-`export-coverage` needs an Xcode 26.
+which `export-coverage` needs.
 
 <details>
 <summary><code>lint</code>: SwiftLint at the pinned version</summary>
