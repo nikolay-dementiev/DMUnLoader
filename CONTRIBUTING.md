@@ -43,7 +43,19 @@ fault of the script cannot turn the check into another one.
 | `Scripts/check-example-project.sh` | that the example's Xcode project matches its XcodeGen spec |
 | `Scripts/test-example.sh <simulator udid>` | the example's tests, below; `--build` builds them with no simulator and `--no-build <simulator udid>` runs a build that `--build` made |
 | `Scripts/check-example-results.sh <family> <bundle>...` | that the runs of the example held as many tests as its sources have test methods and skipped only what may skip on that device (family `phone`: the two tests that need a second scene; `pad`: nothing, and both ran and passed); `Scripts/test-example.sh` runs it after its last group, and `--self-test` runs the cases of its reader |
-| `Scripts/ci-changes.sh <event> <base sha> <ref>` | not a check of the code: it decides which jobs of CI a pull request or a push to main needs, from the paths it changes (`git diff --no-renames` against the base, which for a push is the commit it replaced, with `core.quotePath=false` so that a name which is not ASCII stays whole). A pull request that touches only documents (`*.md` outside the code directories, `Documentation`, `LICENSE`, `DocumentationAndBluePrints`, `.agents`) skips the jobs that build and test the code (`test`, `example`, `floor`, `thread-sanitizer`); one that touches only `.coderabbit.yaml` skips every job; any other path, an empty list, a diff that cannot be made and every event but a pull request or a push run all of them. A push is filtered only on `refs/heads/main`: a push to any other ref (a version tag included, which is how the release reaches CI), a base of 40 zeros or one that is not a commit of the clone runs all of them. `--self-test` runs the decision on lists of paths, the job table of `ci.yml` and the real diff on a scratch repository, and the `changes` job runs it |
+
+CI does not run every job for every change. Its `changes` job asks the `ci-changes` command of
+DMDevKit, at the revision that `Tools/Package.resolved` pins, what the paths of a pull request or of
+a push to `main` need; `devkit.conf` names the jobs of the two groups, and the job first proves, with
+`ci-changes --check-workflow`, that every job of `ci.yml` asks for the answer of its group. A change
+of documents only (a Markdown file, `LICENSE` or a file under `Documentation`,
+`DocumentationAndBluePrints` or `.agents`, none of them under `Sources`, `Tests`, `Examples`,
+`Fixtures`, `Tools`, `Scripts` or `.github`) skips the jobs that build and test the code (`test`,
+`example`, `floor`, `thread-sanitizer`), and a change of `.coderabbit.yaml` alone skips every job
+but `changes`. Any other path, a diff that cannot be made and every other event, a push of a version
+tag among them, run all of them. The
+[command reference on DMDevKit's main branch](https://github.com/nikolay-dementiev/DMDevKit/blob/main/Documentation/CLI.md)
+has the exact rules.
 
 CI keeps the packages that a job fetches and the tools that it builds from one run to the next, with
 `actions/cache`: the `SourcePackages` of the package scheme (in the `lint` job, the one under its own
@@ -82,7 +94,7 @@ finds with git, so run them in a clone, and runs
 paths that CI and this file name stay as they were. A relative path in an argument is relative to
 the root. The other scripts of `Scripts/` have not moved: `check-manifest.sh`,
 `check-warnings.sh`, `coverage-gate.sh`, `test-example.sh`, `check-example-project.sh`,
-`check-example-results.sh`, `ci-changes.sh` and the two `analyze_*` scripts.
+`check-example-results.sh` and the two `analyze_*` scripts.
 
 - `Tools/Package.swift` is a package of its own. It pins a release of DMDevKit, and
   `Tools/Package.resolved` pins its commit; Dependabot proposes the newer releases. SwiftPM reads
@@ -90,10 +102,10 @@ the root. The other scripts of `Scripts/` have not moved: `check-manifest.sh`,
   fetch DMDevKit.
 - `devkit.conf` holds the settings of this repository that the commands read: the module and the
   library folder, the compiler flags of the interface check, the lint rules and the folder of their
-  fixtures, that the repository has no pod (`COCOAPODS`), and the list of the wrappers
-  (`WRAPPERS`). Each setting is written there once, except the compiler flags: `SWIFT_FLAGS`
-  repeats what `Package.swift` sets, and no check compares the two, so change both. A change to a
-  command is a change to DMDevKit.
+  fixtures, that the repository has no pod (`COCOAPODS`), the list of the wrappers (`WRAPPERS`)
+  and the two groups of CI jobs (`CI_LIGHT_JOBS`, `CI_HEAVY_JOBS`). Each setting is written there
+  once, except the compiler flags: `SWIFT_FLAGS` repeats what `Package.swift` sets, and no check
+  compares the two, so change both. A change to a command is a change to DMDevKit.
 - The first run builds `devkit`, takes several seconds and prints the lines that SwiftPM writes
   while it fetches DMDevKit; each next run adds a second or two to the script, the cost of
   `swift run` itself. If `swift run` itself fails, a fetch or a build, the script ends with its
