@@ -4,7 +4,7 @@ A HUD for the loading, success and failure states of an iOS app, for SwiftUI and
 
 [![CI](https://github.com/nikolay-dementiev/DMUnLoader/actions/workflows/ci.yml/badge.svg)](https://github.com/nikolay-dementiev/DMUnLoader/actions/workflows/ci.yml)
 [![Swift 6.2+](https://img.shields.io/badge/Swift-6.2%2B-orange?style=flat-square)](#requirements)
-[![Platforms](https://img.shields.io/badge/Platforms-iOS_17%2B-yellowgreen?style=flat-square)](#requirements)
+[![Platforms](https://img.shields.io/badge/Platforms-iOS_18%2B-yellowgreen?style=flat-square)](#requirements)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 [![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2Fnikolay-dementiev%2FDMUnLoader.svg?type=shield)](https://app.fossa.com/projects/git%2Bgithub.com%2Fnikolay-dementiev%2FDMUnLoader?ref=badge_shield)
 [![Commit activity](https://img.shields.io/github/commit-activity/y/nikolay-dementiev/DMUnLoader)](https://github.com/nikolay-dementiev/DMUnLoader/graphs/commit-activity)
