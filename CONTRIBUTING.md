@@ -57,6 +57,10 @@ tag among them, run all of them. The
 [command reference on DMDevKit's main branch](https://github.com/nikolay-dementiev/DMDevKit/blob/main/Documentation/CLI.md)
 has the exact rules.
 
+The `lint` job also checks the command line section of the README, with no script of its own:
+`swift run --quiet --package-path Tools devkit check-cli-docs` fails when a command that `WRAPPERS`
+lists has no entry there.
+
 CI keeps the packages that a job fetches and the tools that it builds from one run to the next, with
 `actions/cache`: the `SourcePackages` of the package scheme (in the `lint` job, the one under its own
 derived data directory), the `.build/example-packages` of the example, and `Tools/.build`. The key is

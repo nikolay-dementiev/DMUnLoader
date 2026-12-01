@@ -116,6 +116,11 @@ jobs:
       # forwarded to another command would turn the step into that command and leave it green.
       - name: Check that the wrappers forward to devkit
         run: swift run --quiet --package-path Tools devkit check-wrappers
+      # Every command that WRAPPERS of devkit.conf lists needs its entry in the command line section
+      # of README.md. The check runs code of the branch, as the steps above do: this job has no
+      # secrets and a token that can only read.
+      - name: Check the command line section of the README
+        run: swift run --quiet --package-path Tools devkit check-cli-docs
       # The analyzer rules, unused_import among them, read the compiler invocations of a full build.
       - name: Build the library for the analyzer
         run: |
