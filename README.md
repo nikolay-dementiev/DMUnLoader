@@ -4,7 +4,7 @@ A HUD for the loading, success and failure states of an iOS app, for SwiftUI and
 
 [![CI](https://github.com/nikolay-dementiev/DMUnLoader/actions/workflows/ci.yml/badge.svg)](https://github.com/nikolay-dementiev/DMUnLoader/actions/workflows/ci.yml)
 [![Swift 6.2+](https://img.shields.io/badge/Swift-6.2%2B-orange?style=flat-square)](#requirements)
-[![Platforms](https://img.shields.io/badge/Platforms-iOS_17%2B-yellowgreen?style=flat-square)](#requirements)
+[![Platforms](https://img.shields.io/badge/Platforms-iOS_18%2B-yellowgreen?style=flat-square)](#requirements)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 [![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2Fnikolay-dementiev%2FDMUnLoader.svg?type=shield)](https://app.fossa.com/projects/git%2Bgithub.com%2Fnikolay-dementiev%2FDMUnLoader?ref=badge_shield)
 [![Commit activity](https://img.shields.io/github/commit-activity/y/nikolay-dementiev/DMUnLoader)](https://github.com/nikolay-dementiev/DMUnLoader/graphs/commit-activity)
@@ -25,6 +25,7 @@ A HUD for the loading, success and failure states of an iOS app, for SwiftUI and
 - [Behaviour your app must know](#behaviour-your-app-must-know)
 - [Signposts](#signposts)
 - [Example app and tests](#example-app-and-tests)
+- [Command line](#command-line)
 - [Versions and migration](#versions-and-migration)
 - [Known issues](#known-issues)
 - [The family](#the-family)
@@ -733,6 +734,96 @@ How the package is tested:
   package and every Swift block of this README, of the documentation catalog and of the
   migration guide, builds the documentation, runs the tests under the Thread Sanitizer, and
   fails below a coverage floor.
+
+## Command line
+
+<!-- cli:begin -->
+The library has no command line tool. The commands below check this repository; they come from
+[DMDevKit](https://github.com/nikolay-dementiev/DMDevKit), at the release that
+`Tools/Package.resolved` pins. Run them from the root of a clone; each has a script of the same name
+in `Scripts/`. Their options, output and exit statuses are in
+[the command reference on DMDevKit's main branch](https://github.com/nikolay-dementiev/DMDevKit/blob/main/Documentation/CLI.md),
+which can be ahead of that release, and they have no JSON form yet. Before you run one on a branch
+of someone else, read [what such a run executes](CONTRIBUTING.md#the-checks).
+
+`export-coverage` and `count-tests` read the result bundle of a package test run. Make it with the
+test command of [Build and test](CONTRIBUTING.md#build-and-test), adding
+`-resultBundlePath .build/results/ci/package.xcresult`; the command has `-enableCodeCoverage YES`,
+which `export-coverage` needs.
+
+<details>
+<summary><code>lint</code>: SwiftLint at the pinned version</summary>
+
+```sh
+swift run --package-path Tools devkit lint
+```
+
+</details>
+<details>
+<summary><code>check-lint-contract</code>: the lint rules fire where they should</summary>
+
+```sh
+swift run --package-path Tools devkit check-lint-contract
+```
+
+</details>
+<details>
+<summary><code>check-lint-tool</code>: the lint tool is fetched safely</summary>
+
+```sh
+swift run --package-path Tools devkit check-lint-tool
+```
+
+</details>
+<details>
+<summary><code>prepare-simulator</code>: boot a simulator and print its identifier</summary>
+
+```sh
+swift run --package-path Tools devkit prepare-simulator "iPhone 17 Pro" 26.5
+```
+
+</details>
+<details>
+<summary><code>check-api</code>: the public interface matches the baseline</summary>
+
+```sh
+swift run --package-path Tools devkit check-api
+```
+
+</details>
+<details>
+<summary><code>check-release</code>: the changelog is ready for a version</summary>
+
+```sh
+swift run --package-path Tools devkit check-release 2.0.0
+```
+
+</details>
+<details>
+<summary><code>export-coverage</code>: the library coverage of a test run as LCOV, from its result bundle</summary>
+
+```sh
+swift run --package-path Tools devkit export-coverage .build/results/ci/package.xcresult DMUnLoader .build/results/ci/coverage.lcov
+```
+
+</details>
+<details>
+<summary><code>count-tests</code>: every test of the sources ran and passed, from a result bundle</summary>
+
+```sh
+swift run --package-path Tools devkit count-tests --label package .build/results/ci/package.xcresult 'Tests/*.swift'
+```
+
+</details>
+<details>
+<summary><code>check-wrappers</code>: the wrapper scripts forward to devkit</summary>
+
+```sh
+swift run --package-path Tools devkit check-wrappers
+```
+
+</details>
+<!-- cli:end -->
 
 ## Versions and migration
 
