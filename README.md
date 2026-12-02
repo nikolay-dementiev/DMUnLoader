@@ -751,6 +751,10 @@ test command of [Build and test](CONTRIBUTING.md#build-and-test), adding
 `-resultBundlePath .build/results/ci/package.xcresult`; the command has `-enableCodeCoverage YES`,
 which `export-coverage` needs.
 
+`check-warnings` reads the log of a build that compiled the sources, so a second run on a built tree
+is refused (status 2). Make the log with the same test command, with `clean` before `test` and
+`2>&1 | tee .build/results/ci/package.log` at the end, after `mkdir -p .build/results/ci`.
+
 <details>
 <summary><code>lint</code>: SwiftLint at the pinned version</summary>
 
@@ -820,6 +824,14 @@ swift run --package-path Tools devkit count-tests --label package .build/results
 
 ```sh
 swift run --package-path Tools devkit check-wrappers
+```
+
+</details>
+<details>
+<summary><code>check-warnings</code>: a build log holds no warning from this repository's files</summary>
+
+```sh
+swift run --package-path Tools devkit check-warnings .build/results/ci/package.log
 ```
 
 </details>

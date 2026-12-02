@@ -218,11 +218,6 @@ jobs:
           xcodebuild -version
           xcrun simctl list runtimes
           xcodebuild -showdestinations -scheme DMUnLoader
-      # A scan that never fails looks the same as a clean build, so it is tried on canned logs
-      # first: a warning through every path the checkout is printed by, and a build that compiled
-      # nothing. It needs no build.
-      - name: Check the warning scan
-        run: Scripts/check-warnings.sh --self-test
       # A generic destination builds every architecture of the SDK; the simulator is arm64, and
       # the tests built for it before, so one architecture is built here. A cell that has its
       # simulator already builds for that one. The runner is fresh, so there is nothing to clean.
