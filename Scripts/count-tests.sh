@@ -12,5 +12,5 @@
 # progress of `swift run` off standard error. Scripts/check-wrappers.sh checks all of this.
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$ROOT" || exit 70
+cd "$ROOT" || exit 2
 exec swift run --quiet --package-path Tools devkit count-tests "$@"
