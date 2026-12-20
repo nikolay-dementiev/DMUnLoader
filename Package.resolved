@@ -1,5 +1,5 @@
 {
-  "originHash" : "8b3395f67cc6c6aabd230fa17725a6996214c6fd83215346d83d4524b2834a73",
+  "originHash" : "329d6206ade167657e313640e3b3218db4436ae580720c17f3309ba6d006a9b8",
   "pins" : [
     {
       "identity" : "dmaction",
@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/pointfreeco/swift-snapshot-testing",
       "state" : {
-        "revision" : "28e5de025e3fd98991791bfbf83023ab3708da03",
-        "version" : "1.19.6"
+        "revision" : "1488390b0735e726564b948bf08b384398bdab5c",
+        "version" : "1.19.7"
       }
     },
     {
