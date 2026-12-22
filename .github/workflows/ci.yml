@@ -570,6 +570,27 @@ jobs:
         run: Scripts/test-example.sh --no-build "$SIMULATOR" .build/results/ci/example
       - name: No warning from this repository
         run: Scripts/check-warnings.sh .build/results/ci/example/build-for-testing.log
+      # A picture of the example for a person to look at, kept once a week and on a manual run, on
+      # the newest cell only: it reuses the build and the simulator above. The failure HUD stays on
+      # the screen (--auto-hide 600), so the screen stands still, which a spinner would never do.
+      # The timeout is long because a loaded runner can take more than 16 seconds to settle.
+      - name: Take a picture of the example
+        id: picture
+        if: matrix.os == '26.5' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        run: |
+          mkdir -p .build/results/ci/example-picture
+          Scripts/launch-example.sh --udid "$SIMULATOR" \
+            --app .build/example/Build/Products/Debug-iphonesimulator/DMUnLoaderExample.app \
+            --screenshot .build/results/ci/example-picture/example.png --timeout 120 --terminate \
+            -- --auto-hide 600 --initial-state failure
+      # Also after a screen that never stood still, which leaves its last frame as example.unsettled.png.
+      - name: Upload the picture of the example
+        if: ${{ !cancelled() && steps.picture.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: example-picture
+          path: .build/results/ci/example-picture
+          if-no-files-found: error
       - name: Upload the result bundles
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
