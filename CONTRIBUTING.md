@@ -20,6 +20,10 @@ version; the oldest runtime that a test runs on is iOS 18.6.
 uses, creates its device when the image has none, and prints the udid. It is one of the scripts
 that DMDevKit provides (see "The tools").
 
+`Scripts/launch-example.sh --udid <udid> [--screenshot <file.png>] [-- <example arguments>]` builds the
+example, starts it on that simulator and, with `--screenshot`, saves a picture once the screen stands
+still (see "The example app" for the arguments).
+
 ## The checks
 
 The checks are scripts in `Scripts/`, and CI runs them as you do, except
@@ -34,7 +38,7 @@ table.
 | `Scripts/lint.sh` | SwiftLint, at the version pinned in `.swiftlint.yml`. The first run fetches that version into `.build/tools` and checks its checksum; runs at once on one checkout do not disturb each other. `--analyze <xcodebuild log>` also runs the analyzer rules, which CI does on the log of a build of the library |
 | `Scripts/check-lint-contract.sh` | that the lint rules fire where they should: it lints the fixtures of `Fixtures/Lint` where their folder says (the root as files of the library, `Domain/`, `Presentation/` and `Adapters/` as files of that folder, `Outside/` outside the library) and compares the diagnostics of the rules named in `devkit.conf` with the ones each line expects |
 | `Scripts/check-lint-tool.sh` | that the helper which fetches SwiftLint (DMDevKit's `swiftlint-tool.sh`) is safe to run twice at once: with a fake archive and shims for `unzip`, `curl` and `mv` it checks that the tool stays whole while another run unpacks and is replaced by a rename, that two first-time runs both succeed, that a wrong checksum never reaches the unpack, and that a failed download or unpack leaves no part file and no unpack folder behind |
-| `Scripts/check-wrappers.sh` | that the ten scripts which `WRAPPERS` in `devkit.conf` lists forward to `devkit` faithfully (`lint`, `check-lint-contract`, `check-lint-tool`, `prepare-simulator`, `check-api`, `check-release`, `export-coverage`, `count-tests`, `check-warnings` and this one): `devkit check-wrappers` copies each into a scratch repository whose path holds a space and, with a shim in place of `swift`, checks the command and the arguments that reach `devkit`, the directory, the exit status and both standard streams, that the script ends in an `exec`, that `DEVELOPER_DIR` and standard input reach `swift` as the caller had them, that the first line is `#!/bin/bash`, and that each script works from any directory. Without `WRAPPERS` it ends with status 2 |
+| `Scripts/check-wrappers.sh` | that the eleven scripts which `WRAPPERS` in `devkit.conf` lists forward to `devkit` faithfully (`lint`, `check-lint-contract`, `check-lint-tool`, `prepare-simulator`, `launch-example`, `check-api`, `check-release`, `export-coverage`, `count-tests`, `check-warnings` and this one): `devkit check-wrappers` copies each into a scratch repository whose path holds a space and, with a shim in place of `swift`, checks the command and the arguments that reach `devkit`, the directory, the exit status and both standard streams, that the script ends in an `exec`, that `DEVELOPER_DIR` and standard input reach `swift` as the caller had them, that the first line is `#!/bin/bash`, and that each script works from any directory. Without `WRAPPERS` it ends with status 2 |
 | `Scripts/check-api.sh` | the public interface against `Fixtures/API/public-interface.txt`; `--self-test` runs the cases of its normalisation, which DMDevKit carries; `--since <ref>` prints, without a compiler, the lines the baseline lost, changed or gained since a git ref such as a release tag. A deliberate change of the public API runs it with `--update` and commits the new baseline in the same commit; the message of a failed comparison names `devkit check-api --update`, which is this script |
 | `Scripts/check-manifest.sh` | the manifest, installation by version, the consumer fixture, and every Swift block of `README.md`, of the documentation catalog and of `Documentation/Migration-2.0.md`, each on its own, in Swift 6 and Swift 5 mode: a manifest block is evaluated, every other block compiled. A warning in a compiled block fails it too; a manifest block is only evaluated, so a warning in it is not checked. Installation by version is the manifest block of `README.md`, pointed at a tagged copy and built for the iOS simulator on a cache of its own; its `Package.resolved` must hold this package, DMAction, DMCore and DMVariableBlurView and nothing else, so a library that only the tests use is not fetched for a consumer. `--self-test` runs the cases of the readers of the README and of `Package.resolved` |
 | `Scripts/coverage-gate.sh <result bundle>` | the line coverage of the library against its floor |
@@ -91,8 +95,9 @@ the safer place to see it work.
 ## The tools
 
 `Scripts/lint.sh`, `Scripts/check-lint-contract.sh`, `Scripts/check-lint-tool.sh`,
-`Scripts/prepare-simulator.sh`, `Scripts/check-api.sh`, `Scripts/check-release.sh`,
-`Scripts/export-coverage.sh`, `Scripts/count-tests.sh`, `Scripts/check-warnings.sh` and
+`Scripts/prepare-simulator.sh`, `Scripts/launch-example.sh`, `Scripts/check-api.sh`,
+`Scripts/check-release.sh`, `Scripts/export-coverage.sh`, `Scripts/count-tests.sh`,
+`Scripts/check-warnings.sh` and
 `Scripts/check-wrappers.sh` are wrappers of [DMDevKit](https://github.com/nikolay-dementiev/DMDevKit), the tooling that DMAction,
 DMVariableBlurView and DMUnLoader are to share. Each goes to the repository root, which `devkit`
 finds with git, so run them in a clone, and runs

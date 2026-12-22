@@ -8,6 +8,8 @@ details are in [ENGINEERING.md](ENGINEERING.md) and [CONTRIBUTING.md](CONTRIBUTI
 - Add no dependency without the maintainer's approval.
 - Test through the public API: no `@testable import` in a new test. Every new test must be able to
   fail: name the change to the code that it fails on.
+- To see the example app in a state, run `Scripts/launch-example.sh` on a booted simulator; its
+  arguments are in CONTRIBUTING.md, "The example app".
 - Keep the build free of warnings, and run `Scripts/lint.sh` and `Scripts/check-api.sh` before a
   pull request.
 - The library's own code never terminates the process: no `fatalError`, no force unwrap, no
