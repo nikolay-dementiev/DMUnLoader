@@ -5,7 +5,7 @@ import SwiftUI
 struct ArgumentProblemApp: App {
     var body: some Scene {
         WindowGroup {
-            ArgumentProblemView(text: LaunchOptions.current.rejection ?? "")
+            ArgumentProblemView(text: LaunchOptions.current.rejection ?? "A launch argument cannot be honoured.")
         }
     }
 }

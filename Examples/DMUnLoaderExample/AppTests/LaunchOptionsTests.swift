@@ -78,7 +78,7 @@ final class LaunchOptionsTests: XCTestCase {
         )
     }
 
-    func test_initialState_valueIsCaseSensitive() {
+    func test_initialState_capitalisedValue_isRejected() {
         let sut = makeSUT(["--initial-state", "Loading"])
 
         XCTAssertNil(sut.initialState, "only the lower-case words name a state")

@@ -95,7 +95,7 @@ public struct LaunchOptions: Sendable {
         rejection = Self.rejection(
             ofInitialState: initialStateWord,
             given: arguments.contains("--initial-state"),
-            mode: arguments.contains("--uikit") ? "--uikit" : (arguments.contains("--custom-manager") ? "--custom-manager" : nil)
+            mode: integration == .uiKit ? "--uikit" : (usesCustomManager ? "--custom-manager" : nil)
         )
         retryCountsOnly = arguments.contains("--retry-counts-only")
         failureWithRetryWaits = arguments.contains("--failure-with-retry-waits")
