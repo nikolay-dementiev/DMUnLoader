@@ -162,7 +162,8 @@ screen, with or without `--auto-hide` (a success or a failure then leaves after 
 2 seconds). It also works with `--injected`. With `--uikit` or `--custom-manager`, without a
 value, or with another value, the app shows a text that names the argument and the value in
 place of the demo. A loading HUD never stands still, so `launch-example --screenshot` ends
-with status 1 for it.
+with status 1 for it. `--auto-hide <seconds>` closes a HUD after that many seconds, so
+`--auto-hide 600` keeps one on the screen long enough for a picture.
 
 The Xcode project is generated with XcodeGen 2.45.3 from
 `Examples/DMUnLoaderExample/project.yml`, and both are committed. Change the spec, not the
