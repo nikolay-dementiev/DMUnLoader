@@ -152,6 +152,13 @@ classes in one group per scene delegate, with the app uninstalled before each gr
 test class launches the modes of one group only, and the script refuses a class that no
 group names. CI runs the same script on iOS 26.5 and 18.6.
 
+`--initial-state loading|success|failure` starts the SwiftUI example with that HUD already on
+screen, with or without `--auto-hide` (a success or a failure then leaves after the default
+2 seconds). It also works with `--injected`. With `--uikit` or `--custom-manager`, without a
+value, or with another value, the app shows a text that names the argument and the value in
+place of the demo. A loading HUD never stands still, so `launch-example --screenshot` ends
+with status 1 for it.
+
 The Xcode project is generated with XcodeGen 2.45.3 from
 `Examples/DMUnLoaderExample/project.yml`, and both are committed. Change the spec, not the
 project, and run `Scripts/check-example-project.sh` before you commit.
