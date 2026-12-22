@@ -7,7 +7,7 @@ import DMUnLoader
 /// which shows the HUD over the scene of the window the view is in.
 struct InjectedManagerExampleApp: App {
     @StateObject private var loadingManager = DMLoadingManagerMain(
-        state: .none,
+        state: LaunchOptions.current.initialState?.loadableType ?? .none,
         settings: ExampleLoadingSettings(autoHideDelay: LaunchOptions.current.autoHideDelay ?? .seconds(2))
     )
 

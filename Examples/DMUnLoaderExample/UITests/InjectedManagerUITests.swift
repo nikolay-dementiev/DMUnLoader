@@ -25,4 +25,13 @@ final class InjectedManagerUITests: XCTestCase {
     func test_failureHUD_injected_close_hidesTheHUDOnly() {
         assertCloseHidesTheHUDOnly(launchArguments: Launch.injected)
     }
+
+    func test_initialState_injected_success_showsTheMessageAtLaunch() {
+        let app = launchExample(Launch.injected + ["--initial-state", "success"])
+
+        XCTAssertTrue(
+            app.staticTexts["Loaded"].appears(within: Wait.launch),
+            "the manager that the app owns starts in the state that the launch names"
+        )
+    }
 }
