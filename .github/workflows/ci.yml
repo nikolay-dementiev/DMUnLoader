@@ -583,7 +583,7 @@ jobs:
             --app .build/example/Build/Products/Debug-iphonesimulator/DMUnLoaderExample.app \
             --screenshot .build/results/ci/example-picture/example.png --timeout 120 --terminate \
             -- --auto-hide 600 --initial-state failure
-      # Also after a screen that never stood still, which leaves its last frame as example.unsettled.png.
+      # Also after a screen that never stood still, which leaves its last frame as example.png.unsettled.png.
       - name: Upload the picture of the example
         if: ${{ !cancelled() && steps.picture.outcome != 'skipped' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
