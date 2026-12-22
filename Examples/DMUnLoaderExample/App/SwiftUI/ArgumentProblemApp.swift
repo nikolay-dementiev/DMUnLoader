@@ -37,5 +37,8 @@ struct ArgumentProblemView: View {
 }
 
 #Preview("Mode that cannot honour it") {
-    ArgumentProblemView(text: "--initial-state loading cannot be used with --uikit: that launch has no manager of the app to start in a state.")
+    ArgumentProblemView(
+        text: "--initial-state loading cannot be used with --uikit: "
+            + "that launch has no manager of the app to start in a state."
+    )
 }

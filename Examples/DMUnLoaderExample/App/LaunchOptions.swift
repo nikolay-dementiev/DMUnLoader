@@ -7,8 +7,11 @@ import Foundation
 public struct LaunchOptions: Sendable {
     /// The state `--initial-state` names.
     public enum InitialState: String, Sendable, CaseIterable {
+        /// The loading HUD, which never ends by itself.
         case loading
+        /// The success HUD with the message "Loaded".
         case success
+        /// The failure HUD of the demo.
         case failure
     }
 
@@ -76,6 +79,7 @@ public struct LaunchOptions: Sendable {
     /// text sizes, so that its card has to scroll.
     let usesLongMessages: Bool
 
+    /// Reads the arguments of one launch, `ProcessInfo.processInfo.arguments` in the app.
     public init(arguments: [String]) {
         integration = arguments.contains("--uikit") ? .uiKit : .swiftUI
         usesCustomManager = arguments.contains("--custom-manager")
@@ -127,7 +131,8 @@ public struct LaunchOptions: Sendable {
             return "--initial-state does not know the value \"\(word)\". Use one of: \(accepted)."
         }
         if let mode {
-            return "--initial-state \(word) cannot be used with \(mode): that launch has no manager of the app to start in a state."
+            return "--initial-state \(word) cannot be used with \(mode): "
+                + "that launch has no manager of the app to start in a state."
         }
         return nil
     }
