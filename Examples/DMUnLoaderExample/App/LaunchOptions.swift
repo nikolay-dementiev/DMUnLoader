@@ -50,6 +50,10 @@ public struct LaunchOptions: Sendable {
     /// before the HUD window exists. It needs no `--auto-hide`: without it the manager has its
     /// default settings, so a success or a failure leaves after the default delay.
     public let initialState: InitialState?
+    /// A text that names a launch argument the example cannot honour (`--initial-state` without
+    /// a value, with an unknown value, or in a mode that has no manager of the app to start in a
+    /// state). The app shows it in place of the demo screen, so a wrong argument is never ignored.
+    public let rejection: String?
     /// `--retry-counts-only` makes Retry count the retry and leave the failure on screen,
     /// instead of starting the work again, so a test sees what Retry does to the HUD itself.
     let retryCountsOnly: Bool
@@ -82,7 +86,13 @@ public struct LaunchOptions: Sendable {
         showsAccessibilityTree = arguments.contains("--accessibility-tree")
         autoHideDelay = Self.seconds(after: "--auto-hide", in: arguments)
         loadingDuration = Self.seconds(after: "--loading-duration", in: arguments) ?? .seconds(3)
-        initialState = Self.word(after: "--initial-state", in: arguments).flatMap(InitialState.init(rawValue:))
+        let initialStateWord = Self.word(after: "--initial-state", in: arguments)
+        initialState = initialStateWord.flatMap(InitialState.init(rawValue:))
+        rejection = Self.rejection(
+            ofInitialState: initialStateWord,
+            given: arguments.contains("--initial-state"),
+            mode: arguments.contains("--uikit") ? "--uikit" : (arguments.contains("--custom-manager") ? "--custom-manager" : nil)
+        )
         retryCountsOnly = arguments.contains("--retry-counts-only")
         failureWithRetryWaits = arguments.contains("--failure-with-retry-waits")
         coverAfterHUD = arguments.contains("--cover-after-hud")
@@ -92,12 +102,34 @@ public struct LaunchOptions: Sendable {
         usesLongMessages = arguments.contains("--long-messages")
     }
 
-    /// The word that stands after `flag`, or `nil` when the flag is absent or last.
+    /// The word that stands after `flag`, or `nil` when the flag is absent, last, or followed by
+    /// another argument (a word that starts with `--` is never the value of a flag).
     private static func word(after flag: String, in arguments: [String]) -> String? {
-        guard let index = arguments.firstIndex(of: flag), arguments.indices.contains(index + 1) else {
+        guard let index = arguments.firstIndex(of: flag),
+              arguments.indices.contains(index + 1),
+              !arguments[index + 1].hasPrefix("--") else {
             return nil
         }
         return arguments[index + 1]
+    }
+
+    /// Why `--initial-state` cannot be honoured, naming the argument and the value, or `nil`.
+    /// `mode` is the argument of a launch mode that has no manager of the app to start in a state.
+    private static func rejection(ofInitialState word: String?, given: Bool, mode: String?) -> String? {
+        guard given else {
+            return nil
+        }
+        let accepted = InitialState.allCases.map(\.rawValue).joined(separator: ", ")
+        guard let word else {
+            return "--initial-state needs a value: \(accepted)."
+        }
+        guard InitialState(rawValue: word) != nil else {
+            return "--initial-state does not know the value \"\(word)\". Use one of: \(accepted)."
+        }
+        if let mode {
+            return "--initial-state \(word) cannot be used with \(mode): that launch has no manager of the app to start in a state."
+        }
+        return nil
     }
 
     private static func seconds(after flag: String, in arguments: [String]) -> Duration? {
