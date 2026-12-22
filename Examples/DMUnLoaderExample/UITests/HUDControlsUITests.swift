@@ -304,6 +304,36 @@ final class HUDControlsUITests: XCTestCase {
         )
     }
 
+    // MARK: - A wrong launch argument
+
+    func test_initialState_unknownValue_showsTheTextInPlaceOfTheDemoScreen() {
+        let app = launchExample(["--initial-state", "bogus"])
+        let problem = app.staticTexts[DemoIdentifier.argumentProblem]
+
+        XCTAssertTrue(problem.appears(within: Wait.launch), "the app says what is wrong")
+        XCTAssertTrue(problem.label.contains("--initial-state"), "the text names the argument: \(problem.label)")
+        XCTAssertTrue(problem.label.contains("bogus"), "the text names the value: \(problem.label)")
+        XCTAssertFalse(app.buttons[DemoIdentifier.content].exists, "the demo screen is not shown")
+    }
+
+    func test_initialState_noValue_showsTheTextInPlaceOfTheDemoScreen() {
+        let app = launchExample(["--initial-state"])
+        let problem = app.staticTexts[DemoIdentifier.argumentProblem]
+
+        XCTAssertTrue(problem.appears(within: Wait.launch), "the app says what is wrong")
+        XCTAssertTrue(problem.label.contains("--initial-state"), "the text names the argument: \(problem.label)")
+        XCTAssertFalse(app.buttons[DemoIdentifier.content].exists, "the demo screen is not shown")
+    }
+
+    func test_initialState_inAModeThatCannotHonourIt_showsTheTextInPlaceOfTheDemoScreen() {
+        let app = launchExample(["--uikit", "--initial-state", "loading"])
+        let problem = app.staticTexts[DemoIdentifier.argumentProblem]
+
+        XCTAssertTrue(problem.appears(within: Wait.launch), "the app says what is wrong")
+        XCTAssertTrue(problem.label.contains("--uikit"), "the text names the mode: \(problem.label)")
+        XCTAssertFalse(app.staticTexts["Loading..."].exists, "no HUD is shown for an argument that is not honoured")
+    }
+
     // MARK: - Helpers
 
     /// With nothing drawn outside the card, a tap there still hides the failure and reaches

@@ -16,6 +16,8 @@ enum DemoIdentifier {
     /// The number of HUD windows in the connected scenes, which `--accessibility-tree` shows in the counters window.
     static let hudWindowCount = "hudWindowCount"
     static let constructionWitness = "constructionWitness"
+    /// The text that replaces the demo screen when a launch argument is wrong.
+    static let argumentProblem = "argumentProblem"
 }
 
 /// The texts of the demo screen, so a test compares against the text the app builds.
