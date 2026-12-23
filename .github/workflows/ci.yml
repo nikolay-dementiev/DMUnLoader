@@ -84,12 +84,27 @@ jobs:
           set -o pipefail
           .dmdevkit/Sources/devkit/Resources/run.sh ci-changes "$EVENT" "$BASE" "$REF" | tee -a "$GITHUB_OUTPUT"
 
-  lint:
-    name: lint
+  # The small checks of the repository in one job. Each of them ran for one to four minutes on a macOS
+  # machine of its own, and GitHub often has no machine to give a job: every job is one more chance
+  # to lose the run. The checks run in the order of the steps, the cheap ones and those that fail
+  # most often first, and each of them runs even when an earlier one is red: the job is red when any
+  # check is red, and the page of the run names the checks by the start of the step names.
+  # What each check writes, and why the next one is not in its way:
+  #   Lint      .build/tools (the lint tool, fetched once), scratch folders of the system, and the
+  #             derived data of the analyzer build in $RUNNER_TEMP/DerivedData with its build.log.
+  #   API       .build/devkit/check-api and scratch repositories of the system.
+  #   Docs      $RUNNER_TEMP/DerivedData-docs, a folder of its own: a build that is already there,
+  #             as the one of the analyzer, would change what DocC does.
+  #   Consumer  .build/results/ci, .build/check-manifest, and the default derived data of Xcode,
+  #             which no other check uses: the Release build starts from nothing, as the scan of its
+  #             log needs.
+  # Tools/.build, where `swift run` keeps devkit, is shared by all of them and made by one Xcode.
+  checks:
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.light != 'skip' }}
     runs-on: macos-26
-    timeout-minutes: 20
+    # Twice the sum of the medians of the four jobs that this one replaces: 12 minutes.
+    timeout-minutes: 25
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
@@ -99,34 +114,47 @@ jobs:
       # The fetched packages and the built tools are kept for the next run: one key per job, Xcode and
       # lockfile, behind a version token. A miss fetches and builds as before, a job that passes saves
       # what it fetched, and an entry that a newer compiler rejects is retired by raising the token.
+      # The last step of the setup: every check below waits for it.
       - name: Restore the package cache
+        id: ready
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ${{ runner.temp }}/DerivedData/SourcePackages
+            ~/Library/Developer/Xcode/DerivedData/*/SourcePackages
             Tools/.build
           key: spm-v1-${{ github.job }}-${{ env.DEVELOPER_DIR }}-${{ hashFiles('Package.resolved', 'Tools/Package.resolved', 'Tools/Package.swift') }}
-      - name: Lint
+
+      # Lint
+      - name: "Lint: Lint the sources"
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         run: Scripts/lint.sh
       # A rule that never matches reports nothing, so the fixtures prove that each one fires.
-      - name: Check that the lint rules fire
+      - name: "Lint: Check that the lint rules fire"
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         run: Scripts/check-lint-contract.sh
       # Two runs at once on one checkout must not break each other while the tool is fetched.
-      - name: Check that the lint tool is fetched safely
+      - name: "Lint: Check that the lint tool is fetched safely"
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         run: Scripts/check-lint-tool.sh
       # The scripts that forward to devkit are code that nothing else tests: one that dropped its
       # arguments or its status would pass every other check. This step runs devkit itself and not
       # Scripts/check-wrappers.sh: that wrapper is one of the scripts checked, and one that
       # forwarded to another command would turn the step into that command and leave it green.
-      - name: Check that the wrappers forward to devkit
+      - name: "Lint: Check that the wrappers forward to devkit"
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         run: swift run --quiet --package-path Tools devkit check-wrappers
       # Every command that WRAPPERS of devkit.conf lists needs its entry in the command line section
       # of README.md. The check runs code of the branch, as the steps above do: this job has no
       # secrets and a token that can only read.
-      - name: Check the command line section of the README
+      - name: "Lint: Check the command line section of the README"
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         run: swift run --quiet --package-path Tools devkit check-cli-docs
       # The analyzer rules, unused_import among them, read the compiler invocations of a full build.
-      - name: Build the library for the analyzer
+      # The step after it reads this log, so it waits for this one.
+      - name: "Lint: Build the library for the analyzer"
+        id: analyzer-build
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         run: |
           xcodebuild build \
             -scheme DMUnLoader \
@@ -135,8 +163,75 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             > "$RUNNER_TEMP/build.log" 2>&1 \
             || { tail -50 "$RUNNER_TEMP/build.log"; exit 1; }
-      - name: Run the analyzer rules
+      - name: "Lint: Run the analyzer rules"
+        if: ${{ !cancelled() && steps.analyzer-build.outcome == 'success' }}
         run: Scripts/lint.sh --analyze "$RUNNER_TEMP/build.log"
+
+      # API. The interface text depends on the compiler, so this check runs on the one pinned Xcode
+      # of the job.
+      - name: "API: Check the normalisation of the interface text"
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: Scripts/check-api.sh --self-test
+      # The release check refuses a release on what it reads in the changelog, the tags and the
+      # baselines. A check that never refuses looks the same as a clean tree, so its decisions are
+      # tried on scratch repositories first.
+      - name: "API: Check the decisions of the release check"
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: Scripts/check-release.sh --self-test
+      - name: "API: Compare the public interface with the baseline"
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: Scripts/check-api.sh
+      # What the pull request removes, changes or adds in the baseline, for the reviewer. The
+      # comparison above is the one that fails; this step fails only when it cannot compare. The
+      # command indents the text as a code block: a line of a fork's baseline could close a fence.
+      - name: "API: Write the interface delta against the base to the job summary"
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' && github.event_name == 'pull_request' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          Scripts/check-api.sh --since "$BASE_SHA" --summary >> "$GITHUB_STEP_SUMMARY"
+
+      # Docs. A broken symbol link or a parameter documented under the wrong name is a warning to
+      # DocC and an error here. The derived data is a folder of its own, apart from the analyzer build.
+      - name: "Docs: Build the documentation"
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: |
+          xcodebuild docbuild \
+            -scheme DMUnLoader \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData-docs" \
+            -skipPackagePluginValidation \
+            OTHER_DOCC_FLAGS="--warnings-as-errors"
+
+      # Consumer. The tools build is kept too: the step that scans the Release log runs devkit
+      # through Scripts/check-warnings.sh.
+      # A check that never fails looks the same as a clean tree, so its readers are tried on texts
+      # that must fail before they are trusted with the real ones. It needs no build: run it first.
+      - name: "Consumer: Check the readers of the README and of Package.resolved"
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: Scripts/check-manifest.sh --self-test
+      - name: "Consumer: Build the library in Release"
+        id: release-build
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        # Tests run in Debug. Code inside "#if DEBUG" must not hide a broken release build, and
+        # a warning inside "#if !DEBUG" is not in the log of the test job, so the log is kept
+        # and scanned in the next step.
+        run: |
+          mkdir -p .build/results/ci
+          xcodebuild build \
+            -scheme DMUnLoader \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -skipPackagePluginValidation \
+            2>&1 | tee .build/results/ci/release.log
+      - name: "Consumer: No warning from this repository (Release)"
+        if: ${{ !cancelled() && steps.release-build.outcome == 'success' }}
+        run: Scripts/check-warnings.sh .build/results/ci/release.log
+      - name: "Consumer: Check what a consumer gets"
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: Scripts/check-manifest.sh
 
   test:
     # The newest hosted Xcode with the newest runtime and with the oldest runtime it offers,
@@ -184,7 +279,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Kept for the next run, as in the lint job.
+      # Kept for the next run, as in the checks job.
       - name: Restore the package cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -277,89 +372,6 @@ jobs:
           name: package-${{ matrix.name }}-xcresult
           path: .build/results/ci/package.xcresult
 
-  consumer:
-    name: consumer
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.light != 'skip' }}
-    runs-on: macos-26
-    timeout-minutes: 30
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # Kept for the next run, as in the lint job. The tools build is kept too: the step that scans
-      # the Release log runs devkit through Scripts/check-warnings.sh.
-      - name: Restore the package cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/Library/Developer/Xcode/DerivedData/*/SourcePackages
-            Tools/.build
-          key: spm-v1-${{ github.job }}-${{ env.DEVELOPER_DIR }}-${{ hashFiles('Package.resolved', 'Tools/Package.resolved', 'Tools/Package.swift') }}
-      # A check that never fails looks the same as a clean tree, so its readers are tried on texts
-      # that must fail before they are trusted with the real ones. It needs no build: run it first.
-      - name: Check the readers of the README and of Package.resolved
-        run: Scripts/check-manifest.sh --self-test
-      - name: Build the library in Release
-        # Tests run in Debug. Code inside "#if DEBUG" must not hide a broken release build, and
-        # a warning inside "#if !DEBUG" is not in the log of the test job, so the log is kept
-        # and scanned in the next step.
-        run: |
-          mkdir -p .build/results/ci
-          xcodebuild build \
-            -scheme DMUnLoader \
-            -configuration Release \
-            -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
-            -skipPackagePluginValidation \
-            2>&1 | tee .build/results/ci/release.log
-      - name: No warning from this repository (Release)
-        run: Scripts/check-warnings.sh .build/results/ci/release.log
-      - name: Check what a consumer gets
-        run: Scripts/check-manifest.sh
-
-  api:
-    # The interface text depends on the compiler, so this job runs on one pinned Xcode.
-    name: api
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.light != 'skip' }}
-    runs-on: macos-26
-    timeout-minutes: 15
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # Kept for the next run, as in the lint job.
-      - name: Restore the package cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            Tools/.build
-          key: spm-v1-${{ github.job }}-${{ env.DEVELOPER_DIR }}-${{ hashFiles('Package.resolved', 'Tools/Package.resolved', 'Tools/Package.swift') }}
-      - name: Check the normalisation of the interface text
-        run: Scripts/check-api.sh --self-test
-      # The release check refuses a release on what it reads in the changelog, the tags and the
-      # baselines. A check that never refuses looks the same as a clean tree, so its decisions are
-      # tried on scratch repositories first.
-      - name: Check the decisions of the release check
-        run: Scripts/check-release.sh --self-test
-      - name: Compare the public interface with the baseline
-        run: Scripts/check-api.sh
-      # What the pull request removes, changes or adds in the baseline, for the reviewer. The
-      # comparison above is the one that fails; this step fails only when it cannot compare. The
-      # command indents the text as a code block: a line of a fork's baseline could close a fence.
-      - name: Write the interface delta against the base to the job summary
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          git fetch --no-tags --depth=1 origin "$BASE_SHA"
-          Scripts/check-api.sh --since "$BASE_SHA" --summary >> "$GITHUB_STEP_SUMMARY"
-
   thread-sanitizer:
     # The library runs on the main actor, except the nonisolated == and hash(into:) of the
     # loading manager, which any thread may call. The sanitizer checks those, and whatever a
@@ -376,7 +388,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Kept for the next run, as in the lint job.
+      # Kept for the next run, as in the checks job.
       - name: Restore the package cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -480,29 +492,6 @@ jobs:
           DEVELOPER_DIR: /Applications/Xcode_26.0.1.app/Contents/Developer
         run: Scripts/check-warnings.sh .build/results/ci/floor.log
 
-  docs:
-    name: docs
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.light != 'skip' }}
-    runs-on: macos-26
-    timeout-minutes: 20
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # A broken symbol link or a parameter documented under the wrong name is a warning to
-      # DocC and an error here.
-      - name: Build the documentation
-        run: |
-          xcodebuild docbuild \
-            -scheme DMUnLoader \
-            -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
-            -skipPackagePluginValidation \
-            OTHER_DOCC_FLAGS="--warnings-as-errors"
-
   example:
     name: example (${{ matrix.name }})
     needs: changes
@@ -533,7 +522,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Kept for the next run, as in the lint job.
+      # Kept for the next run, as in the checks job.
       - name: Restore the package cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
