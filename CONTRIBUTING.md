@@ -169,7 +169,8 @@ with status 1 for it. `--auto-hide <seconds>` closes a HUD after that many secon
 
 The Xcode project is generated with XcodeGen 2.45.3 from
 `Examples/DMUnLoaderExample/project.yml`, and both are committed. Change the spec, not the
-project, and run `Scripts/check-example-project.sh` before you commit.
+project, run `Scripts/check-example-project.sh --update` after a change to the spec, and commit
+both. `Scripts/check-example-project.sh` alone checks that they agree.
 
 ## Tests
 
