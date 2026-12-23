@@ -18,7 +18,9 @@ version; the oldest runtime that a test runs on is iOS 18.6.
 
 `Scripts/prepare-simulator.sh "<device type name>" <version>` boots the simulator that a CI job
 uses, creates its device when the image has none, and prints the udid. It is one of the scripts
-that DMDevKit provides (see "The tools").
+that DMDevKit provides (see "The tools"). A job with other work to do starts the boot in its first
+step with `--start <folder> "<device type name>" <version>`, which returns at once, and reads the
+udid in the step that needs it with `--wait <folder> --timeout <seconds>`; the CI workflow does so.
 
 `Scripts/launch-example.sh --udid <udid> [--screenshot <file.png>] [-- <example arguments>]` builds the
 example, starts it on that simulator and, with `--screenshot`, saves a picture once the screen stands
