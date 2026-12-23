@@ -59,7 +59,7 @@ and states none of its own. Report each finding in the format of
   is documented), `Scripts/check-api.sh` against the baseline, `Scripts/check-release.sh` (the
   changelog heading, the previous release from the tags, the major version after a removed or
   changed line of the interface), `Scripts/check-manifest.sh` (the Swift blocks of the README and
-  of the DocC catalog compile) and the `docs` job, where the warnings of DocC are errors.
+  of the DocC catalog compile) and the Docs check of the `checks` job, where the warnings of DocC are errors.
 - How the implementation is built: that is the lane architecture-and-dependencies.
 - How the library behaves, and what the HUD tells assistive technology: those are the lanes
   correctness-and-concurrency and accessibility-and-ui-integration.

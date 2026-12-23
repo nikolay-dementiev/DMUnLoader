@@ -62,7 +62,7 @@ target only. The library product is dynamic.
 at the root of a dependency only, so a consumer of DMUnLoader does not fetch DMDevKit, and the root
 manifest that this policy and `Scripts/check-manifest.sh` govern does not change.
 
-Who checks. The `api` job of CI runs `Scripts/check-api.sh --self-test` and `Scripts/check-api.sh`
+Who checks. The API check of the `checks` job of CI runs `Scripts/check-api.sh --self-test` and `Scripts/check-api.sh`
 on every pull request and fails it when the public interface differs from the baseline; on a pull
 request it also writes to the job summary the delta against the base of the pull request.
 `Scripts/check-release.sh` runs on the version tag, and before it by whoever releases. The previous
@@ -76,7 +76,7 @@ heading of any level, or a line in bold, whose first word is "breaking", in any 
 `No breaking changes` does not count). A comparison that cannot run is an error, never a pass,
 and so is a shallow clone when the newest heading is for the version, since it cannot say
 which release is below.
-`Scripts/check-release.sh --self-test`, which the `api` job runs, tries these decisions on
+`Scripts/check-release.sh --self-test`, which the API check runs, tries these decisions on
 scratch repositories. The baseline holds the interface as the compiler prints it. A changed
 default argument is a changed line of it. The body of a method or of a property is not in it, and so
 is not a default that a protocol extension supplies, nor the resolution of an overload; those stay
@@ -206,7 +206,7 @@ Under the rules above it would have needed a major version. The rules apply from
   `Scripts/lint.sh`.
   `Scripts/check-lint-tool.sh` proves, with a fake archive, that two runs of the helper that fetches
   SwiftLint on one checkout do not disturb each other.
-- **The analyzer runs in CI.** `unused_import` is an analyzer rule, so the `lint` job builds the
+- **The analyzer runs in CI.** `unused_import` is an analyzer rule, so the Lint check of the `checks` job builds the
   library and runs `Scripts/lint.sh --analyze` on the log of that build. The analyzer reads the
   files of the library that the log names; `Tests/` and `Examples/` are not in the log. The settings
   of the rule in `.swiftlint.yml` keep two imports that it does not see used, `Combine` and
@@ -215,15 +215,15 @@ Under the rules above it would have needed a major version. The rules apply from
   `TSAN_OPTIONS`, and a race fails it: a test that wrote one variable from many threads failed with
   the job's own command on Xcode 26.6 and the iOS 26.5 simulator, and passed without the sanitizer.
   `Scripts/check-warnings.sh`, the wrapper of `devkit check-warnings`, runs on the logs of the
-  `test` job, of the build of the `example` job, of the Release build of the `consumer` job and of
-  the `floor` build, so a warning in this repository's files fails the job, and so does one that
+  `test` job, of the build of the `example` job, of the Release build of the Consumer check and of
+  the floor build, so a warning in this repository's files fails the job, and so does one that
   only a Release build compiles. The floor build is verbose (`swift build -v`), because the log of
   a clean build names no path of the checkout, and the command rejects such a log as the log of
   another build: a Swift file of the checkout is compiled only when a line that starts with
   `SwiftCompile`, or a compiler invocation with `-primary-file`, names it, and the manifest does
   not count. The command refuses a log in which nothing was compiled, such as a second run on a
   built tree, which names the checkout and holds no warning for that reason alone. The log of the
-  floor job, which runs Xcode 26.0.1, holds the `-primary-file` lines. The tests of the command are
+  floor build, which runs Xcode 26.0.1, holds the `-primary-file` lines. The tests of the command are
   in DMDevKit. The command does not look at the exit status of the build: the step that builds
   fails on a failed build. No planted warning is in the repository.
 - **The test runs are counted.** The coverage floor sits under the measured coverage, so a run that
@@ -262,8 +262,8 @@ Under the rules above it would have needed a major version. The rules apply from
 - `.github/workflows/ci.yml` is the place that says what CI runs; this file does not restate it. The
   policy needs three facts. The oldest iOS runtime that CI runs a test on is iOS 18.6, for the
   tests of the package and of the example app. The tests of the package also run on iOS 26.5 and
-  26.2. The `floor` job builds the library with Xcode 26.0.1, the oldest compiler line the manifest
-  allows, for iOS 18.0, and runs no test; its log is scanned for warnings in this repository's
+  26.2. The floor steps of the `thread-sanitizer` job build the library with Xcode 26.0.1, the oldest compiler line the manifest
+  allows, for iOS 18.0, and run no test; the log is scanned for warnings in this repository's
   files.
 - A release is verified with the newest Xcode on the macos-26 runner image, and the declared
   floor, Xcode 26.0 with Swift 6.2, stays where it is.
@@ -277,7 +277,7 @@ Under the rules above it would have needed a major version. The rules apply from
   builds the manifest of README.md by version for the iOS simulator on a cache of its own and fails
   on any other package in the `Package.resolved` of that build. The list is `RUNTIME_DEPENDENCIES`
   in the script, and a new dependency changes it in the same pull request. The check proves this
-  for the toolchain of the `consumer` job; another toolchain could resolve differently.
+  for the toolchain of the `checks` job; another toolchain could resolve differently.
 - No third-party dependency without the maintainer's approval. `Scripts/check-manifest.sh` rejects a
   dependency required by branch or revision, a plugin on any target, an unsafe flag and a manifest
   that reads the environment. The approval itself is a rule the reviewer applies.
