@@ -192,28 +192,24 @@ jobs:
             ~/Library/Developer/Xcode/DerivedData/*/SourcePackages
             Tools/.build
           key: spm-v1-${{ github.job }}-${{ env.DEVELOPER_DIR }}-${{ hashFiles('Package.resolved', 'Tools/Package.resolved', 'Tools/Package.swift') }}
-      # The simulator boots in the background while the job builds. The udid names the device,
-      # not a name and an OS: a hosted image can list a runtime with no device in it, and the
-      # script creates the device then. Every descriptor of the background command goes to a
-      # file, because a step waits for a process that keeps its output open. A cell that needs
-      # the simulator before it builds waits for it here.
+      # The simulator boots in the background while the job builds. The step starts the boot in a
+      # process of its own, which keeps its state in the folder, and returns at once; the Wait step
+      # shows the log of the boot and reads the udid. The udid names the device, not a name and an
+      # OS: a hosted image can list a runtime with no device in it, and the script creates the
+      # device then. The tools are restored first because this step runs devkit: a build of devkit
+      # here, which a cache that lacks this version of the tools makes necessary, delays the boot
+      # and the build of the package, which wait for the step. A cell that needs the simulator
+      # before it builds waits for it in this step, so it needs no process that outlives the step.
       - name: Start the simulator
         env:
           DEVICE: ${{ matrix.device }}
           OS: ${{ matrix.os }}
           SIMULATOR_FIRST: ${{ matrix.simulator-first }}
         run: |
-          sim="$RUNNER_TEMP/sim"
-          mkdir -p "$sim"
-          {
-            status=0
-            Scripts/prepare-simulator.sh "$DEVICE" "$OS" > "$sim/udid" 2> "$sim/log" || status=$?
-            echo "$status" > "$sim/status"
-          } > /dev/null 2>&1 < /dev/null &
+          Scripts/prepare-simulator.sh --start "$RUNNER_TEMP/sim" "$DEVICE" "$OS"
           if [ "$SIMULATOR_FIRST" = true ]; then
-            wait
-            [ "$(cat "$sim/status")" = 0 ] || { cat "$sim/log" >&2; exit 1; }
-            echo "BUILD_DESTINATION=platform=iOS Simulator,id=$(cat "$sim/udid")" >> "$GITHUB_ENV"
+            udid="$(Scripts/prepare-simulator.sh --wait "$RUNNER_TEMP/sim" --timeout 600)"
+            echo "BUILD_DESTINATION=platform=iOS Simulator,id=$udid" >> "$GITHUB_ENV"
           fi
       # When a later step finds no destination, this output says what Xcode saw.
       - name: Show what Xcode offers
@@ -238,11 +234,8 @@ jobs:
       # A boot that failed, or that took more than ten minutes, fails the job here.
       - name: Wait for the simulator
         run: |
-          sim="$RUNNER_TEMP/sim"
-          for _ in $(seq 1 600); do [ -f "$sim/status" ] && break; sleep 1; done
-          cat "$sim/log" >&2
-          [ -f "$sim/status" ] && [ "$(cat "$sim/status")" = 0 ] || { echo "The simulator did not boot." >&2; exit 1; }
-          echo "SIMULATOR=$(cat "$sim/udid")" >> "$GITHUB_ENV"
+          udid="$(Scripts/prepare-simulator.sh --wait "$RUNNER_TEMP/sim" --timeout 600)"
+          echo "SIMULATOR=$udid" >> "$GITHUB_ENV"
       - name: Test
         run: |
           xcodebuild test-without-building \
@@ -429,14 +422,7 @@ jobs:
         env:
           DEVICE: iPhone 17 Pro
           OS: "26.5"
-        run: |
-          sim="$RUNNER_TEMP/sim"
-          mkdir -p "$sim"
-          {
-            status=0
-            Scripts/prepare-simulator.sh "$DEVICE" "$OS" > "$sim/udid" 2> "$sim/log" || status=$?
-            echo "$status" > "$sim/status"
-          } > /dev/null 2>&1 < /dev/null &
+        run: Scripts/prepare-simulator.sh --start "$RUNNER_TEMP/sim" "$DEVICE" "$OS"
       # One architecture, as in the test job.
       - name: Build the tests with the Thread Sanitizer
         run: |
@@ -450,11 +436,8 @@ jobs:
       # A boot that failed, or that took more than ten minutes, fails the job here.
       - name: Wait for the simulator
         run: |
-          sim="$RUNNER_TEMP/sim"
-          for _ in $(seq 1 600); do [ -f "$sim/status" ] && break; sleep 1; done
-          cat "$sim/log" >&2
-          [ -f "$sim/status" ] && [ "$(cat "$sim/status")" = 0 ] || { echo "The simulator did not boot." >&2; exit 1; }
-          echo "SIMULATOR=$(cat "$sim/udid")" >> "$GITHUB_ENV"
+          udid="$(Scripts/prepare-simulator.sh --wait "$RUNNER_TEMP/sim" --timeout 600)"
+          echo "SIMULATOR=$udid" >> "$GITHUB_ENV"
       - name: Test with the Thread Sanitizer
         # The snapshot test classes compare images, which says nothing about data races and
         # is slow under the sanitizer, so this job skips them. The test job runs them on each
@@ -547,14 +530,7 @@ jobs:
         env:
           DEVICE: ${{ matrix.device }}
           OS: ${{ matrix.os }}
-        run: |
-          sim="$RUNNER_TEMP/sim"
-          mkdir -p "$sim"
-          {
-            status=0
-            Scripts/prepare-simulator.sh "$DEVICE" "$OS" > "$sim/udid" 2> "$sim/log" || status=$?
-            echo "$status" > "$sim/status"
-          } > /dev/null 2>&1 < /dev/null &
+        run: Scripts/prepare-simulator.sh --start "$RUNNER_TEMP/sim" "$DEVICE" "$OS"
       # A check that never fails looks the same as a clean run, so its reader is tried on texts that
       # must fail before it is trusted with the real ones. It needs no simulator.
       - name: Check the reader of the example's results
@@ -565,11 +541,8 @@ jobs:
       # A boot that failed, or that took more than ten minutes, fails the job here.
       - name: Wait for the simulator
         run: |
-          sim="$RUNNER_TEMP/sim"
-          for _ in $(seq 1 600); do [ -f "$sim/status" ] && break; sleep 1; done
-          cat "$sim/log" >&2
-          [ -f "$sim/status" ] && [ "$(cat "$sim/status")" = 0 ] || { echo "The simulator did not boot." >&2; exit 1; }
-          echo "SIMULATOR=$(cat "$sim/udid")" >> "$GITHUB_ENV"
+          udid="$(Scripts/prepare-simulator.sh --wait "$RUNNER_TEMP/sim" --timeout 600)"
+          echo "SIMULATOR=$udid" >> "$GITHUB_ENV"
       - name: Run the example's tests, one launch mode at a time
         run: Scripts/test-example.sh --no-build "$SIMULATOR" .build/results/ci/example
       - name: No warning from this repository
