@@ -1,8 +1,9 @@
 name: Release
 
-# A version tag, such as 1.1.0, starts it. It checks the tag against the
-# changelog, runs the whole CI workflow on the tag, and then drafts a GitHub release from the
-# changelog. It never creates or moves a tag and never publishes: the draft waits for a person.
+# A version tag, such as 1.1.0, starts it. It checks that the tag sits on a commit main has been at,
+# checks the tag against the changelog, runs the whole CI workflow on the tag, and then drafts a
+# GitHub release from the changelog. It never creates or moves a tag and never publishes: the draft
+# waits for a person.
 on:
   push:
     tags:
@@ -17,7 +18,20 @@ defaults:
     shell: bash
 
 jobs:
+  # A version tag on a branch that was never merged, or on a commit inside a merged branch, would
+  # release unreviewed code. The check runs on a Linux machine before any macOS job starts, as a
+  # script of DMDevKit at the commit that `uses:` names; it reads the history of this repository and
+  # runs nothing of it. What it protects, and what not: on a tag push GitHub takes this workflow
+  # file itself from the tagged commit, so the check guards against a tag set on the wrong commit by
+  # mistake, not against someone who changes this file on a branch and tags that.
+  # `devkit ci-changes --check-pins`, in the job `changes` of ci.yml, proves the commit of `uses:`.
+  tag-on-main:
+    permissions:
+      contents: read
+    uses: nikolay-dementiev/DMDevKit/.github/workflows/tag-on-main.yml@8c2cfa3bde788ef36c4c242092f6dbebca6d27fd
+
   check:
+    needs: tag-on-main
     runs-on: macos-26
     timeout-minutes: 5
     steps:
@@ -25,20 +39,6 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      # A version tag on a branch that was never merged would release unreviewed code. This
-      # runs first, before any script of the tagged commit.
-      - name: Check that the tagged commit is on main
-        run: |
-          status=0
-          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || status=$?
-          if [ "$status" -eq 1 ]; then
-            echo "The tag $GITHUB_REF_NAME is on a commit that main does not contain." >&2
-            exit 1
-          fi
-          if [ "$status" -ne 0 ]; then
-            echo "git could not compare the tagged commit with origin/main (exit $status)." >&2
-            exit "$status"
-          fi
       - name: Check that the tag and the changelog agree
         run: Scripts/check-release.sh "$GITHUB_REF_NAME"
 
@@ -65,26 +65,14 @@ jobs:
         run: |
           Scripts/check-release.sh --notes "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
           printf '\nTested commit: %s\n' "$(git rev-parse "$GITHUB_SHA^{commit}")" >> "$RUNNER_TEMP/notes.md"
-      # The tag could have been moved while CI ran. The draft must name the commit CI tested.
+      # The tag could have been moved while CI ran. The draft must name the commit CI tested: the
+      # commit this job checked out, which is the one of the run that every job of CI checked out.
+      # The check asks the remote what the tag names now. For an annotated tag it reads the commit
+      # the tag object points to, so the tag object itself is never compared with a commit.
       - name: Check that the tag still points at the tested commit
         run: |
-          TESTED="$(git rev-parse "$GITHUB_SHA^{commit}")"
-          LISTED="$(git ls-remote origin "refs/tags/$GITHUB_REF_NAME" "refs/tags/$GITHUB_REF_NAME^{}")" || {
-            echo "git ls-remote could not read the tags of origin." >&2
-            exit 1
-          }
-          # The peeled line, the commit an annotated tag points at, wins over the tag object's line.
-          PEELED="$(awk -F'\t' '$2 ~ /\^\{\}$/ { print $1 }' <<< "$LISTED")"
-          PLAIN="$(awk -F'\t' '$2 !~ /\^\{\}$/ { print $1 }' <<< "$LISTED")"
-          NOW="${PEELED:-$PLAIN}"
-          if [ -z "$NOW" ]; then
-            echo "The tag $GITHUB_REF_NAME is not on origin now." >&2
-            exit 1
-          fi
-          if [ "$NOW" != "$TESTED" ]; then
-            echo "The tag $GITHUB_REF_NAME points at $NOW now, not at the tested commit $TESTED." >&2
-            exit 1
-          fi
+          swift run --quiet --package-path Tools devkit check-tag \
+            --unmoved "$GITHUB_REF_NAME" --commit "$(git rev-parse "$GITHUB_SHA^{commit}")"
       # Only this step holds the token that can write.
       - name: Draft the release
         env:

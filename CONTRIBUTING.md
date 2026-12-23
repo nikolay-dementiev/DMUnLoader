@@ -242,9 +242,10 @@ merge first, then tag. Before the tag is pushed:
 4. The manual VoiceOver pass: the loading, success and failure HUDs of the example app, Retry,
    Close and the escape gesture, and the focus that returns to the app when a HUD goes.
 
-On the tag, the release workflow runs the check, makes sure the tagged commit is on `main`, runs the
-whole CI workflow, makes sure the tag still points at the commit CI tested, and drafts a GitHub
-release from the changelog section. Publishing the release stays a manual step: publish the draft.
+On the tag, the release workflow makes sure the tagged commit is one that `main` has been at (a commit
+inside a branch that was merged into `main` does not count), runs the check, runs the whole CI
+workflow, makes sure with `devkit check-tag --unmoved` that the tag still points at the commit CI
+tested, and drafts a GitHub release from the changelog section. Publishing the release stays a manual step: publish the draft.
 Nothing goes to the CocoaPods trunk.
 
 When the package is listed in the Swift Package Index, open its page there once the tag is pushed
