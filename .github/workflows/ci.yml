@@ -320,41 +320,6 @@ jobs:
       - name: Check what a consumer gets
         run: Scripts/check-manifest.sh
 
-  floor:
-    # The manifest declares Swift tools 6.2: the oldest hosted Xcode with that compiler has
-    # to build the library.
-    name: floor
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.heavy != 'skip' }}
-    runs-on: macos-26
-    timeout-minutes: 30
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.0.1.app/Contents/Developer
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # Tools/Package.swift has to build with the oldest Xcode that this workflow runs. The other
-      # jobs that call the scripts run the tools on newer Xcode versions.
-      - name: Build the tools with Xcode 26.0.1
-        run: swift run --quiet --package-path Tools devkit --version
-      - name: Build the library with Xcode 26.0.1
-        # xcodebuild accepts no iOS destination with this Xcode on the image ("iOS 26.0 is
-        # not installed"), so SwiftPM builds against its simulator SDK directly.
-        # -v prints the compiler invocations with the paths of this checkout. A log of a clean
-        # build names none, and the scan of the next step takes such a log for the log of
-        # another build. The invocations are also where the scan sees that a Swift file of the
-        # checkout was compiled, by -primary-file.
-        run: |
-          mkdir -p .build/results/ci
-          swift build -v \
-            --triple arm64-apple-ios18.0-simulator \
-            --sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
-            --product DMUnLoader \
-            2>&1 | tee .build/results/ci/floor.log
-      - name: No warning from this repository
-        run: Scripts/check-warnings.sh .build/results/ci/floor.log
-
   api:
     # The interface text depends on the compiler, so this job runs on one pinned Xcode.
     name: api
@@ -465,6 +430,55 @@ jobs:
         with:
           name: thread-sanitizer-xcresult
           path: .build/results/ci/thread-sanitizer.xcresult
+      # The manifest declares Swift tools 6.2: the oldest hosted Xcode with that compiler has to build
+      # the library, and Tools/Package.swift has to build with it. Everything above runs on Xcode
+      # 26.6, so these steps work in a clone of their own, in the folder floor: its .build and its
+      # Tools/.build are made by Xcode 26.0.1 alone, and the build of the tools starts from nothing,
+      # as it did when this was a job of its own. DEVELOPER_DIR is set on each of these steps and not
+      # on the job. They run after the test, and also when it failed or the simulator never came up,
+      # so one red check does not hide the other.
+      - name: "Floor: Check out a clean copy"
+        id: floor-copy
+        if: ${{ !cancelled() }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: floor
+          persist-credentials: false
+      # Tools/Package.swift has to build with the oldest Xcode that this workflow runs. The other
+      # jobs that call the scripts run the tools on newer Xcode versions.
+      - name: "Floor: Build the tools with Xcode 26.0.1"
+        id: floor-tools
+        if: ${{ !cancelled() && steps.floor-copy.outcome == 'success' }}
+        working-directory: floor
+        env:
+          DEVELOPER_DIR: /Applications/Xcode_26.0.1.app/Contents/Developer
+        run: swift run --quiet --package-path Tools devkit --version
+      - name: "Floor: Build the library with Xcode 26.0.1"
+        id: floor-library
+        if: ${{ !cancelled() && steps.floor-copy.outcome == 'success' }}
+        working-directory: floor
+        env:
+          DEVELOPER_DIR: /Applications/Xcode_26.0.1.app/Contents/Developer
+        # xcodebuild accepts no iOS destination with this Xcode on the image ("iOS 26.0 is
+        # not installed"), so SwiftPM builds against its simulator SDK directly.
+        # -v prints the compiler invocations with the paths of this checkout. A log of a clean
+        # build names none, and the scan of the next step takes such a log for the log of
+        # another build. The invocations are also where the scan sees that a Swift file of the
+        # checkout was compiled, by -primary-file.
+        run: |
+          mkdir -p .build/results/ci
+          swift build -v \
+            --triple arm64-apple-ios18.0-simulator \
+            --sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
+            --product DMUnLoader \
+            2>&1 | tee .build/results/ci/floor.log
+      # The scan runs devkit, so it needs the tools of the first step as well as the log.
+      - name: "Floor: No warning from this repository"
+        if: ${{ !cancelled() && steps.floor-tools.outcome == 'success' && steps.floor-library.outcome == 'success' }}
+        working-directory: floor
+        env:
+          DEVELOPER_DIR: /Applications/Xcode_26.0.1.app/Contents/Developer
+        run: Scripts/check-warnings.sh .build/results/ci/floor.log
 
   docs:
     name: docs
