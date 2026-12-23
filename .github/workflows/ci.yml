@@ -547,8 +547,13 @@ jobs:
           echo "SIMULATOR=$udid" >> "$GITHUB_ENV"
       - name: Run the example's tests, one launch mode at a time
         run: Scripts/test-example.sh --no-build "$SIMULATOR" .build/results/ci/example
+      # No warning means something only if the build compiled the files: every tracked Swift file of
+      # the example must show as compiled in the log.
       - name: No warning from this repository
-        run: Scripts/check-warnings.sh .build/results/ci/example/build-for-testing.log
+        run: Scripts/check-warnings.sh .build/results/ci/example/build-for-testing.log --expect-compiled 'Examples/DMUnLoaderExample/*.swift'
+      # The analyzer reads the sources of the build above, which is still on disk.
+      - name: Find unused imports
+        run: Scripts/lint.sh --analyze .build/results/ci/example/build-for-testing.log
       # A picture of the example for a person to look at, kept once a week and on a manual run, on
       # the newest cell only: it reuses the build and the simulator above. The failure HUD stays on
       # the screen (--auto-hide 600), so the screen stands still, which a spinner would never do.
