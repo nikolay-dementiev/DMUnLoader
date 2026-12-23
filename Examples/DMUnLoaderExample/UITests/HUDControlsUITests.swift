@@ -249,9 +249,40 @@ final class HUDControlsUITests: XCTestCase {
         assertContentCountedNoTouch(in: app)
     }
 
-    func test_initialFailureState_swiftUI_close_hidesTheHUDThenContentGetsTouches() {
+    func test_initialState_loading_swiftUI_showsTheLoadingHUDBeforeAnyTap() {
+        let app = launchExample(Launch.swiftUI + ["--initial-state", "loading"])
+
+        XCTAssertTrue(
+            app.staticTexts["Loading..."].appears(within: Wait.launch),
+            "the loading HUD is shown at launch, with no tap"
+        )
+        assertContentCountedNoTouch(in: app)
+    }
+
+    func test_initialState_loading_swiftUI_withoutAutoHide_stillShowsTheLoadingHUD() {
+        // Without --auto-hide the manager has the default settings, and the state still applies.
+        let app = launchExample(["--initial-state", "loading"])
+
+        XCTAssertTrue(
+            app.staticTexts["Loading..."].appears(within: Wait.launch),
+            "--initial-state does not need --auto-hide"
+        )
+    }
+
+    func test_initialState_success_swiftUI_showsTheMessageAndKeepsIt() {
+        let app = launchExample(Launch.swiftUI + ["--initial-state", "success"])
+        let message = app.staticTexts["Loaded"]
+
+        XCTAssertTrue(message.appears(within: Wait.launch), "the success HUD is shown at launch, with no tap")
+        XCTAssertFalse(
+            message.disappears(within: Wait.noEffectOfTwoTouches),
+            "with --auto-hide 600 the success stays"
+        )
+    }
+
+    func test_initialState_failure_swiftUI_close_hidesTheHUDThenContentGetsTouches() {
         // The manager holds a failure before the HUD window is created and shown.
-        let app = launchExample(Launch.swiftUI + ["--initial-failure"])
+        let app = launchExample(Launch.swiftUI + ["--initial-state", "failure"])
         let content = app.buttons[DemoIdentifier.content]
         XCTAssertTrue(app.buttons["Close"].appears(within: Wait.launch), "the HUD of the initial failure is shown")
 
@@ -271,6 +302,36 @@ final class HUDControlsUITests: XCTestCase {
             ),
             "with the HUD hidden, a touch reaches the content again"
         )
+    }
+
+    // MARK: - A wrong launch argument
+
+    func test_initialState_unknownValue_showsTheTextInPlaceOfTheDemoScreen() {
+        let app = launchExample(["--initial-state", "bogus"])
+        let problem = app.staticTexts[DemoIdentifier.argumentProblem]
+
+        XCTAssertTrue(problem.appears(within: Wait.launch), "the app says what is wrong")
+        XCTAssertTrue(problem.label.contains("--initial-state"), "the text names the argument: \(problem.label)")
+        XCTAssertTrue(problem.label.contains("bogus"), "the text names the value: \(problem.label)")
+        XCTAssertFalse(app.buttons[DemoIdentifier.content].exists, "the demo screen is not shown")
+    }
+
+    func test_initialState_noValue_showsTheTextInPlaceOfTheDemoScreen() {
+        let app = launchExample(["--initial-state"])
+        let problem = app.staticTexts[DemoIdentifier.argumentProblem]
+
+        XCTAssertTrue(problem.appears(within: Wait.launch), "the app says what is wrong")
+        XCTAssertTrue(problem.label.contains("--initial-state"), "the text names the argument: \(problem.label)")
+        XCTAssertFalse(app.buttons[DemoIdentifier.content].exists, "the demo screen is not shown")
+    }
+
+    func test_initialState_inAModeThatCannotHonourIt_showsTheTextInPlaceOfTheDemoScreen() {
+        let app = launchExample(["--uikit", "--initial-state", "loading"])
+        let problem = app.staticTexts[DemoIdentifier.argumentProblem]
+
+        XCTAssertTrue(problem.appears(within: Wait.launch), "the app says what is wrong")
+        XCTAssertTrue(problem.label.contains("--uikit"), "the text names the mode: \(problem.label)")
+        XCTAssertFalse(app.staticTexts["Loading..."].exists, "no HUD is shown for an argument that is not honoured")
     }
 
     // MARK: - Helpers

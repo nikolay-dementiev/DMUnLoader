@@ -12,7 +12,7 @@ struct SwiftUIExampleApp: App {
         WindowGroup {
             HostOwnedManagerRoot(
                 autoHideDelay: LaunchOptions.current.autoHideDelay,
-                startsWithFailure: LaunchOptions.current.startsWithFailure
+                initialState: LaunchOptions.current.initialState
             )
             .modifier(SceneDelegateRegistration())
         }
@@ -34,28 +34,30 @@ final class SceneDelegateInstallingAppDelegate: NSObject, UIApplicationDelegate 
 }
 
 /// Creates the manager of the app and gives it to the scene delegate. Without an auto-hide
-/// delay the manager has its default settings, and the other launch options do not apply.
+/// delay the manager has its default settings and the other launch options do not apply,
+/// except the initial state: it applies with or without the delay, and a success or a failure
+/// then leaves after the default delay.
 struct HostOwnedManagerRoot: View {
     @EnvironmentObject private var sceneDelegate: DMSceneDelegateBase<DMLoadingManagerMain>
     @StateObject private var loadingManager: DMLoadingManagerMain
 
-    init(autoHideDelay: Duration?, startsWithFailure: Bool = false) {
+    init(autoHideDelay: Duration?, initialState: LaunchOptions.InitialState? = nil) {
         _loadingManager = StateObject(
             wrappedValue: autoHideDelay.map {
-                Self.manager(autoHideDelay: $0, startsWithFailure: startsWithFailure)
-            } ?? DMLoadingManagerMain()
+                Self.manager(autoHideDelay: $0, initialState: initialState)
+            } ?? DMLoadingManagerMain(
+                state: initialState?.loadableType ?? .none,
+                settings: DMLoadingManagerDefaultSettings()
+            )
         )
     }
 
-    private static func manager(autoHideDelay: Duration, startsWithFailure: Bool) -> DMLoadingManagerMain {
-        let initialState: DMLoadableType = startsWithFailure
-            ? .failure(
-                error: DemoError.serverDidNotAnswer,
-                provider: DefaultDMLoadingViewProvider().eraseToAnyViewProvider()
-            )
-            : .none
-        return DMLoadingManagerMain(
-            state: initialState,
+    private static func manager(
+        autoHideDelay: Duration,
+        initialState: LaunchOptions.InitialState?
+    ) -> DMLoadingManagerMain {
+        DMLoadingManagerMain(
+            state: initialState?.loadableType ?? .none,
             settings: ExampleLoadingSettings(
                 autoHideDelay: autoHideDelay,
                 hudDismissal: LaunchOptions.current.failureWithRetryWaits
