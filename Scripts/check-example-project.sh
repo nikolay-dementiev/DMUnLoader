@@ -5,6 +5,9 @@
 #   Scripts/check-example-project.sh            compare, exit 1 on any difference
 #   Scripts/check-example-project.sh --update   regenerate the committed project from the spec
 #
+# Any other argument, and more than one argument, ends with exit 2 and this usage, so a
+# mistyped option never reads as "the project matches its spec".
+#
 # The spec, Examples/DMUnLoaderExample/project.yml, is the source of the project.
 # To change the project, change the spec and run this script with --update. It generates
 # the project the same way the comparison does, in a folder named like the package, so the
@@ -17,6 +20,16 @@
 # version control.
 
 set -euo pipefail
+
+usage() {
+    echo "usage: Scripts/check-example-project.sh [--update]" >&2
+}
+
+if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "--update" ]; }; then
+    echo "check-example-project: unknown argument: $*" >&2
+    usage
+    exit 2
+fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 EXAMPLE="Examples/DMUnLoaderExample"
