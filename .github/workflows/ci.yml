@@ -103,8 +103,9 @@ jobs:
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.light != 'skip' }}
     runs-on: macos-26
-    # Twice the sum of the medians of the four jobs that this one replaces: 12 minutes.
-    timeout-minutes: 25
+    # Twice the sum of the medians of the four jobs that this one replaces is 25 minutes. A slow machine
+    # with a cold cache must not make a run red, and the limit costs nothing when it is not reached.
+    timeout-minutes: 30
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
