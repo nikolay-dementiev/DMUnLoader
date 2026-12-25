@@ -58,8 +58,8 @@ a push to `main` need; `devkit.conf` names the jobs of the two groups, and the j
 `ci-changes --check-workflow`, that every job of `ci.yml` asks for the answer of its group. A change
 of documents only (a Markdown file, `LICENSE` or a file under `Documentation`,
 `DocumentationAndBluePrints` or `.agents`, none of them under `Sources`, `Tests`, `Examples`,
-`Fixtures`, `Tools`, `Scripts` or `.github`) skips the heavy jobs, the test runs and the build with
-the oldest compiler (`test`, `example`, `thread-sanitizer`, which also holds the build with the oldest compiler), and a change of `.coderabbit.yaml` alone skips every job
+`Fixtures`, `Tools`, `Scripts` or `.github`) skips the heavy jobs
+(`test`, `example` and `thread-sanitizer`, which also holds the build with the oldest compiler), and a change of `.coderabbit.yaml` alone skips every job
 but `changes`. Any other path, a diff that cannot be made and every other event, a push of a version
 tag among them, run all of them. The
 [command reference on DMDevKit's main branch](https://github.com/nikolay-dementiev/DMDevKit/blob/main/Documentation/CLI.md)
@@ -81,7 +81,7 @@ made of a version token, the job, the Xcode of the job and the hash of `Package.
 own. A missing cache costs only the fetch and the build that it replaces, and a damaged one is
 repaired by the next resolve and build. A saved entry never changes, so one that a newer compiler
 rejects stays until the token `spm-v1` in the keys of `ci.yml` is raised or `gh cache delete`
-removes it. The floor steps keep no cache, because it checks that the tools build with the oldest
+removes it. The floor steps keep no cache, because they check that the tools build with the oldest
 Xcode.
 
 CI also builds the documentation, with DocC's warnings as errors:
