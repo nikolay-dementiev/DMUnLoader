@@ -52,7 +52,7 @@ the rules of the repository and states none of its own. Report each finding in t
 - What a CI script already enforces: `Scripts/lint.sh`; `Scripts/count-tests.sh`, which fails a run
   that dropped or skipped a test; `Scripts/check-example-results.sh`, which does the same for the
   example and decides its skips by device; `Scripts/check-warnings.sh`; `Scripts/check-manifest.sh`,
-  which compiles the Swift blocks of the README; and the `docs` job.
+  which compiles the Swift blocks of the README; and the Docs check of the `checks` job.
 - The manual VoiceOver pass, a step of the release.
   (CONTRIBUTING.md, "The manual VoiceOver pass")
 - The contrast and the clipped text of the `.standard` look, which the README lists as known.

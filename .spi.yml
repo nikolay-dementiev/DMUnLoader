@@ -1,5 +1,5 @@
 # Read by the Swift Package Index once the package is listed there. It builds the documentation of
-# this target on iOS, with xcodebuild docbuild, the way the docs job of CI does.
+# this target on iOS, with xcodebuild docbuild, the way the Docs check of CI does.
 version: 1
 builder:
   configs:

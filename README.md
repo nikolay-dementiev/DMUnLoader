@@ -757,6 +757,11 @@ which `export-coverage` needs.
 is refused (status 2). Make the log with the same test command, with `clean` before `test` and
 `2>&1 | tee .build/results/ci/package.log` at the end, after `mkdir -p .build/results/ci`.
 
+`launch-example` builds the example when it is given no `--app`, and starts it with the arguments
+after `--`. The ones that this library's example reads are in
+[The example app](CONTRIBUTING.md#the-example-app); `--auto-hide 600 --initial-state failure` shows
+a failure HUD that stays on the screen, so the screenshot has a screen that stands still.
+
 <details>
 <summary><code>lint</code>: SwiftLint at the pinned version</summary>
 
@@ -786,6 +791,14 @@ swift run --package-path Tools devkit check-lint-tool
 
 ```sh
 swift run --package-path Tools devkit prepare-simulator "iPhone 17 Pro" 26.5
+```
+
+</details>
+<details>
+<summary><code>launch-example</code>: start the example app on a booted simulator and take a screenshot of it</summary>
+
+```sh
+swift run --package-path Tools devkit launch-example --udid "$(swift run --package-path Tools devkit prepare-simulator "iPhone 17 Pro" 26.5)" --screenshot .build/example.png --terminate -- --auto-hide 600 --initial-state failure
 ```
 
 </details>

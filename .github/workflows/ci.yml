@@ -68,6 +68,10 @@ jobs:
           persist-credentials: false
       - name: Check the filter
         run: .dmdevkit/Sources/devkit/Resources/run.sh ci-changes --check-workflow
+      # The release workflow calls a workflow of DMDevKit. A commit that is not 40 lowercase
+      # hexadecimal characters, such as a tag or a branch, would run whatever it names at the time.
+      - name: Check that the release workflow pins what it calls
+        run: .dmdevkit/Sources/devkit/Resources/run.sh ci-changes --check-pins .github/workflows/release.yml
       - name: Decide which jobs run
         id: decide
         # A pull request is compared with its base, a push with the commit it replaced. The release
@@ -80,12 +84,28 @@ jobs:
           set -o pipefail
           .dmdevkit/Sources/devkit/Resources/run.sh ci-changes "$EVENT" "$BASE" "$REF" | tee -a "$GITHUB_OUTPUT"
 
-  lint:
-    name: lint
+  # The small checks of the repository in one job. Each of them ran for one to four minutes on a macOS
+  # machine of its own, and GitHub often has no machine to give a job: every job is one more chance
+  # to lose the run. The checks run in the order of the steps, the cheap ones and those that fail
+  # most often first, and each of them runs even when an earlier one is red: the job is red when any
+  # check is red, and the page of the run names the checks by the start of the step names.
+  # What each check writes, and why the next one is not in its way:
+  #   Lint      .build/tools (the lint tool, fetched once), scratch folders of the system, and the
+  #             derived data of the analyzer build in $RUNNER_TEMP/DerivedData with its build.log.
+  #   API       .build/devkit/check-api and scratch repositories of the system.
+  #   Docs      $RUNNER_TEMP/DerivedData-docs, a folder of its own: a build that is already there,
+  #             as the one of the analyzer, would change what DocC does.
+  #   Consumer  .build/results/ci, .build/check-manifest, and the default derived data of Xcode,
+  #             which no other check uses: the Release build starts from nothing, as the scan of its
+  #             log needs.
+  # Tools/.build, where `swift run` keeps devkit, is shared by all of them and made by one Xcode.
+  checks:
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.light != 'skip' }}
     runs-on: macos-26
-    timeout-minutes: 20
+    # Twice the sum of the medians of the four jobs that this one replaces is 25 minutes. A slow machine
+    # with a cold cache must not make a run red, and the limit costs nothing when it is not reached.
+    timeout-minutes: 30
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
@@ -95,34 +115,47 @@ jobs:
       # The fetched packages and the built tools are kept for the next run: one key per job, Xcode and
       # lockfile, behind a version token. A miss fetches and builds as before, a job that passes saves
       # what it fetched, and an entry that a newer compiler rejects is retired by raising the token.
+      # The last step of the setup: every check below waits for it.
       - name: Restore the package cache
+        id: ready
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ${{ runner.temp }}/DerivedData/SourcePackages
+            ~/Library/Developer/Xcode/DerivedData/*/SourcePackages
             Tools/.build
           key: spm-v1-${{ github.job }}-${{ env.DEVELOPER_DIR }}-${{ hashFiles('Package.resolved', 'Tools/Package.resolved', 'Tools/Package.swift') }}
-      - name: Lint
+
+      # Lint
+      - name: "Lint: Lint the sources"
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         run: Scripts/lint.sh
       # A rule that never matches reports nothing, so the fixtures prove that each one fires.
-      - name: Check that the lint rules fire
+      - name: "Lint: Check that the lint rules fire"
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         run: Scripts/check-lint-contract.sh
       # Two runs at once on one checkout must not break each other while the tool is fetched.
-      - name: Check that the lint tool is fetched safely
+      - name: "Lint: Check that the lint tool is fetched safely"
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         run: Scripts/check-lint-tool.sh
       # The scripts that forward to devkit are code that nothing else tests: one that dropped its
       # arguments or its status would pass every other check. This step runs devkit itself and not
       # Scripts/check-wrappers.sh: that wrapper is one of the scripts checked, and one that
       # forwarded to another command would turn the step into that command and leave it green.
-      - name: Check that the wrappers forward to devkit
+      - name: "Lint: Check that the wrappers forward to devkit"
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         run: swift run --quiet --package-path Tools devkit check-wrappers
       # Every command that WRAPPERS of devkit.conf lists needs its entry in the command line section
       # of README.md. The check runs code of the branch, as the steps above do: this job has no
       # secrets and a token that can only read.
-      - name: Check the command line section of the README
+      - name: "Lint: Check the command line section of the README"
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         run: swift run --quiet --package-path Tools devkit check-cli-docs
       # The analyzer rules, unused_import among them, read the compiler invocations of a full build.
-      - name: Build the library for the analyzer
+      # The step after it reads this log, so it waits for this one.
+      - name: "Lint: Build the library for the analyzer"
+        id: analyzer-build
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         run: |
           xcodebuild build \
             -scheme DMUnLoader \
@@ -131,8 +164,75 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             > "$RUNNER_TEMP/build.log" 2>&1 \
             || { tail -50 "$RUNNER_TEMP/build.log"; exit 1; }
-      - name: Run the analyzer rules
+      - name: "Lint: Run the analyzer rules"
+        if: ${{ !cancelled() && steps.analyzer-build.outcome == 'success' }}
         run: Scripts/lint.sh --analyze "$RUNNER_TEMP/build.log"
+
+      # API. The interface text depends on the compiler, so this check runs on the one pinned Xcode
+      # of the job.
+      - name: "API: Check the normalisation of the interface text"
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: Scripts/check-api.sh --self-test
+      # The release check refuses a release on what it reads in the changelog, the tags and the
+      # baselines. A check that never refuses looks the same as a clean tree, so its decisions are
+      # tried on scratch repositories first.
+      - name: "API: Check the decisions of the release check"
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: Scripts/check-release.sh --self-test
+      - name: "API: Compare the public interface with the baseline"
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: Scripts/check-api.sh
+      # What the pull request removes, changes or adds in the baseline, for the reviewer. The
+      # comparison above is the one that fails; this step fails only when it cannot compare. The
+      # command indents the text as a code block: a line of a fork's baseline could close a fence.
+      - name: "API: Write the interface delta against the base to the job summary"
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' && github.event_name == 'pull_request' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          Scripts/check-api.sh --since "$BASE_SHA" --summary >> "$GITHUB_STEP_SUMMARY"
+
+      # Docs. A broken symbol link or a parameter documented under the wrong name is a warning to
+      # DocC and an error here. The derived data is a folder of its own, apart from the analyzer build.
+      - name: "Docs: Build the documentation"
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: |
+          xcodebuild docbuild \
+            -scheme DMUnLoader \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData-docs" \
+            -skipPackagePluginValidation \
+            OTHER_DOCC_FLAGS="--warnings-as-errors"
+
+      # Consumer. The tools build is kept too: the step that scans the Release log runs devkit
+      # through Scripts/check-warnings.sh.
+      # A check that never fails looks the same as a clean tree, so its readers are tried on texts
+      # that must fail before they are trusted with the real ones. It needs no build: run it first.
+      - name: "Consumer: Check the readers of the README and of Package.resolved"
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: Scripts/check-manifest.sh --self-test
+      - name: "Consumer: Build the library in Release"
+        id: release-build
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        # Tests run in Debug. Code inside "#if DEBUG" must not hide a broken release build, and
+        # a warning inside "#if !DEBUG" is not in the log of the test job, so the log is kept
+        # and scanned in the next step.
+        run: |
+          mkdir -p .build/results/ci
+          xcodebuild build \
+            -scheme DMUnLoader \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -skipPackagePluginValidation \
+            2>&1 | tee .build/results/ci/release.log
+      - name: "Consumer: No warning from this repository (Release)"
+        if: ${{ !cancelled() && steps.release-build.outcome == 'success' }}
+        run: Scripts/check-warnings.sh .build/results/ci/release.log
+      - name: "Consumer: Check what a consumer gets"
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: Scripts/check-manifest.sh
 
   test:
     # The newest hosted Xcode with the newest runtime and with the oldest runtime it offers,
@@ -180,7 +280,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Kept for the next run, as in the lint job.
+      # Kept for the next run, as in the checks job.
       - name: Restore the package cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -188,28 +288,24 @@ jobs:
             ~/Library/Developer/Xcode/DerivedData/*/SourcePackages
             Tools/.build
           key: spm-v1-${{ github.job }}-${{ env.DEVELOPER_DIR }}-${{ hashFiles('Package.resolved', 'Tools/Package.resolved', 'Tools/Package.swift') }}
-      # The simulator boots in the background while the job builds. The udid names the device,
-      # not a name and an OS: a hosted image can list a runtime with no device in it, and the
-      # script creates the device then. Every descriptor of the background command goes to a
-      # file, because a step waits for a process that keeps its output open. A cell that needs
-      # the simulator before it builds waits for it here.
+      # The simulator boots in the background while the job builds. The step starts the boot in a
+      # process of its own, which keeps its state in the folder, and returns at once; the Wait step
+      # shows the log of the boot and reads the udid. The udid names the device, not a name and an
+      # OS: a hosted image can list a runtime with no device in it, and the script creates the
+      # device then. The tools are restored first because this step runs devkit: a build of devkit
+      # here, which a cache that lacks this version of the tools makes necessary, delays the boot
+      # and the build of the package, which wait for the step. A cell that needs the simulator
+      # before it builds waits for it in this step, so it needs no process that outlives the step.
       - name: Start the simulator
         env:
           DEVICE: ${{ matrix.device }}
           OS: ${{ matrix.os }}
           SIMULATOR_FIRST: ${{ matrix.simulator-first }}
         run: |
-          sim="$RUNNER_TEMP/sim"
-          mkdir -p "$sim"
-          {
-            status=0
-            Scripts/prepare-simulator.sh "$DEVICE" "$OS" > "$sim/udid" 2> "$sim/log" || status=$?
-            echo "$status" > "$sim/status"
-          } > /dev/null 2>&1 < /dev/null &
+          Scripts/prepare-simulator.sh --start "$RUNNER_TEMP/sim" "$DEVICE" "$OS"
           if [ "$SIMULATOR_FIRST" = true ]; then
-            wait
-            [ "$(cat "$sim/status")" = 0 ] || { cat "$sim/log" >&2; exit 1; }
-            echo "BUILD_DESTINATION=platform=iOS Simulator,id=$(cat "$sim/udid")" >> "$GITHUB_ENV"
+            udid="$(Scripts/prepare-simulator.sh --wait "$RUNNER_TEMP/sim" --timeout 600)"
+            echo "BUILD_DESTINATION=platform=iOS Simulator,id=$udid" >> "$GITHUB_ENV"
           fi
       # When a later step finds no destination, this output says what Xcode saw.
       - name: Show what Xcode offers
@@ -234,11 +330,8 @@ jobs:
       # A boot that failed, or that took more than ten minutes, fails the job here.
       - name: Wait for the simulator
         run: |
-          sim="$RUNNER_TEMP/sim"
-          for _ in $(seq 1 600); do [ -f "$sim/status" ] && break; sleep 1; done
-          cat "$sim/log" >&2
-          [ -f "$sim/status" ] && [ "$(cat "$sim/status")" = 0 ] || { echo "The simulator did not boot." >&2; exit 1; }
-          echo "SIMULATOR=$(cat "$sim/udid")" >> "$GITHUB_ENV"
+          udid="$(Scripts/prepare-simulator.sh --wait "$RUNNER_TEMP/sim" --timeout 600)"
+          echo "SIMULATOR=$udid" >> "$GITHUB_ENV"
       - name: Test
         run: |
           xcodebuild test-without-building \
@@ -280,122 +373,6 @@ jobs:
           name: package-${{ matrix.name }}-xcresult
           path: .build/results/ci/package.xcresult
 
-  consumer:
-    name: consumer
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.light != 'skip' }}
-    runs-on: macos-26
-    timeout-minutes: 30
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # Kept for the next run, as in the lint job.
-      - name: Restore the package cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/Library/Developer/Xcode/DerivedData/*/SourcePackages
-          key: spm-v1-${{ github.job }}-${{ env.DEVELOPER_DIR }}-${{ hashFiles('Package.resolved', 'Tools/Package.resolved', 'Tools/Package.swift') }}
-      # A check that never fails looks the same as a clean tree, so its readers are tried on texts
-      # that must fail before they are trusted with the real ones. It needs no build: run it first.
-      - name: Check the readers of the README and of Package.resolved
-        run: Scripts/check-manifest.sh --self-test
-      - name: Build the library in Release
-        # Tests run in Debug. Code inside "#if DEBUG" must not hide a broken release build, and
-        # a warning inside "#if !DEBUG" is not in the log of the test job, so the log is kept
-        # and scanned in the next step.
-        run: |
-          mkdir -p .build/results/ci
-          xcodebuild build \
-            -scheme DMUnLoader \
-            -configuration Release \
-            -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
-            -skipPackagePluginValidation \
-            2>&1 | tee .build/results/ci/release.log
-      - name: No warning from this repository (Release)
-        run: Scripts/check-warnings.sh .build/results/ci/release.log
-      - name: Check what a consumer gets
-        run: Scripts/check-manifest.sh
-
-  floor:
-    # The manifest declares Swift tools 6.2: the oldest hosted Xcode with that compiler has
-    # to build the library.
-    name: floor
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.heavy != 'skip' }}
-    runs-on: macos-26
-    timeout-minutes: 30
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.0.1.app/Contents/Developer
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # Tools/Package.swift has to build with the oldest Xcode that this workflow runs. The other
-      # jobs that call the scripts run the tools on newer Xcode versions.
-      - name: Build the tools with Xcode 26.0.1
-        run: swift run --quiet --package-path Tools devkit --version
-      - name: Build the library with Xcode 26.0.1
-        # xcodebuild accepts no iOS destination with this Xcode on the image ("iOS 26.0 is
-        # not installed"), so SwiftPM builds against its simulator SDK directly.
-        # -v prints the compiler invocations with the paths of this checkout. A log of a clean
-        # build names none, and the scan of the next step takes such a log for the log of
-        # another build. The invocations are also where the scan sees that a Swift file of the
-        # checkout was compiled, by -primary-file.
-        run: |
-          mkdir -p .build/results/ci
-          swift build -v \
-            --triple arm64-apple-ios18.0-simulator \
-            --sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
-            --product DMUnLoader \
-            2>&1 | tee .build/results/ci/floor.log
-      - name: No warning from this repository
-        run: Scripts/check-warnings.sh .build/results/ci/floor.log
-
-  api:
-    # The interface text depends on the compiler, so this job runs on one pinned Xcode.
-    name: api
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.light != 'skip' }}
-    runs-on: macos-26
-    timeout-minutes: 15
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # Kept for the next run, as in the lint job.
-      - name: Restore the package cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            Tools/.build
-          key: spm-v1-${{ github.job }}-${{ env.DEVELOPER_DIR }}-${{ hashFiles('Package.resolved', 'Tools/Package.resolved', 'Tools/Package.swift') }}
-      - name: Check the normalisation of the interface text
-        run: Scripts/check-api.sh --self-test
-      # The release check refuses a release on what it reads in the changelog, the tags and the
-      # baselines. A check that never refuses looks the same as a clean tree, so its decisions are
-      # tried on scratch repositories first.
-      - name: Check the decisions of the release check
-        run: Scripts/check-release.sh --self-test
-      - name: Compare the public interface with the baseline
-        run: Scripts/check-api.sh
-      # What the pull request removes, changes or adds in the baseline, for the reviewer. The
-      # comparison above is the one that fails; this step fails only when it cannot compare. The
-      # command indents the text as a code block: a line of a fork's baseline could close a fence.
-      - name: Write the interface delta against the base to the job summary
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          git fetch --no-tags --depth=1 origin "$BASE_SHA"
-          Scripts/check-api.sh --since "$BASE_SHA" --summary >> "$GITHUB_STEP_SUMMARY"
-
   thread-sanitizer:
     # The library runs on the main actor, except the nonisolated == and hash(into:) of the
     # loading manager, which any thread may call. The sanitizer checks those, and whatever a
@@ -412,7 +389,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Kept for the next run, as in the lint job.
+      # Kept for the next run, as in the checks job.
       - name: Restore the package cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -425,14 +402,7 @@ jobs:
         env:
           DEVICE: iPhone 17 Pro
           OS: "26.5"
-        run: |
-          sim="$RUNNER_TEMP/sim"
-          mkdir -p "$sim"
-          {
-            status=0
-            Scripts/prepare-simulator.sh "$DEVICE" "$OS" > "$sim/udid" 2> "$sim/log" || status=$?
-            echo "$status" > "$sim/status"
-          } > /dev/null 2>&1 < /dev/null &
+        run: Scripts/prepare-simulator.sh --start "$RUNNER_TEMP/sim" "$DEVICE" "$OS"
       # One architecture, as in the test job.
       - name: Build the tests with the Thread Sanitizer
         run: |
@@ -446,11 +416,8 @@ jobs:
       # A boot that failed, or that took more than ten minutes, fails the job here.
       - name: Wait for the simulator
         run: |
-          sim="$RUNNER_TEMP/sim"
-          for _ in $(seq 1 600); do [ -f "$sim/status" ] && break; sleep 1; done
-          cat "$sim/log" >&2
-          [ -f "$sim/status" ] && [ "$(cat "$sim/status")" = 0 ] || { echo "The simulator did not boot." >&2; exit 1; }
-          echo "SIMULATOR=$(cat "$sim/udid")" >> "$GITHUB_ENV"
+          udid="$(Scripts/prepare-simulator.sh --wait "$RUNNER_TEMP/sim" --timeout 600)"
+          echo "SIMULATOR=$udid" >> "$GITHUB_ENV"
       - name: Test with the Thread Sanitizer
         # The snapshot test classes compare images, which says nothing about data races and
         # is slow under the sanitizer, so this job skips them. The test job runs them on each
@@ -476,29 +443,55 @@ jobs:
         with:
           name: thread-sanitizer-xcresult
           path: .build/results/ci/thread-sanitizer.xcresult
-
-  docs:
-    name: docs
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.light != 'skip' }}
-    runs-on: macos-26
-    timeout-minutes: 20
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The manifest declares Swift tools 6.2: the oldest hosted Xcode with that compiler has to build
+      # the library, and Tools/Package.swift has to build with it. Everything above runs on Xcode
+      # 26.6, so these steps work in a clone of their own, in the folder floor: its .build and its
+      # Tools/.build are made by Xcode 26.0.1 alone, and the build of the tools starts from nothing,
+      # as it did when this was a job of its own. DEVELOPER_DIR is set on each of these steps and not
+      # on the job. They run after the test, and also when it failed or the simulator never came up,
+      # so one red check does not hide the other.
+      - name: "Floor: Check out a clean copy"
+        id: floor-copy
+        if: ${{ !cancelled() }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          path: floor
           persist-credentials: false
-      # A broken symbol link or a parameter documented under the wrong name is a warning to
-      # DocC and an error here.
-      - name: Build the documentation
+      # Tools/Package.swift has to build with the oldest Xcode that this workflow runs. The other
+      # jobs that call the scripts run the tools on newer Xcode versions.
+      - name: "Floor: Build the tools with Xcode 26.0.1"
+        id: floor-tools
+        if: ${{ !cancelled() && steps.floor-copy.outcome == 'success' }}
+        working-directory: floor
+        env:
+          DEVELOPER_DIR: /Applications/Xcode_26.0.1.app/Contents/Developer
+        run: swift run --quiet --package-path Tools devkit --version
+      - name: "Floor: Build the library with Xcode 26.0.1"
+        id: floor-library
+        if: ${{ !cancelled() && steps.floor-copy.outcome == 'success' }}
+        working-directory: floor
+        env:
+          DEVELOPER_DIR: /Applications/Xcode_26.0.1.app/Contents/Developer
+        # xcodebuild accepts no iOS destination with this Xcode on the image ("iOS 26.0 is
+        # not installed"), so SwiftPM builds against its simulator SDK directly.
+        # -v prints the compiler invocations with the paths of this checkout. A log of a clean
+        # build names none, and the scan of the next step takes such a log for the log of
+        # another build. The invocations are also where the scan sees that a Swift file of the
+        # checkout was compiled, by -primary-file.
         run: |
-          xcodebuild docbuild \
-            -scheme DMUnLoader \
-            -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
-            -skipPackagePluginValidation \
-            OTHER_DOCC_FLAGS="--warnings-as-errors"
+          mkdir -p .build/results/ci
+          swift build -v \
+            --triple arm64-apple-ios18.0-simulator \
+            --sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
+            --product DMUnLoader \
+            2>&1 | tee .build/results/ci/floor.log
+      # The scan runs devkit, so it needs the tools of the first step as well as the log.
+      - name: "Floor: No warning from this repository"
+        if: ${{ !cancelled() && steps.floor-tools.outcome == 'success' && steps.floor-library.outcome == 'success' }}
+        working-directory: floor
+        env:
+          DEVELOPER_DIR: /Applications/Xcode_26.0.1.app/Contents/Developer
+        run: Scripts/check-warnings.sh .build/results/ci/floor.log
 
   example:
     name: example (${{ matrix.name }})
@@ -530,7 +523,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Kept for the next run, as in the lint job.
+      # Kept for the next run, as in the checks job.
       - name: Restore the package cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -543,14 +536,7 @@ jobs:
         env:
           DEVICE: ${{ matrix.device }}
           OS: ${{ matrix.os }}
-        run: |
-          sim="$RUNNER_TEMP/sim"
-          mkdir -p "$sim"
-          {
-            status=0
-            Scripts/prepare-simulator.sh "$DEVICE" "$OS" > "$sim/udid" 2> "$sim/log" || status=$?
-            echo "$status" > "$sim/status"
-          } > /dev/null 2>&1 < /dev/null &
+        run: Scripts/prepare-simulator.sh --start "$RUNNER_TEMP/sim" "$DEVICE" "$OS"
       # A check that never fails looks the same as a clean run, so its reader is tried on texts that
       # must fail before it is trusted with the real ones. It needs no simulator.
       - name: Check the reader of the example's results
@@ -561,15 +547,38 @@ jobs:
       # A boot that failed, or that took more than ten minutes, fails the job here.
       - name: Wait for the simulator
         run: |
-          sim="$RUNNER_TEMP/sim"
-          for _ in $(seq 1 600); do [ -f "$sim/status" ] && break; sleep 1; done
-          cat "$sim/log" >&2
-          [ -f "$sim/status" ] && [ "$(cat "$sim/status")" = 0 ] || { echo "The simulator did not boot." >&2; exit 1; }
-          echo "SIMULATOR=$(cat "$sim/udid")" >> "$GITHUB_ENV"
+          udid="$(Scripts/prepare-simulator.sh --wait "$RUNNER_TEMP/sim" --timeout 600)"
+          echo "SIMULATOR=$udid" >> "$GITHUB_ENV"
       - name: Run the example's tests, one launch mode at a time
         run: Scripts/test-example.sh --no-build "$SIMULATOR" .build/results/ci/example
+      # No warning means something only if the build compiled the files: every tracked Swift file of
+      # the example must show as compiled in the log.
       - name: No warning from this repository
-        run: Scripts/check-warnings.sh .build/results/ci/example/build-for-testing.log
+        run: Scripts/check-warnings.sh .build/results/ci/example/build-for-testing.log --expect-compiled 'Examples/DMUnLoaderExample/*.swift'
+      # The analyzer reads the sources of the build above, which is still on disk.
+      - name: Find unused imports
+        run: Scripts/lint.sh --analyze .build/results/ci/example/build-for-testing.log
+      # A picture of the example for a person to look at, kept once a week and on a manual run, on
+      # the newest cell only: it reuses the build and the simulator above. The failure HUD stays on
+      # the screen (--auto-hide 600), so the screen stands still, which a spinner would never do.
+      # The timeout is long because a loaded runner can take more than 16 seconds to settle.
+      - name: Take a picture of the example
+        id: picture
+        if: matrix.os == '26.5' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        run: |
+          mkdir -p .build/results/ci/example-picture
+          Scripts/launch-example.sh --udid "$SIMULATOR" \
+            --app .build/example/Build/Products/Debug-iphonesimulator/DMUnLoaderExample.app \
+            --screenshot .build/results/ci/example-picture/example.png --timeout 120 --terminate \
+            -- --auto-hide 600 --initial-state failure
+      # Also after a screen that never stood still, which leaves its last frame as example.png.unsettled.png.
+      - name: Upload the picture of the example
+        if: ${{ !cancelled() && steps.picture.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: example-picture
+          path: .build/results/ci/example-picture
+          if-no-files-found: error
       - name: Upload the result bundles
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

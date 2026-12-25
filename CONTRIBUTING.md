@@ -18,7 +18,13 @@ version; the oldest runtime that a test runs on is iOS 18.6.
 
 `Scripts/prepare-simulator.sh "<device type name>" <version>` boots the simulator that a CI job
 uses, creates its device when the image has none, and prints the udid. It is one of the scripts
-that DMDevKit provides (see "The tools").
+that DMDevKit provides (see "The tools"). A job with other work to do starts the boot in its first
+step with `--start <folder> "<device type name>" <version>`, which returns at once, and reads the
+udid in the step that needs it with `--wait <folder> --timeout <seconds>`; the CI workflow does so.
+
+`Scripts/launch-example.sh --udid <udid> [--screenshot <file.png>] [-- <example arguments>]` builds the
+example, starts it on that simulator and, with `--screenshot`, saves a picture once the screen stands
+still (see "The example app" for the arguments).
 
 ## The checks
 
@@ -34,11 +40,11 @@ table.
 | `Scripts/lint.sh` | SwiftLint, at the version pinned in `.swiftlint.yml`. The first run fetches that version into `.build/tools` and checks its checksum; runs at once on one checkout do not disturb each other. `--analyze <xcodebuild log>` also runs the analyzer rules, which CI does on the log of a build of the library |
 | `Scripts/check-lint-contract.sh` | that the lint rules fire where they should: it lints the fixtures of `Fixtures/Lint` where their folder says (the root as files of the library, `Domain/`, `Presentation/` and `Adapters/` as files of that folder, `Outside/` outside the library) and compares the diagnostics of the rules named in `devkit.conf` with the ones each line expects |
 | `Scripts/check-lint-tool.sh` | that the helper which fetches SwiftLint (DMDevKit's `swiftlint-tool.sh`) is safe to run twice at once: with a fake archive and shims for `unzip`, `curl` and `mv` it checks that the tool stays whole while another run unpacks and is replaced by a rename, that two first-time runs both succeed, that a wrong checksum never reaches the unpack, and that a failed download or unpack leaves no part file and no unpack folder behind |
-| `Scripts/check-wrappers.sh` | that the ten scripts which `WRAPPERS` in `devkit.conf` lists forward to `devkit` faithfully (`lint`, `check-lint-contract`, `check-lint-tool`, `prepare-simulator`, `check-api`, `check-release`, `export-coverage`, `count-tests`, `check-warnings` and this one): `devkit check-wrappers` copies each into a scratch repository whose path holds a space and, with a shim in place of `swift`, checks the command and the arguments that reach `devkit`, the directory, the exit status and both standard streams, that the script ends in an `exec`, that `DEVELOPER_DIR` and standard input reach `swift` as the caller had them, that the first line is `#!/bin/bash`, and that each script works from any directory. Without `WRAPPERS` it ends with status 2 |
+| `Scripts/check-wrappers.sh` | that the eleven scripts which `WRAPPERS` in `devkit.conf` lists forward to `devkit` faithfully (`lint`, `check-lint-contract`, `check-lint-tool`, `prepare-simulator`, `launch-example`, `check-api`, `check-release`, `export-coverage`, `count-tests`, `check-warnings` and this one): `devkit check-wrappers` copies each into a scratch repository whose path holds a space and, with a shim in place of `swift`, checks the command and the arguments that reach `devkit`, the directory, the exit status and both standard streams, that the script ends in an `exec`, that `DEVELOPER_DIR` and standard input reach `swift` as the caller had them, that the first line is `#!/bin/bash`, and that each script works from any directory. Without `WRAPPERS` it ends with status 2 |
 | `Scripts/check-api.sh` | the public interface against `Fixtures/API/public-interface.txt`; `--self-test` runs the cases of its normalisation, which DMDevKit carries; `--since <ref>` prints, without a compiler, the lines the baseline lost, changed or gained since a git ref such as a release tag. A deliberate change of the public API runs it with `--update` and commits the new baseline in the same commit; the message of a failed comparison names `devkit check-api --update`, which is this script |
 | `Scripts/check-manifest.sh` | the manifest, installation by version, the consumer fixture, and every Swift block of `README.md`, of the documentation catalog and of `Documentation/Migration-2.0.md`, each on its own, in Swift 6 and Swift 5 mode: a manifest block is evaluated, every other block compiled. A warning in a compiled block fails it too; a manifest block is only evaluated, so a warning in it is not checked. Installation by version is the manifest block of `README.md`, pointed at a tagged copy and built for the iOS simulator on a cache of its own; its `Package.resolved` must hold this package, DMAction, DMCore and DMVariableBlurView and nothing else, so a library that only the tests use is not fetched for a consumer. `--self-test` runs the cases of the readers of the README and of `Package.resolved` |
 | `Scripts/coverage-gate.sh <result bundle>` | the line coverage of the library against its floor |
-| `Scripts/check-release.sh <version>` | that the newest heading of the changelog is that version with a real release date and has notes under it; it also takes the previous release from the tags (the highest release tag below the version that the commit reaches) and refuses a changelog whose heading below the newest does not name it, is not lower than the version or skips a reachable tag; it compares the release with it and refuses a version that keeps its major version after a removed or changed line of the interface, or after a breaking-changes heading in the notes (a heading of any level, or a bold line, whose first word is "breaking"); it refuses a release whose previous release is not an ancestor of the commit, and, when the newest heading is for the version, stops with exit 2 in a shallow clone. Under GitHub Actions the reminder for added lines is also a warning annotation. `--notes` prints the notes; `--self-test` runs these decisions on scratch repositories, and the `api` job runs it |
+| `Scripts/check-release.sh <version>` | that the newest heading of the changelog is that version with a real release date and has notes under it; it also takes the previous release from the tags (the highest release tag below the version that the commit reaches) and refuses a changelog whose heading below the newest does not name it, is not lower than the version or skips a reachable tag; it compares the release with it and refuses a version that keeps its major version after a removed or changed line of the interface, or after a breaking-changes heading in the notes (a heading of any level, or a bold line, whose first word is "breaking"); it refuses a release whose previous release is not an ancestor of the commit, and, when the newest heading is for the version, stops with exit 2 in a shallow clone. Under GitHub Actions the reminder for added lines is also a warning annotation. `--notes` prints the notes; `--self-test` runs these decisions on scratch repositories, and the API check runs it |
 | `Scripts/export-coverage.sh <result bundle> <target> <output>` | not a check: it exports the line coverage of the library from a result bundle to LCOV, for CI to upload to Codecov. CI runs it only in the `test (iOS 26.5)` job, so Codecov holds one report per commit, from iOS 26.5; every cell of the `test` job keeps the coverage floor and the test count |
 | `Scripts/count-tests.sh [--label <text>] <result bundle> <glob>...` | that every test method of the files the globs name ran and passed in the result bundle: a run that lost a test class or skipped a test passes the build and the coverage floor too. A glob that names no tracked file ends with status 2 |
 | `Scripts/check-warnings.sh <build log>` | that no compiler warning points into this repository; CI runs it on the logs of the package tests, of the example's build, of the Release build and of the floor build. It refuses a log in which no Swift file of the checkout was compiled, such as a second build on a built tree (exit 2); the manifest does not count as a compiled file. It is the wrapper of `devkit check-warnings`, which has the tests of the scan |
@@ -52,26 +58,30 @@ a push to `main` need; `devkit.conf` names the jobs of the two groups, and the j
 `ci-changes --check-workflow`, that every job of `ci.yml` asks for the answer of its group. A change
 of documents only (a Markdown file, `LICENSE` or a file under `Documentation`,
 `DocumentationAndBluePrints` or `.agents`, none of them under `Sources`, `Tests`, `Examples`,
-`Fixtures`, `Tools`, `Scripts` or `.github`) skips the heavy jobs, the test runs and the build with
-the oldest compiler (`test`, `example`, `floor`, `thread-sanitizer`), and a change of `.coderabbit.yaml` alone skips every job
+`Fixtures`, `Tools`, `Scripts` or `.github`) skips the heavy jobs
+(`test`, `example` and `thread-sanitizer`, which also holds the build with the oldest compiler), and a change of `.coderabbit.yaml` alone skips every job
 but `changes`. Any other path, a diff that cannot be made and every other event, a push of a version
 tag among them, run all of them. The
 [command reference on DMDevKit's main branch](https://github.com/nikolay-dementiev/DMDevKit/blob/main/Documentation/CLI.md)
 has the exact rules.
 
-The `lint` job also checks the command line section of the README, with no script of its own:
+The light jobs are one job, `checks`, so that a run asks GitHub for fewer machines. Its steps are named
+by their check, `Lint: ...`, `API: ...`, `Docs: ...` and `Consumer: ...`, and every check runs even when an
+earlier one is red: the job is red when any check is, and the page of the run shows which.
+
+The Lint check of the `checks` job also checks the command line section of the README, with no script of its own:
 `swift run --quiet --package-path Tools devkit check-cli-docs` fails when a command that `WRAPPERS`
 lists has no entry there.
 
 CI keeps the packages that a job fetches and the tools that it builds from one run to the next, with
-`actions/cache`: the `SourcePackages` of the package scheme (in the `lint` job, the one under its own
+`actions/cache`: the `SourcePackages` of the package scheme (in the Lint check, the one under its own
 derived data directory), the `.build/example-packages` of the example, and `Tools/.build`. The key is
 made of a version token, the job, the Xcode of the job and the hash of `Package.resolved`,
 `Tools/Package.resolved` and `Tools/Package.swift`, so a change to any of them starts a cache of its
 own. A missing cache costs only the fetch and the build that it replaces, and a damaged one is
 repaired by the next resolve and build. A saved entry never changes, so one that a newer compiler
 rejects stays until the token `spm-v1` in the keys of `ci.yml` is raised or `gh cache delete`
-removes it. The `floor` job keeps no cache, because it checks that the tools build with the oldest
+removes it. The floor steps keep no cache, because they check that the tools build with the oldest
 Xcode.
 
 CI also builds the documentation, with DocC's warnings as errors:
@@ -91,8 +101,9 @@ the safer place to see it work.
 ## The tools
 
 `Scripts/lint.sh`, `Scripts/check-lint-contract.sh`, `Scripts/check-lint-tool.sh`,
-`Scripts/prepare-simulator.sh`, `Scripts/check-api.sh`, `Scripts/check-release.sh`,
-`Scripts/export-coverage.sh`, `Scripts/count-tests.sh`, `Scripts/check-warnings.sh` and
+`Scripts/prepare-simulator.sh`, `Scripts/launch-example.sh`, `Scripts/check-api.sh`,
+`Scripts/check-release.sh`, `Scripts/export-coverage.sh`, `Scripts/count-tests.sh`,
+`Scripts/check-warnings.sh` and
 `Scripts/check-wrappers.sh` are wrappers of [DMDevKit](https://github.com/nikolay-dementiev/DMDevKit), the tooling that DMAction,
 DMVariableBlurView and DMUnLoader are to share. Each goes to the repository root, which `devkit`
 finds with git, so run them in a clone, and runs
@@ -157,11 +168,13 @@ screen, with or without `--auto-hide` (a success or a failure then leaves after 
 2 seconds). It also works with `--injected`. With `--uikit` or `--custom-manager`, without a
 value, or with another value, the app shows a text that names the argument and the value in
 place of the demo. A loading HUD never stands still, so `launch-example --screenshot` ends
-with status 1 for it.
+with status 1 for it. `--auto-hide <seconds>` closes a HUD after that many seconds, so
+`--auto-hide 600` keeps one on the screen long enough for a picture.
 
 The Xcode project is generated with XcodeGen 2.45.3 from
 `Examples/DMUnLoaderExample/project.yml`, and both are committed. Change the spec, not the
-project, and run `Scripts/check-example-project.sh` before you commit.
+project, run `Scripts/check-example-project.sh --update` after a change to the spec, and commit
+both. `Scripts/check-example-project.sh` alone checks that they agree.
 
 ## Tests
 
@@ -236,9 +249,10 @@ merge first, then tag. Before the tag is pushed:
 4. The manual VoiceOver pass: the loading, success and failure HUDs of the example app, Retry,
    Close and the escape gesture, and the focus that returns to the app when a HUD goes.
 
-On the tag, the release workflow runs the check, makes sure the tagged commit is on `main`, runs the
-whole CI workflow, makes sure the tag still points at the commit CI tested, and drafts a GitHub
-release from the changelog section. Publishing the release stays a manual step: publish the draft.
+On the tag, the release workflow makes sure the tagged commit is one that `main` has been at (a commit
+inside a branch that was merged into `main` does not count), runs the check, runs the whole CI
+workflow, makes sure with `devkit check-tag --unmoved` that the tag still points at the commit CI
+tested, and drafts a GitHub release from the changelog section. Publishing the release stays a manual step: publish the draft.
 Nothing goes to the CocoaPods trunk.
 
 When the package is listed in the Swift Package Index, open its page there once the tag is pushed
